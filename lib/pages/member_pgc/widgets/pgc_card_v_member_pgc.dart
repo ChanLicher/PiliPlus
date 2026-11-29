@@ -16,10 +16,11 @@ class PgcCardVMemberPgc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: Style.mdRadius),
-      child: InkWell(
-        borderRadius: Style.mdRadius,
+    return RepaintBoundary(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
         onTap: () => PageUtils.viewPgc(seasonId: item.param),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -39,7 +40,7 @@ class PgcCardVMemberPgc extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 5, 0, 3),
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
               child: Text(
                 item.title,
                 textAlign: TextAlign.start,
@@ -52,6 +53,7 @@ class PgcCardVMemberPgc extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

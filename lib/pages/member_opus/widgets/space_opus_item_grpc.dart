@@ -23,11 +23,12 @@ class SpaceOpusItemGrpc extends StatelessWidget {
     final coverPic = hasPic ? flowItemOpus.coverPic : null;
     final hasExtend = item.hasExtend();
     final extend = hasExtend ? item.extend : null;
-    return Card(
-      shape: const RoundedRectangleBorder(borderRadius: Style.borderRadius6),
-      child: InkWell(
-        onTap: () => PageUtils.pushDynFromId(id: item.oid.toString()),
-        borderRadius: Style.borderRadius6,
+    return RepaintBoundary(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => PageUtils.pushDynFromId(id: item.oid.toString()),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -54,7 +55,7 @@ class SpaceOpusItemGrpc extends StatelessWidget {
                         width: constraints.maxWidth,
                         height: height,
                         src: coverPic.src,
-                        borderRadius: const .vertical(top: .circular(6)),
+                        borderRadius: BorderRadius.zero,
                         quality: 60,
                         alignment: isLongPic ? .topCenter : .center,
                       );
@@ -105,6 +106,7 @@ class SpaceOpusItemGrpc extends StatelessWidget {
               ),
           ],
         ),
+      ),
       ),
     );
   }

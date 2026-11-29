@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -152,19 +153,20 @@ class _FontSettingPageState extends State<FontSettingPage> {
       appBar: AppBar(
         title: const Text('App字体设置'),
         actions: [
-          TextButton(
+          GlassAppBarTextButton(
+            label: '重置',
             onPressed: () => setState(() {
               _appFont = (fontFamily: null, isCustom: false);
               _selectedWeight = -1;
               _selectedScale = 1;
             }),
-            child: const Text('重置'),
           ),
-          TextButton(
+          GlassAppBarTextButton(
+            label: '确定',
+            filled: true,
             onPressed: _saveFontSetting,
-            child: const Text('确定'),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(

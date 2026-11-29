@@ -37,17 +37,46 @@ class VideoCardHMemberVideo extends StatelessWidget {
       cover: videoItem.cover,
       bvid: videoItem.bvid,
     );
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          InkWell(
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            onTap:
-                onTap ??
-                () {
+    final isDark = theme.brightness == Brightness.dark;
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.safeSpace,
+          vertical: 3.5,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.95),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.045),
+              width: 0.7,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                InkWell(
+                  onLongPress: onLongPress,
+                  onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+                  onTap:
+                      onTap ??
+                      () {
                   final isPgc = videoItem.isPgc == true;
                   final isPugv = videoItem.isPugv == true;
                   if ((isPgc || isPugv) && videoItem.uri?.isNotEmpty == true) {
@@ -75,8 +104,8 @@ class VideoCardHMemberVideo extends StatelessWidget {
                 },
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
+                horizontal: 8,
+                vertical: 6,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,8 +223,8 @@ class VideoCardHMemberVideo extends StatelessWidget {
             ),
           ),
           Positioned(
-            bottom: 0,
-            right: 12,
+            bottom: 2,
+            right: 4,
             width: 29,
             height: 29,
             child: VideoPopupMenu(
@@ -204,6 +233,9 @@ class VideoCardHMemberVideo extends StatelessWidget {
             ),
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }

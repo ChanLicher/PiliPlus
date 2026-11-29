@@ -69,57 +69,113 @@ class GlassAlertDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (title != null)
-                      Padding(
-                        padding:
-                            titlePadding ??
-                            const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                        child: DefaultTextStyle(
-                          style:
-                              titleTextStyle ??
-                              theme.textTheme.titleMedium!.copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                          child: title!,
-                        ),
+              child: Theme(
+                data: theme.copyWith(
+                  listTileTheme: theme.listTileTheme.copyWith(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+                    filled: true,
+                    fillColor: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.03),
+                    border: OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.10),
+                        width: 0.9,
                       ),
-                    if (content != null)
-                      Flexible(
-                        child: Padding(
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.10),
+                        width: 0.9,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary,
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null)
+                        Padding(
                           padding:
-                              contentPadding ??
-                              EdgeInsets.fromLTRB(
-                                20,
-                                title == null ? 20 : 8,
-                                20,
-                                actions == null ? 20 : 12,
-                              ),
-                          child: scrollable
-                              ? SingleChildScrollView(child: content)
-                              : content!,
+                              titlePadding ??
+                              const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                          child: DefaultTextStyle(
+                            style:
+                                titleTextStyle ??
+                                theme.textTheme.titleMedium!.copyWith(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                            child: title!,
+                          ),
                         ),
-                      ),
-                    if (actions != null && actions!.isNotEmpty)
-                      Padding(
-                        padding:
-                            actionsPadding ??
-                            const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                        child: OverflowBar(
-                          alignment: MainAxisAlignment.end,
-                          spacing: 8,
-                          overflowSpacing: 8,
-                          children: actions!,
+                      if (content != null)
+                        Flexible(
+                          child: Padding(
+                            padding:
+                                contentPadding ??
+                                EdgeInsets.fromLTRB(
+                                  20,
+                                  title == null ? 20 : 8,
+                                  20,
+                                  actions == null ? 20 : 12,
+                                ),
+                            child: scrollable
+                                ? SingleChildScrollView(child: content)
+                                : content!,
+                          ),
                         ),
-                      ),
-                  ],
+                      if (actions != null && actions!.isNotEmpty)
+                        Padding(
+                          padding:
+                              actionsPadding ??
+                              const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                          child: OverflowBar(
+                            alignment: MainAxisAlignment.end,
+                            spacing: 6,
+                            overflowSpacing: 6,
+                            children: actions!,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -184,38 +240,48 @@ class GlassSimpleDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (title != null)
-                      Padding(
-                        padding:
-                            titlePadding ??
-                            const EdgeInsets.fromLTRB(20, 18, 20, 6),
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.titleMedium!.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.onSurface,
+              child: Theme(
+                data: theme.copyWith(
+                  listTileTheme: theme.listTileTheme.copyWith(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null)
+                        Padding(
+                          padding:
+                              titlePadding ??
+                              const EdgeInsets.fromLTRB(20, 18, 20, 6),
+                          child: DefaultTextStyle(
+                            style: theme.textTheme.titleMedium!.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                            child: title!,
                           ),
-                          child: title!,
                         ),
-                      ),
-                    if (children != null)
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: contentPadding,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: children!,
+                      if (children != null)
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: contentPadding,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: children!,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

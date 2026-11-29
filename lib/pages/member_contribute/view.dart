@@ -52,39 +52,68 @@ class _MemberContributeState extends State<MemberContribute>
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return _controller.tabs != null
         ? Column(
             crossAxisAlignment: .stretch,
             children: [
-              HitTestWidget(
-                child: TabBar(
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF191A1D).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.92),
+                      borderRadius: const BorderRadius.all(Radius.circular(14)),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.05),
+                        width: 0.7,
+                      ),
+                    ),
+                    child: SizedBox(
+                      height: 36,
+                      child: HitTestWidget(
+                        child: TabBar(
+                          overlayColor: const WidgetStatePropertyAll(
+                            Colors.transparent,
+                          ),
+                          splashFactory: NoSplash.splashFactory,
+                          padding: const EdgeInsets.all(3),
+                          isScrollable: true,
+                          tabs: _controller.tabs!,
+                          tabAlignment: .start,
+                          controller: _controller.tabController,
+                          dividerHeight: 0,
+                          indicatorWeight: 0,
+                          indicatorPadding: EdgeInsets.zero,
+                          indicator: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: isDark ? 0.24 : 0.14,
+                            ),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(11),
+                            ),
+                          ),
+                          indicatorSize: .tab,
+                          labelStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          unselectedLabelStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          labelColor: theme.colorScheme.primary,
+                          unselectedLabelColor:
+                              theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
-                  splashFactory: NoSplash.splashFactory,
-                  padding: const .symmetric(horizontal: 8),
-                  isScrollable: true,
-                  tabs: _controller.tabs!,
-                  tabAlignment: .start,
-                  controller: _controller.tabController,
-                  dividerHeight: 0,
-                  indicatorWeight: 0,
-                  indicatorPadding: const .symmetric(
-                    horizontal: 3,
-                    vertical: 8,
-                  ),
-                  indicator: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: const BorderRadius.all(Radius.circular(20)),
-                  ),
-                  indicatorSize: .tab,
-                  labelStyle:
-                      TabBarTheme.of(
-                        context,
-                      ).labelStyle?.copyWith(fontSize: 14) ??
-                      const TextStyle(fontSize: 14),
-                  labelColor: theme.colorScheme.onSecondaryContainer,
-                  unselectedLabelColor: theme.colorScheme.outline,
                 ),
               ),
               Expanded(

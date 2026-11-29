@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show File;
 
@@ -84,7 +85,9 @@ class _CreateFavPageState extends State<CreateFavPage> {
       appBar: AppBar(
         title: Text(_mediaId != null ? '编辑' : '创建'),
         actions: [
-          TextButton(
+          GlassAppBarTextButton(
+            label: '完成',
+            filled: true,
             onPressed: () {
               if (_titleController.text.isEmpty) {
                 SmartDialog.showToast('名称不能为空');
@@ -108,9 +111,8 @@ class _CreateFavPageState extends State<CreateFavPage> {
                 }
               });
             },
-            child: const Text('完成'),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 10),
         ],
       ),
       body: _mediaId != null

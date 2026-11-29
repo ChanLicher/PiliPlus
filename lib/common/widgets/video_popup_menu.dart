@@ -370,22 +370,30 @@ class VideoPopupMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: () => _openGlassMenu(context),
-        customBorder: const CircleBorder(),
-        hoverColor: (isDark ? Colors.white : Colors.black).withValues(
-          alpha: 0.08,
-        ),
-        splashColor: (isDark ? Colors.white : Colors.black).withValues(
-          alpha: 0.12,
-        ),
-        child: Center(
-          child: Icon(
-            Icons.more_vert_outlined,
-            color: theme.colorScheme.outline,
-            size: iconSize,
+    return Center(
+      child: SizedBox(
+        width: 24,
+        height: 24,
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _openGlassMenu(context),
+            customBorder: const CircleBorder(),
+            hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+              alpha: 0.09,
+            ),
+            splashColor: (isDark ? Colors.white : Colors.black).withValues(
+              alpha: 0.14,
+            ),
+            child: Center(
+              child: Icon(
+                Icons.more_vert_outlined,
+                color: theme.colorScheme.outline,
+                size: iconSize,
+              ),
+            ),
           ),
         ),
       ),
