@@ -1,6 +1,8 @@
 // 定时关闭服务
 
+import 'dart:ui' show ImageFilter;
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:async' show Timer;
 
 import 'package:PiliPlus/models/common/enum_with_label.dart';
@@ -183,8 +185,11 @@ class ShutdownTimerService {
     final hourController = FixedExtentScrollController(initialItem: hour);
     final minuteController = FixedExtentScrollController(initialItem: minute);
 
-    showDialog(
+    showAnchoredGlassPopover(
       context: context,
+      replaceActive: false,
+      minWidth: 280,
+      maxWidth: 330,
       builder: (context) => GlassAlertDialog(
         contentPadding: const .fromLTRB(20, 6, 20, 0),
         actionsPadding: const .fromLTRB(20, 0, 20, 16),
@@ -249,6 +254,7 @@ class ShutdownTimerService {
     BuildContext context, {
     required bool isFullScreen,
     bool isLive = false,
+    VoidCallback? onUpdated,
   }) {
     const Set<int> scheduleTimeMinutes = {0, 15, 30, 45, 60};
     const TextStyle titleStyle = TextStyle(fontSize: 14);
@@ -256,117 +262,221 @@ class ShutdownTimerService {
       _waitUntilCompleted = false;
     }
 
-    final child = ShutdownPanel(
-      builder: (context, countdown, onCountdown, setState) {
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const .all(12),
-          child: Material(
-            clipBehavior: .hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const .all(.circular(12)),
-            child: ListView(
-              padding: const .symmetric(vertical: 14),
-              children: [
-                Stack(
-                  alignment: .center,
-                  clipBehavior: .none,
-                  children: [
-                    const Text('定时关闭', style: titleStyle),
-                    Positioned(top: 0, bottom: 0, right: 16, child: countdown),
-                  ],
+    Widget buildPanel() => ShutdownPanel(
+      builder: (panelCtx, countdown, onCountdown, setState) {
+        final theme = Theme.of(panelCtx);
+        final isDark = theme.brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(18));
+        const itemRadius = BorderRadius.all(Radius.circular(11));
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1D1E22).withValues(alpha: 0.84)
+                      : Colors.white.withValues(alpha: 0.88),
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : Colors.white.withValues(alpha: 0.94),
+                    width: 0.9,
+                  ),
                 ),
-                const SizedBox(height: 10),
-                ...{...scheduleTimeMinutes, _durationInMinutes}
-                    .sorted(Comparable.compare)
-                    .map(
-                      (minutes) => ListTile(
-                        dense: true,
-                        onTap: () {
-                          Navigator.pop(context);
-                          _startShutdownTimer(minutes);
-                        },
-                        title: Text(
-                          switch (minutes) {
-                            0 => '禁用',
-                            _ => _format(minutes),
-                          },
-                          style: titleStyle,
+                child: Material(
+                  type: MaterialType.transparency,
+                  clipBehavior: Clip.hardEdge,
+                  borderRadius: radius,
+                  child: Theme(
+                    data: theme.copyWith(
+                      hoverColor: (isDark ? Colors.white : Colors.black)
+                          .withValues(alpha: 0.08),
+                      splashColor: (isDark ? Colors.white : Colors.black)
+                          .withValues(alpha: 0.12),
+                      listTileTheme: theme.listTileTheme.copyWith(
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: itemRadius,
                         ),
-                        trailing: _durationInMinutes == minutes
-                            ? Icon(
-                                size: 20,
-                                Icons.done,
-                                color: theme.colorScheme.primary,
-                              )
-                            : null,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
                       ),
                     ),
-                ListTile(
-                  dense: true,
-                  onTap: () =>
-                      _showTimePickerDialog(context, onCountdown, setState),
-                  title: const Text('自定义', style: titleStyle),
-                ),
-                if (!isLive) ...[
-                  Builder(
-                    builder: (context) {
-                      void onChanged([_]) {
-                        _waitUntilCompleted = !_waitUntilCompleted;
-                        (context as Element).markNeedsBuild();
-                      }
-
-                      return ListTile(
-                        dense: true,
-                        onTap: onChanged,
-                        title: const Text('额外等待视频播放完毕', style: titleStyle),
-                        trailing: Transform.scale(
-                          alignment: .centerRight,
-                          scale: 0.8,
-                          child: Switch(
-                            value: _waitUntilCompleted,
-                            onChanged: onChanged,
-                          ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 440),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 12,
                         ),
-                      );
-                    },
-                  ),
-                ],
-                const SizedBox(height: 5),
-                Padding(
-                  padding: const .only(left: 18),
-                  child: Builder(
-                    builder: (context) {
-                      return Row(
-                        spacing: 12,
-                        children: [
-                          const Text('倒计时结束:', style: titleStyle),
-                          ..._ShutdownType.values.map(
-                            (e) => ActionRowLineItem(
-                              onTap: () {
-                                _shutdownType = e;
-                                (context as Element).markNeedsBuild();
-                              },
-                              text: ' ${e.label} ',
-                              selectStatus: _shutdownType == e,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  const Text('定时关闭', style: titleStyle),
+                                  Positioned(
+                                    top: 0,
+                                    bottom: 0,
+                                    right: 4,
+                                    child: countdown,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                            const SizedBox(height: 6),
+                            ...{...scheduleTimeMinutes, _durationInMinutes}
+                                .sorted(Comparable.compare)
+                                .map((minutes) {
+                                  final selected =
+                                      _durationInMinutes == minutes;
+                                  return ListTile(
+                                    dense: true,
+                                    selected: selected,
+                                    selectedTileColor: theme
+                                        .colorScheme
+                                        .primary
+                                        .withValues(
+                                          alpha: isDark ? 0.22 : 0.12,
+                                        ),
+                                    onTap: () {
+                                      Navigator.pop(panelCtx);
+                                      _startShutdownTimer(minutes);
+                                      onUpdated?.call();
+                                    },
+                                    title: Text(
+                                      switch (minutes) {
+                                        0 => '禁用',
+                                        _ => _format(minutes),
+                                      },
+                                      style: titleStyle.copyWith(
+                                        fontWeight: selected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                    trailing: selected
+                                        ? Icon(
+                                            size: 18,
+                                            Icons.check_rounded,
+                                            color: theme.colorScheme.primary,
+                                          )
+                                        : null,
+                                  );
+                                }),
+                            Builder(
+                              builder: (customCtx) => ListTile(
+                                dense: true,
+                                onTap: () => _showTimePickerDialog(
+                                  customCtx,
+                                  () {
+                                    onCountdown();
+                                    onUpdated?.call();
+                                  },
+                                  setState,
+                                ),
+                                title: const Text('自定义', style: titleStyle),
+                              ),
+                            ),
+                            if (!isLive) ...[
+                              Builder(
+                                builder: (switchCtx) {
+                                  void onChanged([_]) {
+                                    _waitUntilCompleted = !_waitUntilCompleted;
+                                    (switchCtx as Element).markNeedsBuild();
+                                  }
+
+                                  return ListTile(
+                                    dense: true,
+                                    onTap: onChanged,
+                                    title: const Text(
+                                      '额外等待视频播放完毕',
+                                      style: titleStyle,
+                                    ),
+                                    trailing: Transform.scale(
+                                      alignment: Alignment.centerRight,
+                                      scale: 0.8,
+                                      child: Switch(
+                                        value: _waitUntilCompleted,
+                                        onChanged: onChanged,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                            const SizedBox(height: 6),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              child: Builder(
+                                builder: (typeCtx) {
+                                  return Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      const Text('倒计时结束:', style: titleStyle),
+                                      ..._ShutdownType.values.map(
+                                        (e) => ActionRowLineItem(
+                                          onTap: () {
+                                            _shutdownType = e;
+                                            (typeCtx as Element)
+                                                .markNeedsBuild();
+                                          },
+                                          text: ' ${e.label} ',
+                                          selectStatus: _shutdownType == e,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         );
       },
     );
 
-    PageUtils.showVideoBottomSheet(
-      context,
-      maxWidth: 512,
-      child: isLive ? Theme(data: ThemeUtils.darkTheme, child: child) : child,
+    showAnchoredGlassPopover(
+      context: context,
+      minWidth: 280,
+      maxWidth: 340,
+      builder: (_) => isLive
+          ? Theme(data: ThemeUtils.darkTheme, child: buildPanel())
+          : buildPanel(),
     );
   }
 }

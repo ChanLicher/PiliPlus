@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
@@ -123,40 +124,66 @@ class _DownloadPanelState extends State<DownloadPanel> {
               children: [
                 Text('画质', style: textStyle),
                 Builder(
-                  builder: (context) => PopupMenuButton<VideoQuality>(
-                    initialValue: _quality,
-                    onSelected: (value) {
-                      _quality = value;
-                      (context as Element).markNeedsBuild();
-                    },
-                    itemBuilder: (context) => VideoQuality.values
-                        .map(
-                          (e) => PopupMenuItem(
-                            value: e,
-                            child: Text(e.desc),
-                          ),
-                        )
-                        .toList(),
-                    child: _buildPopupMenuChild(_quality.desc),
+                  builder: (btnCtx) => Material(
+                    type: MaterialType.transparency,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
+                      onTap: () => showGlassActionMenu(
+                        context: btnCtx,
+                        items: VideoQuality.values
+                            .map(
+                              (e) => GlassActionMenuItem(
+                                label: e.desc,
+                                selected: e == _quality,
+                                onTap: () {
+                                  _quality = e;
+                                  if (btnCtx.mounted) {
+                                    (btnCtx as Element).markNeedsBuild();
+                                  }
+                                },
+                              ),
+                            )
+                            .toList(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: _buildPopupMenuChild(_quality.desc),
+                      ),
+                    ),
                   ),
                 ),
                 Text('音质', style: textStyle),
                 Builder(
-                  builder: (context) => PopupMenuButton<AudioQuality>(
-                    initialValue: _audioQuality,
-                    onSelected: (value) {
-                      _audioQuality = value;
-                      (context as Element).markNeedsBuild();
-                    },
-                    itemBuilder: (context) => AudioQuality.values
-                        .map(
-                          (e) => PopupMenuItem(
-                            value: e,
-                            child: Text(e.desc),
-                          ),
-                        )
-                        .toList(),
-                    child: _buildPopupMenuChild(_audioQuality.desc),
+                  builder: (btnCtx) => Material(
+                    type: MaterialType.transparency,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
+                      onTap: () => showGlassActionMenu(
+                        context: btnCtx,
+                        items: AudioQuality.values
+                            .map(
+                              (e) => GlassActionMenuItem(
+                                label: e.desc,
+                                selected: e == _audioQuality,
+                                onTap: () {
+                                  _audioQuality = e;
+                                  if (btnCtx.mounted) {
+                                    (btnCtx as Element).markNeedsBuild();
+                                  }
+                                },
+                              ),
+                            )
+                            .toList(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: _buildPopupMenuChild(_audioQuality.desc),
+                      ),
+                    ),
                   ),
                 ),
               ],

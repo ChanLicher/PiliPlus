@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io';
@@ -1728,7 +1729,7 @@ class VideoDetailController extends GetxController
     }
   }
 
-  void editPlayUrl() {
+  void editPlayUrl({BuildContext? anchorContext}) {
     String videoUrl = this.videoUrl ?? '';
     String audioUrl = this.audioUrl ?? '';
     Widget textField({
@@ -1745,9 +1746,7 @@ class VideoDetailController extends GetxController
         border: const OutlineInputBorder(),
       ),
     );
-    showDialog(
-      context: Get.context!,
-      builder: (context) => GlassAlertDialog(
+    Widget buildDialog(BuildContext context) => GlassAlertDialog(
         constraints: Style.dialogFixedConstraints,
         title: const Text('播放地址'),
         content: Column(
@@ -1778,8 +1777,20 @@ class VideoDetailController extends GetxController
             child: const Text('确定'),
           ),
         ],
-      ),
-    );
+      );
+    if (anchorContext != null) {
+      showAnchoredGlassPopover(
+        context: anchorContext,
+        minWidth: 300,
+        maxWidth: 380,
+        builder: buildDialog,
+      );
+    } else {
+      showDialog(
+        context: Get.context!,
+        builder: buildDialog,
+      );
+    }
   }
 
   @pragma('vm:notify-debugger-on-exception')

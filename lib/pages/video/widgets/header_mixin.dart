@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -57,7 +58,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// 弹幕功能
-  void showSetDanmaku({bool isLive = false}) {
+  void showSetDanmaku({bool isLive = false, BuildContext? anchorContext}) {
     // 屏蔽类型
     const blockTypesList = [
       (value: 2, label: '滚动'),
@@ -71,8 +72,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
 
     final isFullScreen = this.isFullScreen;
 
-    showBottomSheet(
-      (context, setState) {
+    Widget buildContent(BuildContext context, StateSetter setState, {required bool isPopover}) {
         final theme = Theme.of(context);
 
         void setOptions() => danmakuController?.updateOption(
@@ -82,14 +82,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           ),
         );
 
-        final sliderTheme = SliderThemeData(
-          trackHeight: 10,
-          trackShape: const MSliderTrackShape(),
-          thumbColor: theme.colorScheme.primary,
-          activeTrackColor: theme.colorScheme.primary,
-          inactiveTrackColor: theme.colorScheme.onInverseSurface,
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
-        );
+        final sliderTheme = theme.sliderTheme;
 
         void updateLineHeight(double val) {
           DanmakuOptions.danmakuLineHeight = DoubleExt(val).toPrecision(1);
@@ -165,15 +158,13 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
         }
 
         final isDark = theme.brightness == Brightness.dark;
-        const sheetRadius = BorderRadius.all(Radius.circular(20));
-        return Padding(
-          padding: const EdgeInsets.all(12),
-          child: DecoratedBox(
+        final sheetRadius = BorderRadius.all(Radius.circular(isPopover ? 18 : 20));
+        final card = DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: sheetRadius,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.14),
+                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
                   blurRadius: 24,
                   offset: const Offset(0, 10),
                 ),
@@ -186,8 +177,8 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF1C1D21).withValues(alpha: 0.80)
-                        : Colors.white.withValues(alpha: 0.86),
+                        ? const Color(0xFF1D1E22).withValues(alpha: 0.84)
+                        : Colors.white.withValues(alpha: 0.88),
                     borderRadius: sheetRadius,
                     border: Border.all(
                       color: isDark
@@ -200,10 +191,15 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     type: MaterialType.transparency,
                     clipBehavior: Clip.hardEdge,
                     borderRadius: sheetRadius,
-                    child: Padding(
+                    child: ConstrainedBox(
+                      constraints: isPopover
+                          ? const BoxConstraints(maxHeight: 480)
+                          : const BoxConstraints(),
+                      child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: ListView(
-                padding: EdgeInsets.zero,
+                shrinkWrap: isPopover,
+                padding: const EdgeInsets.only(bottom: 12),
                 children: [
                   const SizedBox(
                     height: 45,
@@ -559,14 +555,45 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                 ],
               ),
             ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         );
-      },
-    )?.whenComplete(
+        return isPopover ? card : Padding(padding: const EdgeInsets.all(12), child: card);
+    }
+
+    final Future<void>? future = anchorContext != null
+        ? showAnchoredGlassPopover<void>(
+            context: anchorContext,
+            minWidth: 300,
+            maxWidth: 380,
+            builder: (_) => StatefulBuilder(
+              builder: (ctx, setState) {
+                final overrideTheme = this.theme;
+                if (overrideTheme != null) {
+                  return Theme(
+                    data: overrideTheme,
+                    child: Builder(
+                      builder: (themedCtx) => buildContent(
+                        themedCtx,
+                        setState,
+                        isPopover: true,
+                      ),
+                    ),
+                  );
+                }
+                return buildContent(ctx, setState, isPopover: true);
+              },
+            ),
+          )
+        : showBottomSheet(
+            (context, setState) =>
+                buildContent(context, setState, isPopover: false),
+          );
+
+    future?.whenComplete(
       () => DanmakuOptions.save(plPlayerController.danmakuOpacity.value),
     );
   }

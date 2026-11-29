@@ -7,14 +7,17 @@ import 'package:material_ui/material_ui.dart';
 class GlassMenuRoute<T> extends PopupRoute<T> {
   GlassMenuRoute({required this.pageBuilder});
 
-  static GlassMenuRoute<dynamic>? _activeRoute;
+  static final List<GlassMenuRoute<dynamic>> _activeRoutes =
+      <GlassMenuRoute<dynamic>>[];
 
   /// 立即关闭当前活跃的浮层菜单（切 Tab / 跳页 / 原生顶底栏点击时调用，彻底杜绝菜单残留）
   static void dismissActive() {
-    final route = _activeRoute;
-    _activeRoute = null;
-    if (route != null && route.isActive) {
-      route.navigator?.removeRoute(route);
+    final routes = List<GlassMenuRoute<dynamic>>.of(_activeRoutes);
+    _activeRoutes.clear();
+    for (final route in routes.reversed) {
+      if (route.isActive) {
+        route.navigator?.removeRoute(route);
+      }
     }
   }
 
@@ -38,9 +41,7 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
 
   @override
   void dispose() {
-    if (_activeRoute == this) {
-      _activeRoute = null;
-    }
+    _activeRoutes.remove(this);
     super.dispose();
   }
 
@@ -54,9 +55,7 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
     void closeRoute() {
       if (closed) return;
       closed = true;
-      if (_activeRoute == this) {
-        _activeRoute = null;
-      }
+      _activeRoutes.remove(this);
       if (isActive) {
         navigator?.removeRoute(this);
       }
@@ -70,10 +69,13 @@ Future<T?> showGlassMenuRoute<T>({
   required BuildContext context,
   required Widget Function(BuildContext context, VoidCallback closeRoute)
       builder,
+  bool replaceActive = true,
 }) {
-  GlassMenuRoute.dismissActive();
+  if (replaceActive) {
+    GlassMenuRoute.dismissActive();
+  }
   final route = GlassMenuRoute<T>(pageBuilder: builder);
-  GlassMenuRoute._activeRoute = route;
+  GlassMenuRoute._activeRoutes.add(route);
   return Navigator.of(context, rootNavigator: true).push<T>(route);
 }
 
@@ -95,6 +97,7 @@ Future<T?> showAnchoredGlassPopover<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+  bool replaceActive = true,
   double minWidth = 260,
   double maxWidth = 360,
 }) {
@@ -112,6 +115,7 @@ Future<T?> showAnchoredGlassPopover<T>({
   );
   return showGlassMenuRoute<T>(
     context: context,
+    replaceActive: replaceActive,
     builder: (ctx, closeRoute) {
       final media = MediaQuery.of(ctx);
       final bottomInset = media.viewInsets.bottom;
@@ -177,6 +181,7 @@ class GlassActionMenuItem {
 Future<void> showGlassActionMenu({
   required BuildContext context,
   required List<GlassActionMenuItem> items,
+  bool replaceActive = true,
   double minWidth = 152,
   double maxWidth = 248,
 }) {
@@ -187,6 +192,7 @@ Future<void> showGlassActionMenu({
   final anchorRect = topLeft & button.size;
   return showGlassMenuRoute<void>(
     context: context,
+    replaceActive: replaceActive,
     builder: (ctx, closeRoute) => _GlassActionMenuSurface(
       anchorRect: anchorRect,
       items: items,
