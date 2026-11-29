@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io';
 
@@ -92,7 +93,7 @@ List<SettingsModel> get videoSettings => [
         ? '自动（手动设为 ${Pref.threadRipperConcurrency}，自动并发数开启时不生效）'
         : '当前 ${Pref.threadRipperConcurrency}，音视频共享连接上限；下次加载生效',
     onTap: (context, setState) async {
-      final result = await showDialog<int>(
+      final result = await showAnchoredGlassPopover<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
           title: '线程撕裂者：并发数',
@@ -340,7 +341,7 @@ List<SettingsModel> get videoSettings => [
 Future<void> _showHdrSettingsDialog(
   BuildContext context
 ) async {
-  final res = await showDialog<HdrSettings>(
+  final res = await showAnchoredGlassPopover<HdrSettings>(
     context: context,
     builder: (context) => HdrSettingsDialog(
       matchVideo: Pref.hdrMatchVideoPeak,
@@ -355,7 +356,7 @@ Future<void> _showHdrSettingsDialog(
 }
 
 Future<void> _showCDNDialog(BuildContext context, VoidCallback setState) async {
-  final res = await showDialog<CDNService>(
+  final res = await showAnchoredGlassPopover<CDNService>(
     context: context,
     builder: (context) => const CdnSelectDialog(),
   );
@@ -371,7 +372,7 @@ Future<void> _showLiveCDNDialog(
   VoidCallback setState,
 ) async {
   String host = Pref.liveCdnUrl ?? '';
-  String? res = await showDialog<String>(
+  String? res = await showAnchoredGlassPopover<String>(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('输入CDN host'),
@@ -414,7 +415,7 @@ Future<void> _showVideoQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '默认画质',
@@ -432,7 +433,7 @@ Future<void> _showVideoCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '蜂窝网络画质',
@@ -453,7 +454,7 @@ Future<void> _showAudioQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '默认音质',
@@ -471,7 +472,7 @@ Future<void> _showAudioCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '蜂窝网络音质',
@@ -492,7 +493,7 @@ Future<void> _showLiveQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '直播默认画质',
@@ -510,7 +511,7 @@ Future<void> _showLiveCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showAnchoredGlassPopover<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: '蜂窝网络直播默认画质',
@@ -593,7 +594,7 @@ Future<void> _showVideoSyncDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showAnchoredGlassPopover<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: '视频同步',
@@ -642,7 +643,7 @@ Future<void> _showHwDecDialog(
 
 void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
   String autosync = Pref.autosync.toString();
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('自动同步'),
@@ -689,7 +690,7 @@ void _showDecimalDialog(
   required String? suffix,
 }) {
   String value = (GStorage.setting.get(key) ?? defVal).toString();
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: Text(title),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform, Directory;
 
@@ -281,7 +282,7 @@ List<SettingsModel> get extraSettings => [
 ];
 
 void _showDownPathDialog(BuildContext context, VoidCallback setState) {
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassSimpleDialog(
       clipBehavior: Clip.hardEdge,
@@ -336,7 +337,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
 
 void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
   String initialValue = Pref.touchSlopH.toString();
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('横向滑动阈值'),
@@ -378,7 +379,7 @@ Future<void> _showRefreshDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showAnchoredGlassPopover<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: const Text('刷新指示器高度'),
@@ -417,7 +418,7 @@ Future<void> _showFavDialog(BuildContext context) async {
       }
       final quickFavId = Pref.quickFavId;
       if (!context.mounted) return;
-      showDialog(
+      showAnchoredGlassPopover(
         context: context,
         builder: (context) => GlassAlertDialog(
           clipBehavior: Clip.hardEdge,
@@ -457,7 +458,7 @@ Future<void> _showReplyCountDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showAnchoredGlassPopover<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: const Text('连接重试次数'),
@@ -479,7 +480,7 @@ Future<void> _showReplyDelayDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showAnchoredGlassPopover<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: const Text('连接重试间隔'),
@@ -502,7 +503,7 @@ void _showProxyDialog(BuildContext context) {
   String systemProxyHost = Pref.systemProxyHost;
   String systemProxyPort = Pref.systemProxyPort;
 
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('设置代理'),
@@ -564,7 +565,7 @@ void _showProxyDialog(BuildContext context) {
 
 void _showCacheDialog(BuildContext context, VoidCallback setState) {
   String valueStr = '';
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('最大缓存大小'),

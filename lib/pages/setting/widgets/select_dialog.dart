@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 import 'dart:async';
 
@@ -40,7 +41,7 @@ class SelectDialog<T> extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: AnchoredPopoverScope.isAnchored(context) ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: subtitleBuilder != null ? 360 : 320,

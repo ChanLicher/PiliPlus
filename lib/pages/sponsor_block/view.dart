@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/constants.dart';
@@ -481,47 +482,97 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       ),
     );
 
-    return SimpleScaffold(
-      appBar: AppBar(title: const Text('空降助手')),
-      body: CustomScrollView(
-        slivers: [
-          dividerL,
-          SliverToBoxAdapter(child: _serverStatusItem(theme, titleStyle)),
-          dividerL,
-          SliverToBoxAdapter(
-            child: _blockLimitItem(theme, titleStyle, subTitleStyle),
+    final isDark = theme.brightness == Brightness.dark;
+    final cardDivider = Divider(
+      height: 0.5,
+      indent: 16,
+      endIndent: 16,
+      color: (isDark ? Colors.white : Colors.black).withValues(
+        alpha: isDark ? 0.08 : 0.06,
+      ),
+    );
+    Widget buildGroup(List<Widget> children) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+              : Colors.white.withValues(alpha: 0.95),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.045),
+            width: 0.7,
           ),
-          sliverDivider,
-          SliverToBoxAdapter(child: _blockToastItem(titleStyle)),
-          sliverDivider,
-          SliverToBoxAdapter(child: _blockTrackItem(titleStyle, subTitleStyle)),
-          sliverDivider,
-          SliverToBoxAdapter(
-            child: _blockUserInfo(theme, titleStyle, subTitleStyle),
-          ),
-          dividerL,
-          SliverList.separated(
-            itemCount: _blockSettings.length,
-            itemBuilder: (context, index) =>
-                _buildItem(theme, index, _blockSettings[index]),
-            separatorBuilder: (context, index) => divider,
-          ),
-          dividerL,
-          SliverToBoxAdapter(
-            child: _userIdItem(theme, titleStyle, subTitleStyle),
-          ),
-          sliverDivider,
-          SliverToBoxAdapter(
-            child: _blockServerItem(theme, titleStyle, subTitleStyle),
-          ),
-          dividerL,
-          SliverToBoxAdapter(child: _aboutItem(titleStyle, subTitleStyle)),
-          dividerL,
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 55 + MediaQuery.viewPaddingOf(context).bottom,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.035),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Theme(
+              data: theme.copyWith(
+                hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.06,
+                ),
+                splashColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.10,
+                ),
+                listTileTheme: theme.listTileTheme.copyWith(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(11)),
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < children.length; i++) ...[
+                      if (i > 0) cardDivider,
+                      children[i],
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
+        ),
+      ),
+    );
+
+    return SimpleScaffold(
+      appBar: AppBar(title: const Text('空降助手')),
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: 10,
+          bottom: 55 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
+        children: [
+          buildGroup([_serverStatusItem(theme, titleStyle)]),
+          buildGroup([
+            _blockLimitItem(theme, titleStyle, subTitleStyle),
+            _blockToastItem(titleStyle),
+            _blockTrackItem(titleStyle, subTitleStyle),
+            _blockUserInfo(theme, titleStyle, subTitleStyle),
+          ]),
+          buildGroup([
+            for (int index = 0; index < _blockSettings.length; index++)
+              _buildItem(theme, index, _blockSettings[index]),
+          ]),
+          buildGroup([
+            _userIdItem(theme, titleStyle, subTitleStyle),
+            _blockServerItem(theme, titleStyle, subTitleStyle),
+          ]),
+          buildGroup([_aboutItem(titleStyle, subTitleStyle)]),
         ],
       ),
     );
@@ -567,62 +618,80 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
               ),
               Builder(
                 builder: (btnContext) {
-                  return PopupMenuButton<SkipType>(
-                    initialValue: item.second,
-                    onSelected: (e) {
-                      final updateItem = isDisable || e == SkipType.disable;
-                      item.second = e;
-                      setting.put(
-                        SettingBoxKey.blockSettings,
-                        _blockSettings.map((e) => e.second.index).toList(),
-                      );
-                      if (updateItem) {
-                        (context as Element).markNeedsBuild();
-                      } else {
-                        (btnContext as Element).markNeedsBuild();
-                      }
-                    },
-                    itemBuilder: (context) => SkipType.values
-                        .map(
-                          (item) => PopupMenuItem<SkipType>(
-                            value: item,
-                            child: Text(item.label),
-                          ),
-                        )
-                        .toList(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text.rich(
-                        style: TextStyle(
-                          height: 1,
-                          fontSize: 14,
-                          color: isDisable
-                              ? theme.colorScheme.outline.withValues(
-                                  alpha: 0.7,
-                                )
-                              : theme.colorScheme.secondary,
-                        ),
-                        strutStyle: const StrutStyle(
-                          height: 1,
-                          leading: 0,
-                          fontSize: 14,
-                        ),
-                        TextSpan(
-                          children: [
-                            TextSpan(text: item.second.label),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Icon(
-                                size: 14,
-                                MdiIcons.unfoldMoreHorizontal,
-                                color: isDisable
-                                    ? theme.colorScheme.outline.withValues(
-                                        alpha: 0.7,
-                                      )
-                                    : theme.colorScheme.secondary,
+                  final isDark = theme.brightness == Brightness.dark;
+                  return Material(
+                    type: MaterialType.transparency,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
+                      hoverColor: (isDark ? Colors.white : Colors.black)
+                          .withValues(alpha: 0.08),
+                      onTap: () => showGlassActionMenu(
+                        context: btnContext,
+                        minWidth: 140,
+                        items: SkipType.values
+                            .map(
+                              (e) => GlassActionMenuItem(
+                                label: e.label,
+                                selected: item.second == e,
+                                onTap: () {
+                                  final updateItem =
+                                      isDisable || e == SkipType.disable;
+                                  item.second = e;
+                                  setting.put(
+                                    SettingBoxKey.blockSettings,
+                                    _blockSettings
+                                        .map((x) => x.second.index)
+                                        .toList(),
+                                  );
+                                  if (updateItem) {
+                                    (context as Element).markNeedsBuild();
+                                  } else {
+                                    (btnContext as Element).markNeedsBuild();
+                                  }
+                                },
                               ),
-                            ),
-                          ],
+                            )
+                            .toList(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        child: Text.rich(
+                          style: TextStyle(
+                            height: 1,
+                            fontSize: 14,
+                            color: isDisable
+                                ? theme.colorScheme.outline.withValues(
+                                    alpha: 0.7,
+                                  )
+                                : theme.colorScheme.secondary,
+                          ),
+                          strutStyle: const StrutStyle(
+                            height: 1,
+                            leading: 0,
+                            fontSize: 14,
+                          ),
+                          TextSpan(
+                            children: [
+                              TextSpan(text: item.second.label),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Icon(
+                                  Icons.keyboard_arrow_down,
+                                  size: 18,
+                                  color: isDisable
+                                      ? theme.colorScheme.outline.withValues(
+                                          alpha: 0.7,
+                                        )
+                                      : theme.colorScheme.secondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

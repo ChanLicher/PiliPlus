@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
@@ -34,7 +35,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      insetPadding: AnchoredPopoverScope.isAnchored(context) ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400, maxHeight: 540),
         child: ClipRRect(

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/stateful_builder.dart';
@@ -25,7 +26,7 @@ List<SettingsModel> get privacySettings => [
   ),
   NormalModel(
     onTap: (context, setState) {
-      showDialog(
+      showAnchoredGlassPopover(
         context: context,
         builder: (context) => GlassAlertDialog(
           title: const Text('账号模式详情'),
@@ -83,7 +84,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
       (i) => (i, TextEditingController(text: i.buvid)),
     ),
   ];
-  showDialog<bool>(
+  showAnchoredGlassPopover<bool>(
     context: context,
     builder: (context) {
       final theme = Theme.of(context);

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform;
 
@@ -140,7 +141,7 @@ List<SettingsModel> get replySettings => [
 
 void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
   String replyLengthLimit = ReplyItemGrpc.replyLengthLimit.toString();
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('评论折叠行数'),
@@ -200,7 +201,7 @@ Future<void> _showReplyAtBlockDialog(
   }
 
   var countStr = Pref.blockReplyAtCount?.toString();
-  await showDialog<String>(
+  await showAnchoredGlassPopover<String>(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('屏蔽@的数量'),
@@ -246,7 +247,7 @@ Future<void> _showReplyDepthDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showAnchoredGlassPopover<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: const Text('线程式评论折叠阈值'),

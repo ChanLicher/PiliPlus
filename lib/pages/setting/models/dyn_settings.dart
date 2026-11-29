@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
@@ -83,7 +84,7 @@ List<SettingsModel> get dynSettings => [
 
 void _showDynDialog(BuildContext context) {
   String dynamicPeriod = Pref.dynamicPeriod.toString();
-  showDialog(
+  showAnchoredGlassPopover(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: const Text('检查周期'),

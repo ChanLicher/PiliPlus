@@ -13,6 +13,9 @@ class ShellBarsObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is! GlassMenuRoute) {
+      GlassMenuRoute.dismissActive();
+    }
     _activeRoutes.add(route);
     _sync();
   }
@@ -31,6 +34,9 @@ class ShellBarsObserver extends NavigatorObserver {
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (newRoute is! GlassMenuRoute) {
+      GlassMenuRoute.dismissActive();
+    }
     if (oldRoute != null) _activeRoutes.remove(oldRoute);
     if (newRoute != null) _activeRoutes.add(newRoute);
     _sync();

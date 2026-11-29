@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -38,10 +39,11 @@ class GlassAlertDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final anchored = AnchoredPopoverScope.isAnchored(context);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: insetPadding,
+      insetPadding: anchored ? EdgeInsets.zero : insetPadding,
       child: ConstrainedBox(
         constraints:
             constraints ?? const BoxConstraints(minWidth: 280, maxWidth: 420),
@@ -209,10 +211,13 @@ class GlassSimpleDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final anchored = AnchoredPopoverScope.isAnchored(context);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      insetPadding: anchored
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: ConstrainedBox(
         constraints:
             constraints ?? const BoxConstraints(minWidth: 280, maxWidth: 400),

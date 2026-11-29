@@ -399,7 +399,32 @@ class HeaderControlState extends State<HeaderControl>
               type: MaterialType.transparency,
               clipBehavior: Clip.hardEdge,
               borderRadius: radius,
-              child: child,
+              child: Theme(
+                data: theme.copyWith(
+                  hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+                    alpha: 0.08,
+                  ),
+                  splashColor: (isDark ? Colors.white : Colors.black)
+                      .withValues(alpha: 0.12),
+                  listTileTheme: theme.listTileTheme.copyWith(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(11)),
+                      ),
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: child,
+                ),
+              ),
             ),
           ),
         ),

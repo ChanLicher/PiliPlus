@@ -7,6 +7,17 @@ import 'package:material_ui/material_ui.dart';
 class GlassMenuRoute<T> extends PopupRoute<T> {
   GlassMenuRoute({required this.pageBuilder});
 
+  static GlassMenuRoute<dynamic>? _activeRoute;
+
+  /// 立即关闭当前活跃的浮层菜单（切 Tab / 跳页 / 原生顶底栏点击时调用，彻底杜绝菜单残留）
+  static void dismissActive() {
+    final route = _activeRoute;
+    _activeRoute = null;
+    if (route != null && route.isActive) {
+      route.navigator?.removeRoute(route);
+    }
+  }
+
   final Widget Function(BuildContext context, VoidCallback closeRoute)
       pageBuilder;
 
@@ -26,6 +37,14 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
   Duration get reverseTransitionDuration => Duration.zero;
 
   @override
+  void dispose() {
+    if (_activeRoute == this) {
+      _activeRoute = null;
+    }
+    super.dispose();
+  }
+
+  @override
   Widget buildPage(
     BuildContext context,
     Animation<double> animation,
@@ -35,6 +54,9 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
     void closeRoute() {
       if (closed) return;
       closed = true;
+      if (_activeRoute == this) {
+        _activeRoute = null;
+      }
       if (isActive) {
         navigator?.removeRoute(this);
       }
@@ -49,8 +71,83 @@ Future<T?> showGlassMenuRoute<T>({
   required Widget Function(BuildContext context, VoidCallback closeRoute)
       builder,
 }) {
-  return Navigator.of(context, rootNavigator: true).push<T>(
-    GlassMenuRoute<T>(pageBuilder: builder),
+  GlassMenuRoute.dismissActive();
+  final route = GlassMenuRoute<T>(pageBuilder: builder);
+  GlassMenuRoute._activeRoute = route;
+  return Navigator.of(context, rootNavigator: true).push<T>(route);
+}
+
+class AnchoredPopoverScope extends InheritedWidget {
+  const AnchoredPopoverScope({super.key, required super.child});
+
+  static bool isAnchored(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<AnchoredPopoverScope>() !=
+        null;
+  }
+
+  @override
+  bool updateShouldNotify(covariant AnchoredPopoverScope oldWidget) => false;
+}
+
+/// 在触发控件（设置项）旁就近弹出的沉浸光感锚点浮层（支持选项、滑块与输入框，自动避让键盘）
+Future<T?> showAnchoredGlassPopover<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  double minWidth = 260,
+  double maxWidth = 360,
+}) {
+  final box = context.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize) {
+    return showDialog<T>(context: context, builder: builder);
+  }
+  final topLeft = box.localToGlobal(Offset.zero);
+  final anchorRect = topLeft & box.size;
+  return showGlassMenuRoute<T>(
+    context: context,
+    builder: (ctx, closeRoute) {
+      final media = MediaQuery.of(ctx);
+      final bottomInset = media.viewInsets.bottom;
+      final usableHeight = media.size.height - bottomInset;
+      final openAbove =
+          anchorRect.bottom + 260 > usableHeight - media.padding.bottom &&
+          anchorRect.top > usableHeight * 0.38;
+      return AnimatedPadding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: barrierDismissible ? closeRoute : null,
+                onSecondaryTap: barrierDismissible ? closeRoute : null,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            CustomSingleChildLayout(
+              delegate: _GlassActionMenuPositionDelegate(
+                anchorRect: anchorRect,
+                safePadding: media.padding,
+                openAbove: openAbove,
+                alignRight: true,
+                minWidth: minWidth,
+                maxWidth: maxWidth,
+              ),
+              child: AnchoredPopoverScope(
+                child: MediaQuery.removeViewInsets(
+                  removeBottom: true,
+                  context: ctx,
+                  child: Builder(builder: builder),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 

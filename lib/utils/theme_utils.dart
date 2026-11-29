@@ -107,6 +107,7 @@ abstract final class ThemeUtils {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: neutralBg,
       canvasColor: neutralBg,
+      focusColor: Colors.transparent,
       fontFamily: fontFamily,
       textTheme: TextTheme(
         displayLarge: textStyle,

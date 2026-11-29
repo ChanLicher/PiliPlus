@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:async' show Timer;
 import 'dart:convert' show jsonDecode;
 
@@ -110,51 +112,68 @@ class _LogsPageState extends State<LogsPage> {
       appBar: AppBar(
         title: const Text('日志'),
         actions: [
-          PopupMenuButton(
-            itemBuilder: (_) => [
-              if (kDebugMode)
-                PopupMenuItem(
-                  onTap: () => Timer.periodic(
-                    const Duration(milliseconds: 3500),
-                    (timer) {
-                      Utils.reportError('Manual', StackTrace.current);
-                      if (timer.tick > 3) {
-                        timer.cancel();
-                        if (mounted) getLog();
-                      }
+          Builder(
+            builder: (btnCtx) => GlassAppBarButton(
+              icon: Icons.more_vert_rounded,
+              iconSize: 19,
+              onPressed: () => showGlassActionMenu(
+                context: btnCtx,
+                items: [
+                  if (kDebugMode)
+                    GlassActionMenuItem(
+                      label: '引发错误',
+                      icon: const Icon(Icons.bug_report_outlined),
+                      onTap: () => Timer.periodic(
+                        const Duration(milliseconds: 3500),
+                        (timer) {
+                          Utils.reportError('Manual', StackTrace.current);
+                          if (timer.tick > 3) {
+                            timer.cancel();
+                            if (mounted) getLog();
+                          }
+                        },
+                      ),
+                    ),
+                  GlassActionMenuItem(
+                    label: '${enableLog ? '关闭' : '开启'}日志',
+                    icon: Icon(
+                      enableLog
+                          ? Icons.pause_circle_outline_rounded
+                          : Icons.play_circle_outline_rounded,
+                    ),
+                    onTap: () {
+                      enableLog = !enableLog;
+                      GStorage.setting.put(SettingBoxKey.enableLog, enableLog);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('已${enableLog ? '开启' : '关闭'}，重启生效'),
+                          duration: _snackBarDisplayDuration,
+                        ),
+                      );
                     },
                   ),
-                  child: const Text('引发错误'),
-                ),
-              PopupMenuItem(
-                onTap: () {
-                  enableLog = !enableLog;
-                  GStorage.setting.put(SettingBoxKey.enableLog, enableLog);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('已${enableLog ? '开启' : '关闭'}，重启生效'),
-                      duration: _snackBarDisplayDuration,
+                  GlassActionMenuItem(
+                    label: '复制日志',
+                    icon: const Icon(Icons.copy_rounded),
+                    onTap: copyLogs,
+                  ),
+                  GlassActionMenuItem(
+                    label: '错误反馈',
+                    icon: const Icon(Icons.feedback_outlined),
+                    onTap: () => PageUtils.launchURL(
+                      '${Constants.sourceCodeUrl}/issues',
                     ),
-                  );
-                },
-                child: Text('${enableLog ? '关闭' : '开启'}日志'),
+                  ),
+                  GlassActionMenuItem(
+                    label: '清空日志',
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onTap: clearLogs,
+                  ),
+                ],
               ),
-              PopupMenuItem(
-                onTap: copyLogs,
-                child: const Text('复制日志'),
-              ),
-              PopupMenuItem(
-                onTap: () =>
-                    PageUtils.launchURL('${Constants.sourceCodeUrl}/issues'),
-                child: const Text('错误反馈'),
-              ),
-              PopupMenuItem(
-                onTap: clearLogs,
-                child: const Text('清空日志'),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
         ],
       ),
       body: logsContent.isNotEmpty || _deviceInfo != null

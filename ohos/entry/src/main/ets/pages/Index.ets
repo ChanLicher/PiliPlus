@@ -476,8 +476,7 @@ struct Index {
 
   @Builder
   navTabBuilder(typeIndex: number, index: number) {
-    Stack({ alignContent: Alignment.Center }) {
-      Column() {
+    Column() {
       if (typeIndex === 1 && this.dynBadgeCount > 0 && this.dynBadgeMode !== 0) {
         if (this.dynBadgeMode === 1) {
           // 红点角标
@@ -527,23 +526,19 @@ struct Index {
           .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
       }
     }
-      .width('100%')
-      .height('100%')
-      .borderRadius(24)
-      .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
-      .animation({ duration: 150, curve: Curve.EaseOut })
-      .justifyContent(FlexAlign.Center)
-      .onHover((isHover: boolean) => {
-        if (isHover) {
-          this.hoveredNavIndex = index;
-        } else if (this.hoveredNavIndex === index) {
-          this.hoveredNavIndex = -1;
-        }
-      })
-    }
     .width('100%')
     .height('100%')
-    .padding({ left: 4, right: 4, top: 4, bottom: 4 })
+    .borderRadius(28)
+    .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
+    .animation({ duration: 150, curve: Curve.EaseOut })
+    .justifyContent(FlexAlign.Center)
+    .onHover((isHover: boolean) => {
+      if (isHover) {
+        this.hoveredNavIndex = index;
+      } else if (this.hoveredNavIndex === index) {
+        this.hoveredNavIndex = -1;
+      }
+    })
   }
 
   @Builder
