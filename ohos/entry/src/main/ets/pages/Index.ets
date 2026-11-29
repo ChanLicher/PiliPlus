@@ -476,7 +476,8 @@ struct Index {
 
   @Builder
   navTabBuilder(typeIndex: number, index: number) {
-    Column() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column() {
       if (typeIndex === 1 && this.dynBadgeCount > 0 && this.dynBadgeMode !== 0) {
         if (this.dynBadgeMode === 1) {
           // 红点角标
@@ -526,19 +527,23 @@ struct Index {
           .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
       }
     }
+      .width('100%')
+      .height(46)
+      .borderRadius(23)
+      .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
+      .animation({ duration: 150, curve: Curve.EaseOut })
+      .justifyContent(FlexAlign.Center)
+      .onHover((isHover: boolean) => {
+        if (isHover) {
+          this.hoveredNavIndex = index;
+        } else if (this.hoveredNavIndex === index) {
+          this.hoveredNavIndex = -1;
+        }
+      })
+    }
     .width('100%')
     .height('100%')
-    .borderRadius(28)
-    .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
-    .animation({ duration: 150, curve: Curve.EaseOut })
-    .justifyContent(FlexAlign.Center)
-    .onHover((isHover: boolean) => {
-      if (isHover) {
-        this.hoveredNavIndex = index;
-      } else if (this.hoveredNavIndex === index) {
-        this.hoveredNavIndex = -1;
-      }
-    })
+    .padding({ left: 3, right: 3 })
   }
 
   @Builder
@@ -1223,8 +1228,8 @@ struct Index {
   }
 
   private bottomBarCapsuleWidth(): number {
-    const maxAllowed = this.winWidth > 32 ? this.winWidth - 32 : 328;
-    const ideal = Math.min(328, Math.max(200, this.navTabs.length * 80));
+    const maxAllowed = this.winWidth > 32 ? this.winWidth - 32 : 300;
+    const ideal = Math.min(300, Math.max(196, this.navTabs.length * 76 + 12));
     return Math.min(maxAllowed, ideal);
   }
 
@@ -1248,6 +1253,11 @@ struct Index {
       .vertical(false)
       .barHeight(56)
       .barFloatingStyle({
+        barWidth: {
+          smallWidth: this.bottomBarCapsuleWidth(),
+          mediumWidth: this.bottomBarCapsuleWidth(),
+          largeWidth: this.bottomBarCapsuleWidth(),
+        },
         barBottomMargin: this.bottomAvoidAreaHeight,
         barSideMargin: this.enableHoldingHandBottomBar ? 0 : 16,
         adaptToHandedness: !this.enableHoldingHandBottomBar,

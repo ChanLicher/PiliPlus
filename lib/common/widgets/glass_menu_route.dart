@@ -103,7 +103,13 @@ Future<T?> showAnchoredGlassPopover<T>({
     return showDialog<T>(context: context, builder: builder);
   }
   final topLeft = box.localToGlobal(Offset.zero);
-  final anchorRect = topLeft & box.size;
+  final rawRect = topLeft & box.size;
+  final anchorRect = Rect.fromLTWH(
+    rawRect.left + 16,
+    rawRect.top,
+    (rawRect.width - 32).clamp(0.0, rawRect.width),
+    rawRect.height,
+  );
   return showGlassMenuRoute<T>(
     context: context,
     builder: (ctx, closeRoute) {
@@ -132,7 +138,7 @@ Future<T?> showAnchoredGlassPopover<T>({
                 anchorRect: anchorRect,
                 safePadding: media.padding,
                 openAbove: openAbove,
-                alignRight: true,
+                alignRight: false,
                 minWidth: minWidth,
                 maxWidth: maxWidth,
               ),

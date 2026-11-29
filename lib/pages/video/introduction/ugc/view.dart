@@ -503,13 +503,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      height: 58,
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.055)
             : Colors.black.withValues(alpha: 0.032),
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(15)),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)
