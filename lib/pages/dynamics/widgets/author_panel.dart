@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:math';
 
 import 'package:PiliPlus/common/assets.dart';
@@ -437,7 +438,7 @@ class AuthorPanel extends StatelessWidget {
                               final reply = response.upReply;
                               final enableReply = reply.status == 1;
 
-                              return SimpleDialog(
+                              return GlassSimpleDialog(
                                 clipBehavior: .hardEdge,
                                 contentPadding: const .symmetric(vertical: 12),
                                 children: [
@@ -506,7 +507,7 @@ class AuthorPanel extends StatelessWidget {
 
                       showDialog(
                         context: context,
-                        builder: (context) => SimpleDialog(
+                        builder: (context) => GlassSimpleDialog(
                           clipBehavior: Clip.hardEdge,
                           contentPadding: const .symmetric(vertical: 12),
                           children: [
@@ -552,7 +553,7 @@ class AuthorPanel extends StatelessWidget {
                       Get.back();
                       showDialog(
                         context: context,
-                        builder: (context) => AlertDialog(
+                        builder: (context) => GlassAlertDialog(
                           title: const Text('确定删除该动态?'),
                           actions: [
                             TextButton(

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
@@ -194,7 +195,7 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
                             showDialog(
                               context: context,
                               builder: (context) {
-                                return SimpleDialog(
+                                return GlassSimpleDialog(
                                   contentPadding: const .fromLTRB(
                                     24,
                                     16,

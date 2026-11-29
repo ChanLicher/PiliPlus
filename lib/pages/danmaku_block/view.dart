@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
@@ -43,33 +44,91 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('弹幕屏蔽'),
-        bottom: TabBar(
-          controller: _controller.tabController,
-          tabs: DmBlockType.values
-              .map(
-                (e) => Obx(
-                  () => Tab(
-                    text: '${e.label}(${_controller.rules[e.index].length})',
-                  ),
-                ),
-              )
-              .toList(),
-        ),
       ),
-      body: tabBarView(
-        controller: _controller.tabController,
-        children: DmBlockType.values
-            .map(
-              (e) => KeepAliveWrapper(
-                child: Obx(
-                  () => tabViewBuilder(e.index, _controller.rules[e.index]),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF191A1D).withValues(alpha: 0.92)
+                    : Colors.white.withValues(alpha: 0.92),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.05),
+                  width: 0.7,
                 ),
               ),
-            )
-            .toList(),
+              child: SizedBox(
+                height: 36,
+                child: TabBar(
+                  controller: _controller.tabController,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  padding: const EdgeInsets.all(3),
+                  dividerHeight: 0,
+                  indicatorWeight: 0,
+                  indicatorPadding: EdgeInsets.zero,
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  splashFactory: NoSplash.splashFactory,
+                  indicator: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.24 : 0.14,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(11)),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: theme.colorScheme.primary,
+                  unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+                  labelStyle: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  tabs: DmBlockType.values
+                      .map(
+                        (e) => Obx(
+                          () => Tab(
+                            text:
+                                '${e.label}(${_controller.rules[e.index].length})',
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: tabBarView(
+              controller: _controller.tabController,
+              children: DmBlockType.values
+                  .map(
+                    (e) => KeepAliveWrapper(
+                      child: Obx(
+                        () =>
+                            tabViewBuilder(e.index, _controller.rules[e.index]),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ],
       ),
       fab: FloatingActionButton(
         tooltip: '添加',
@@ -150,7 +209,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
     final isUid = type == DmBlockType.uid;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: Text('${itemId != null ? "编辑" : "添加新的"}${type.label}规则'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

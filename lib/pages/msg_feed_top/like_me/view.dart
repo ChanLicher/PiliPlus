@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -200,7 +201,7 @@ class _LikeMePageState extends State<LikeMePage> {
       context: context,
       builder: (context) {
         final isNotice = item.noticeState == 0;
-        return SimpleDialog(
+        return GlassSimpleDialog(
           clipBehavior: Clip.hardEdge,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           children: [

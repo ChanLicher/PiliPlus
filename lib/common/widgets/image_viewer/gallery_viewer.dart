@@ -15,6 +15,7 @@
  * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
@@ -542,7 +543,7 @@ class _GalleryViewerState extends State<GalleryViewer>
     HapticFeedback.mediumImpact();
     showDialog(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => GlassSimpleDialog(
         clipBehavior: Clip.hardEdge,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         children: [

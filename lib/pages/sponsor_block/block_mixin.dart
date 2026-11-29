@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async' show StreamSubscription, Timer;
 import 'dart:math' as math;
 
@@ -260,7 +261,7 @@ mixin BlockMixin on GetxController {
   void _showVoteDialog(SegmentModel segment) {
     showDialog(
       context: Get.context!,
-      builder: (context) => SimpleDialog(
+      builder: (context) => GlassSimpleDialog(
         clipBehavior: .hardEdge,
         contentPadding: const .symmetric(vertical: 10),
         children: [
@@ -298,7 +299,7 @@ mixin BlockMixin on GetxController {
   void _showCategoryDialog(SegmentModel segment) {
     showDialog(
       context: Get.context!,
-      builder: (context) => SimpleDialog(
+      builder: (context) => GlassSimpleDialog(
         clipBehavior: .hardEdge,
         contentPadding: const .symmetric(vertical: 10),
         children: SegmentType.values
@@ -348,7 +349,7 @@ mixin BlockMixin on GetxController {
   void showSBDetail() {
     showDialog(
       context: Get.context!,
-      builder: (context) => SimpleDialog(
+      builder: (context) => GlassSimpleDialog(
         clipBehavior: .hardEdge,
         contentPadding: const .symmetric(vertical: 10),
         children: _segmentList

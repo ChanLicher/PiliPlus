@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async' show Timer, StreamSubscription;
 import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
@@ -313,7 +314,7 @@ class LiveRoomController extends GetxController
   void _showDialog(String title) {
     showDialog(
       context: Get.context!,
-      builder: (_) => AlertDialog(
+      builder: (_) => GlassAlertDialog(
         title: Text(title),
         actions: [
           TextButton(

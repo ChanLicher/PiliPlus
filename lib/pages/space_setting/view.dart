@@ -42,48 +42,78 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
             : Builder(
                 builder: (context) {
                   final padding = MediaQuery.viewPaddingOf(context);
+                  final isDark = theme.brightness == Brightness.dark;
                   final divider = Divider(
-                    height: 1,
-                    indent: max(16, padding.left),
-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
-                  );
-                  final dividerL = SliverToBoxAdapter(
-                    child: Divider(
-                      height: 12,
-                      thickness: 12,
-                      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                    height: 0.5,
+                    indent: 16,
+                    endIndent: 16,
+                    color: (isDark ? Colors.white : Colors.black).withValues(
+                      alpha: isDark ? 0.08 : 0.06,
                     ),
                   );
-                  return CustomScrollView(
-                    slivers: [
-                      dividerL,
-                      SliverList.separated(
-                        itemCount: response.list1.length,
-                        itemBuilder: (context, index) {
-                          return _item(response.list1[index]);
-                        },
-                        separatorBuilder: (context, index) => divider,
+                  Widget buildGroup(List<SpaceSettingModel> items) {
+                    if (items.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        max(12, padding.left),
+                        0,
+                        max(12, padding.right),
+                        12,
                       ),
-                      dividerL,
-                      SliverList.separated(
-                        itemCount: response.list2.length,
-                        itemBuilder: (context, index) {
-                          return _item(response.list2[index]);
-                        },
-                        separatorBuilder: (context, index) => divider,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                              : Colors.white.withValues(alpha: 0.95),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(16),
+                          ),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.black.withValues(alpha: 0.045),
+                            width: 0.7,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.20 : 0.035,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(16),
+                          ),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (int i = 0; i < items.length; i++) ...[
+                                  if (i > 0) divider,
+                                  _item(items[i]),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      dividerL,
-                      SliverList.separated(
-                        itemCount: response.list3.length,
-                        itemBuilder: (context, index) {
-                          return _item(response.list3[index]);
-                        },
-                        separatorBuilder: (context, index) => divider,
-                      ),
-                      dividerL,
-                      SliverToBoxAdapter(
-                        child: SizedBox(height: padding.bottom + 100),
-                      ),
+                    );
+                  }
+
+                  return ListView(
+                    padding: EdgeInsets.only(
+                      top: 10,
+                      bottom: padding.bottom + 100,
+                    ),
+                    children: [
+                      buildGroup(response.list1),
+                      buildGroup(response.list2),
+                      buildGroup(response.list3),
                     ],
                   );
                 },

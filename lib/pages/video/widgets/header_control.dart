@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'dart:async' show Timer;
 import 'dart:convert' show utf8;
@@ -819,7 +820,7 @@ class HeaderControlState extends State<HeaderControl>
       builder: (context) {
         final state = player.state;
         final colorScheme = ColorScheme.of(context);
-        return AlertDialog(
+        return GlassAlertDialog(
           title: const Text('播放信息'),
           contentPadding: const EdgeInsets.only(top: 16),
           content: Material(
@@ -1160,7 +1161,7 @@ class HeaderControlState extends State<HeaderControl>
         SubtitleFormat format = .vtt;
         final subtitles = videoDetailCtr.subtitles;
         final secondary = ColorScheme.of(context).secondary;
-        return SimpleDialog(
+        return GlassSimpleDialog(
           clipBehavior: .hardEdge,
           contentPadding: const .only(bottom: 12),
           titlePadding: const .fromLTRB(20, 20, 20, 12),

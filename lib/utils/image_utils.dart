@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform;
 import 'dart:math' as math;
@@ -56,7 +57,7 @@ abstract final class ImageUtils {
     if (status == PermissionStatus.denied ||
         status == PermissionStatus.permanentlyDenied) {
       SmartDialog.show(
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassAlertDialog(
           title: const Text('提示'),
           content: const Text('存储权限未授权'),
           actions: [

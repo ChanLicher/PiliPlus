@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/skeleton/space_opus.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -96,7 +97,7 @@ class _MemberOpusState extends State<MemberOpus>
                 child: FloatingActionButton.extended(
                   onPressed: () => showDialog(
                     context: context,
-                    builder: (context) => SimpleDialog(
+                    builder: (context) => GlassSimpleDialog(
                       clipBehavior: Clip.hardEdge,
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 12,

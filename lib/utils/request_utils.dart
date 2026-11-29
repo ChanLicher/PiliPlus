@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -170,7 +171,7 @@ abstract final class RequestUtils {
         String text = isSpecialFollowed ? '移除特别关注' : '加入特别关注';
         showDialog(
           context: context,
-          builder: (context) => SimpleDialog(
+          builder: (context) => GlassSimpleDialog(
             clipBehavior: Clip.hardEdge,
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
             children: [
@@ -363,7 +364,7 @@ abstract final class RequestUtils {
                     ),
                   ),
               ];
-              return AlertDialog(
+              return GlassAlertDialog(
                 title: Text.rich(
                   TextSpan(
                     children: [
@@ -450,7 +451,7 @@ abstract final class RequestUtils {
         showDialog(
           context: context,
           builder: (context) {
-            return AlertDialog(
+            return GlassAlertDialog(
               title: Text('${isCopy ? '复制' : '移动'}到'),
               contentPadding: const EdgeInsets.only(top: 5),
               content: SingleChildScrollView(
@@ -613,7 +614,7 @@ abstract final class RequestUtils {
       final show = !response.name.isNullOrEmpty;
       showDialog(
         context: Get.context!,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassAlertDialog(
           title: SelectionText(
             show ? response.name! : response.rejectPage?.title ?? '',
           ),

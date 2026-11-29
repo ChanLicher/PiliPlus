@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:math';
@@ -339,7 +340,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         '${HttpString.baseUrl}/video/$bvid/${addIndex ? '?p=${partIndex + 1}' : ''}';
     showDialog(
       context: context,
-      builder: (_) => SimpleDialog(
+      builder: (_) => GlassSimpleDialog(
         clipBehavior: Clip.hardEdge,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         children: [

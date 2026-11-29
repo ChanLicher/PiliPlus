@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 
 import 'package:PiliPlus/common/widgets/avatars.dart';
@@ -161,7 +162,7 @@ class _VotePanelState extends State<VotePanel> {
                     context: context,
                     builder: (context) {
                       final colorScheme = ColorScheme.of(context);
-                      return SimpleDialog(
+                      return GlassSimpleDialog(
                         clipBehavior: .hardEdge,
                         title: const Text('关注的人的投票'),
                         contentPadding: const .only(bottom: 12),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -282,39 +283,39 @@ class _FollowPageState extends State<FollowPage>
             }),
       actions: _followController.isOwner
           ? [
-              IconButton(
-                style: btnStyle,
+              GlassAppBarButton(
+                icon: Icons.add_rounded,
+                iconSize: 20,
                 onPressed: () => RequestUtils.createFavTag(
                   context,
                   _followController.onCreateFavTag,
                 ),
-                icon: const Icon(Icons.add),
               ),
-              IconButton(
-                style: btnStyle,
+              GlassAppBarButton(
+                icon: Icons.sort_rounded,
+                iconSize: 19,
                 onPressed: () {
                   if (_followController.followState.value is! Success) {
                     return;
                   }
                   Get.to(FollowTagSortPage(controller: _followController));
                 },
-                icon: const Icon(Icons.sort),
               ),
-              IconButton(
-                style: btnStyle,
+              GlassAppBarButton(
+                icon: Icons.search_rounded,
+                iconSize: 19,
                 onPressed: () => Get.toNamed(
                   '/followSearch',
                   arguments: {
                     'mid': _followController.mid,
                   },
                 ),
-                icon: const Icon(Icons.search_outlined),
               ),
-              IconButton(
+              GlassAppBarButton(
                 key: _moreBtnKey,
-                style: btnStyle,
+                icon: Icons.more_vert_rounded,
+                iconSize: 19,
                 onPressed: () => _showFollowMoreMenu(context),
-                icon: const Icon(Icons.more_vert),
               ),
               const SizedBox(width: 6),
             ]

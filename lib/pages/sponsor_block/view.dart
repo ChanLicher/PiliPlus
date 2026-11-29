@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -81,7 +82,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           _textController.text = _blockLimit.toString();
           showDialog(
             context: context,
-            builder: (_) => AlertDialog(
+            builder: (_) => GlassAlertDialog(
               title: Text('最短片段时长', style: titleStyle),
               content: TextFormField(
                 keyboardType: const .numberWithOptions(decimal: true),
@@ -151,7 +152,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           showDialog(
             context: context,
             builder: (_) {
-              return AlertDialog(
+              return GlassAlertDialog(
                 title: Text('用户ID', style: titleStyle),
                 content: TextFormField(
                   key: key,
@@ -316,7 +317,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           _textController.text = _blockServer;
           showDialog(
             context: context,
-            builder: (_) => AlertDialog(
+            builder: (_) => GlassAlertDialog(
               title: Text('服务器地址', style: titleStyle),
               content: TextFormField(
                 keyboardType: TextInputType.url,
@@ -408,7 +409,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   ) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => GlassAlertDialog(
         clipBehavior: Clip.hardEdge,
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
         title: Text.rich(

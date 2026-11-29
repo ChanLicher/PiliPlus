@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:math';
 
@@ -184,39 +185,70 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
 
   // 设定倍速弹窗
   void showBottomSheet(ThemeData theme, int index) {
+    final isDark = theme.brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
-      clipBehavior: Clip.hardEdge,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       constraints: BoxConstraints(
         maxWidth: min(640, ContextExtensions(context).mediaQueryShortestSide),
       ),
       builder: (context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            ...sheetMenu.map(
-              (item) => ListTile(
-                enabled: enableAutoLongPressSpeed && item.id == 2
-                    ? false
-                    : true,
-                onTap: () {
-                  Get.back();
-                  menuAction(index, item.id);
-                },
-                minLeadingWidth: 0,
-                iconColor: theme.colorScheme.onSurface,
-                leading: item.icon,
-                title: Text(
-                  item.title,
-                  style: const TextStyle(fontSize: 14),
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.90),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(22),
+                ),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.10)
+                        : Colors.black.withValues(alpha: 0.06),
+                    width: 0.8,
+                  ),
+                ),
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 10),
+                    ...sheetMenu.map(
+                      (item) => ListTile(
+                        enabled: enableAutoLongPressSpeed && item.id == 2
+                            ? false
+                            : true,
+                        onTap: () {
+                          Get.back();
+                          menuAction(index, item.id);
+                        },
+                        minLeadingWidth: 0,
+                        iconColor: theme.colorScheme.onSurface,
+                        leading: item.icon,
+                        title: Text(
+                          item.title,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 25 + MediaQuery.viewPaddingOf(context).bottom,
+                    ),
+                  ],
                 ),
               ),
             ),
-            SizedBox(height: 25 + MediaQuery.viewPaddingOf(context).bottom),
-          ],
+          ),
         );
       },
     );

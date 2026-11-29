@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart'
@@ -304,7 +305,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                               if (kDebugMode) debugPrint(e.toString());
                             }
                             final url = request.url.toString();
-                            return AlertDialog(
+                            return GlassAlertDialog(
                               title: Text(
                                 '下载文件: $suggestedFilename ?',
                                 style: const TextStyle(fontSize: 18),

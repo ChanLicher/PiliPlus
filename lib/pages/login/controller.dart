@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
@@ -315,7 +316,7 @@ class LoginPageController extends GetxController
         String captchaKey = '';
         showDialog(
           context: Get.context!,
-          builder: (context) => AlertDialog(
+          builder: (context) => GlassAlertDialog(
             titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
             contentPadding: const .symmetric(horizontal: 16),
             actionsPadding: const .symmetric(horizontal: 16, vertical: 12),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert' show utf8, jsonDecode;
@@ -1746,7 +1747,7 @@ class VideoDetailController extends GetxController
     );
     showDialog(
       context: Get.context!,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         constraints: Style.dialogFixedConstraints,
         title: const Text('播放地址'),
         content: Column(

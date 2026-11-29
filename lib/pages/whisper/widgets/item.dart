@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:convert';
 
 import 'package:PiliPlus/common/assets.dart';
@@ -83,7 +84,7 @@ class WhisperSessionItem extends StatelessWidget {
           : null,
       onLongPress: () => showDialog(
         context: context,
-        builder: (_) => SimpleDialog(
+        builder: (_) => GlassSimpleDialog(
           clipBehavior: .hardEdge,
           contentPadding: const .symmetric(vertical: 12),
           children: [

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -54,7 +55,7 @@ class DetailItem extends StatelessWidget {
 
   void showSegmentsDetail(BuildContext context) => showDialog(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (context) => GlassSimpleDialog(
       clipBehavior: .hardEdge,
       contentPadding: const .symmetric(vertical: 10),
       children: entry.segments!
@@ -93,7 +94,7 @@ class DetailItem extends StatelessWidget {
     void onLongPress() => canDel && !enableMultiSelect
         ? showDialog(
             context: context,
-            builder: (context) => SimpleDialog(
+            builder: (context) => GlassSimpleDialog(
               clipBehavior: Clip.hardEdge,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               children: [

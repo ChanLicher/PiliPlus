@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/selection_text.dart';
@@ -139,7 +140,7 @@ abstract final class ReplyUtils {
                 ),
               ),
           ];
-          return AlertDialog(
+          return GlassAlertDialog(
             title: Text.rich(
               TextSpan(
                 children: [

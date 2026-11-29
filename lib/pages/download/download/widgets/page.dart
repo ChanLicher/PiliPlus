@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/cached_layout_builder.dart';
@@ -53,7 +54,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
         ? null
         : showDialog(
             context: context,
-            builder: (context) => SimpleDialog(
+            builder: (context) => GlassSimpleDialog(
               clipBehavior: Clip.hardEdge,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               children: [

@@ -10,6 +10,7 @@ class GlassAlertDialog extends StatelessWidget {
     this.content,
     this.actions,
     this.titlePadding,
+    this.titleTextStyle,
     this.contentPadding,
     this.actionsPadding,
     this.clipBehavior = Clip.none,
@@ -25,6 +26,7 @@ class GlassAlertDialog extends StatelessWidget {
   final Widget? content;
   final List<Widget>? actions;
   final EdgeInsetsGeometry? titlePadding;
+  final TextStyle? titleTextStyle;
   final EdgeInsetsGeometry? contentPadding;
   final EdgeInsetsGeometry? actionsPadding;
   final Clip clipBehavior;
@@ -79,11 +81,13 @@ class GlassAlertDialog extends StatelessWidget {
                             titlePadding ??
                             const EdgeInsets.fromLTRB(20, 20, 20, 8),
                         child: DefaultTextStyle(
-                          style: theme.textTheme.titleMedium!.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.onSurface,
-                          ),
+                          style:
+                              titleTextStyle ??
+                              theme.textTheme.titleMedium!.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                                color: theme.colorScheme.onSurface,
+                              ),
                           child: title!,
                         ),
                       ),

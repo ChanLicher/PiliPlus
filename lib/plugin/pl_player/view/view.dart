@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'dart:async';
 import 'dart:io';
@@ -2117,7 +2118,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final success =
         await showDialog<bool>(
           context: Get.context!,
-          builder: (context) => AlertDialog(
+          builder: (context) => GlassAlertDialog(
             title: const Text('动态截图'),
             content: Column(
               spacing: 12,

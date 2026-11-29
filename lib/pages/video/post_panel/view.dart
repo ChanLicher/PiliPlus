@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show ImageFilter;
 import 'dart:async';
 import 'dart:math';
@@ -127,7 +128,7 @@ class PostPanel extends CommonSlidePage {
                 if (PlatformUtils.isDesktop || MediaQuery.sizeOf(context).shortestSide >= 600) {
                   res = await showDialog<String>(
                     context: context,
-                    builder: (context) => AlertDialog(
+                    builder: (context) => GlassAlertDialog(
                       content: textField,
                       title: Text(
                         '${isFirst ? '开始' : '结束'}: ',
@@ -369,7 +370,7 @@ class _PostPanelState extends State<PostPanel>
                               customBorder: const CircleBorder(),
                               onTap: () => showDialog(
                                 context: context,
-                                builder: (context) => AlertDialog(
+                                builder: (context) => GlassAlertDialog(
                                   title: const Text('确定无误再提交'),
                                   actions: [
                                     TextButton(

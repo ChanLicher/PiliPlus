@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show File;
 
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
@@ -197,7 +198,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
     if (_cover?.isNotEmpty == true) {
       showDialog(
         context: context,
-        builder: (_) => SimpleDialog(
+        builder: (_) => GlassSimpleDialog(
           clipBehavior: Clip.hardEdge,
           contentPadding: const .symmetric(vertical: 12),
           children: [
