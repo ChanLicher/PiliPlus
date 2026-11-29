@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'dart:async';
@@ -2496,23 +2497,15 @@ class _PlayerGlassPopupBtnState<T> extends State<_PlayerGlassPopupBtn<T>> {
     final Offset topLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
     final Rect anchorRect = topLeft & button.size;
 
-    late final OverlayEntry entry;
-    bool removed = false;
-    void removeEntry() {
-      if (removed) return;
-      removed = true;
-      entry.remove();
-    }
-
-    entry = OverlayEntry(
-      builder: (_) => _PlayerGlassMenuOverlay<T>(
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (_, closeRoute) => _PlayerGlassMenuOverlay<T>(
         anchorRect: anchorRect,
         selectedValue: widget.selectedValue,
         items: widget.items,
-        onRemoved: removeEntry,
+        onRemoved: closeRoute,
       ),
     );
-    overlayState.insert(entry);
   }
 
   @override

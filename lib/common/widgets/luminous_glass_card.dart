@@ -42,7 +42,9 @@ class _LuminousGlassCardState extends State<LuminousGlassCard> {
         padding: widget.margin,
         child: MouseRegion(
           onHover: (event) {
-            if (event.kind == PointerDeviceKind.mouse && !_hovered.value) {
+            if (event.kind == PointerDeviceKind.mouse &&
+                event.delta != Offset.zero &&
+                !_hovered.value) {
               _hovered.value = true;
             }
           },

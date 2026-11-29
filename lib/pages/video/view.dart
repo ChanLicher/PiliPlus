@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 import 'dart:async';
 import 'dart:io';
@@ -1409,22 +1410,14 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       ),
     ];
 
-    late final OverlayEntry entry;
-    bool removed = false;
-    void removeEntry() {
-      if (removed) return;
-      removed = true;
-      entry.remove();
-    }
-
-    entry = OverlayEntry(
-      builder: (_) => _VideoMoreGlassOverlay(
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (_, closeRoute) => _VideoMoreGlassOverlay(
         anchorRect: anchorRect,
         actions: items,
-        onRemoved: removeEntry,
+        onRemoved: closeRoute,
       ),
     );
-    overlayState.insert(entry);
   }
 
   Widget _moreBtn(Color color, {List<Shadow>? shadows}) => Builder(

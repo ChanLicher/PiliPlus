@@ -250,7 +250,9 @@ class _VideoCardVState extends State<VideoCardV>
         scale: _scaleAnim,
         child: MouseRegion(
           onHover: (event) {
-            if (event.kind == PointerDeviceKind.mouse && !_hovered.value) {
+            if (event.kind == PointerDeviceKind.mouse &&
+                event.delta != Offset.zero &&
+                !_hovered.value) {
               _hovered.value = true;
             }
           },

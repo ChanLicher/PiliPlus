@@ -528,13 +528,11 @@ struct Index {
       }
     }
       .width('100%')
-      .height(44)
-      .borderRadius(22)
+      .height('100%')
+      .borderRadius(24)
       .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
-      .scale(this.hoveredNavIndex === index ? { x: 1.06, y: 1.06 } : { x: 1, y: 1 })
       .animation({ duration: 150, curve: Curve.EaseOut })
       .justifyContent(FlexAlign.Center)
-      .hoverEffect(HoverEffect.Highlight)
       .onHover((isHover: boolean) => {
         if (isHover) {
           this.hoveredNavIndex = index;
@@ -545,7 +543,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 6, right: 6 })
+    .padding({ left: 4, right: 4, top: 4, bottom: 4 })
   }
 
   @Builder

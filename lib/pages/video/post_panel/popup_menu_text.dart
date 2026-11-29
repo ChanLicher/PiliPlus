@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter, PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,16 +48,9 @@ class _PopupMenuTextState<T> extends State<PopupMenuText<T>> {
     final items = rawEntries.whereType<PopupMenuItem<T>>().toList();
     if (items.isEmpty) return;
 
-    late final OverlayEntry entry;
-    bool removed = false;
-    void removeEntry() {
-      if (removed) return;
-      removed = true;
-      entry.remove();
-    }
-
-    entry = OverlayEntry(
-      builder: (_) => _PopupMenuTextGlassOverlay<T>(
+    showGlassMenuRoute<void>(
+      context: btnContext,
+      builder: (_, closeRoute) => _PopupMenuTextGlassOverlay<T>(
         anchorRect: anchorRect,
         selectedValue: select,
         items: items,
@@ -66,10 +60,9 @@ class _PopupMenuTextState<T> extends State<PopupMenuText<T>> {
             setState(() {});
           }
         },
-        onRemoved: removeEntry,
+        onRemoved: closeRoute,
       ),
     );
-    overlayState.insert(entry);
   }
 
   @override

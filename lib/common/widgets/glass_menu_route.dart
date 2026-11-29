@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// 透明浮层菜单路由：
 /// - 走根导航器路由栈，系统返回/手势返回或页面跳转时自动关闭，绝不残留
-class _GlassMenuRoute<T> extends PopupRoute<T> {
-  _GlassMenuRoute({required this.pageBuilder});
+class GlassMenuRoute<T> extends PopupRoute<T> {
+  GlassMenuRoute({required this.pageBuilder});
 
   final Widget Function(BuildContext context, VoidCallback closeRoute)
       pageBuilder;
@@ -50,7 +50,7 @@ Future<T?> showGlassMenuRoute<T>({
       builder,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
-    _GlassMenuRoute<T>(pageBuilder: builder),
+    GlassMenuRoute<T>(pageBuilder: builder),
   );
 }
 

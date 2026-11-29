@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:math';
 
 import 'package:PiliPlus/common/style.dart';
@@ -71,39 +73,51 @@ class _ViewPointsPageState extends State<ViewPointsPage>
 
   @override
   Widget buildPage() {
+    final isDark = theme.brightness == Brightness.dark;
     return SimpleScaffold(
       appBar: Container(
-        height: 45,
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: colorScheme.outline.withValues(alpha: 0.1),
+              color: (isDark ? Colors.white : Colors.black).withValues(
+                alpha: isDark ? 0.08 : 0.05,
+              ),
             ),
           ),
         ),
         child: Row(
           children: [
-            const SizedBox(width: 16),
-            const Expanded(child: Text('分段信息', style: TextStyle(fontSize: 16))),
-            const Text('分段进度条 ', style: TextStyle(fontSize: 16)),
+            const Expanded(
+              child: Text(
+                '分段信息',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              '分段进度条',
+              style: TextStyle(
+                fontSize: 13.5,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(width: 4),
             Obx(
               () => Transform.scale(
                 alignment: .centerLeft,
-                scale: 0.8,
+                scale: 0.78,
                 child: Switch(
                   value: videoDetailController.showVP.value,
                   onChanged: videoDetailController.showVP.call,
                 ),
               ),
             ),
-            iconButton(
-              context: context,
-              size: 30,
-              icon: const Icon(Icons.clear),
-              tooltip: '关闭',
+            GlassAppBarButton(
+              icon: Icons.close_rounded,
+              iconSize: 18,
               onPressed: Get.back,
             ),
-            const SizedBox(width: 16),
           ],
         ),
       ),
@@ -123,14 +137,11 @@ class _ViewPointsPageState extends State<ViewPointsPage>
             bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
           ),
           sliver: SliverFixedExtentList.builder(
-            itemExtent: 112,
+            itemExtent: 118,
             itemCount: videoDetailController.viewPointList.length,
             itemBuilder: (context, index) {
               final segment = videoDetailController.viewPointList[index];
-              return Padding(
-                padding: const .only(bottom: 2),
-                child: _buildItem(segment, itemIndex == index),
-              );
+              return _buildItem(segment, itemIndex == index);
             },
           ),
         ),
@@ -139,8 +150,10 @@ class _ViewPointsPageState extends State<ViewPointsPage>
   }
 
   Widget _buildItem(ViewPointSegment segment, bool isCurr) {
-    return Material(
-      type: .transparency,
+    final isDark = theme.brightness == Brightness.dark;
+    return LuminousGlassCard(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      hoverScale: 1.014,
       child: InkWell(
         onTap: segment.from != null
             ? () {
@@ -148,20 +161,27 @@ class _ViewPointsPageState extends State<ViewPointsPage>
                 plPlayerController?.seekTo(Duration(seconds: segment.from!));
               }
             : null,
-        child: Padding(
-          padding: const .symmetric(horizontal: Style.safeSpace, vertical: 5),
+        child: Container(
+          decoration: isCurr
+              ? BoxDecoration(
+                  color: colorScheme.primary.withValues(
+                    alpha: isDark ? 0.14 : 0.08,
+                  ),
+                )
+              : null,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
           child: Row(
             crossAxisAlignment: .start,
             children: [
               NetworkImgLayer(
                 src: segment.url,
-                width: 160,
-                height: 100,
+                width: 154,
+                height: 96,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
-                  spacing: 10,
+                  spacing: 8,
                   mainAxisSize: .min,
                   crossAxisAlignment: .start,
                   children: [
@@ -169,17 +189,21 @@ class _ViewPointsPageState extends State<ViewPointsPage>
                       segment.title ?? '',
                       maxLines: 2,
                       overflow: .ellipsis,
-                      style: isCurr
-                          ? TextStyle(
-                              fontWeight: .bold,
-                              color: colorScheme.primary,
-                            )
-                          : null,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: isCurr ? FontWeight.w600 : FontWeight.w500,
+                        color: isCurr
+                            ? colorScheme.primary
+                            : colorScheme.onSurface,
+                      ),
                     ),
                     Text(
                       '${segment.from != null ? DurationUtils.formatDuration(segment.from) : ''} - '
                       '${segment.to != null ? DurationUtils.formatDuration(segment.to) : ''}',
-                      style: TextStyle(color: colorScheme.outline),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),

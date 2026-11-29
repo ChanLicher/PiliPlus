@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/harmony_slider_theme.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
@@ -218,8 +219,10 @@ abstract final class ThemeUtils {
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
       ),
-      // ignore: deprecated_member_use
-      sliderTheme: const SliderThemeData(year2023: false),
+      sliderTheme: buildHarmonySliderTheme(
+        colorScheme: colorScheme,
+        isDark: isDark,
+      ),
       tooltipTheme: TooltipThemeData(
         triggerMode: TooltipTriggerMode.manual,
         waitDuration: const Duration(days: 365),

@@ -224,6 +224,9 @@ class _MediaPageState extends CommonPageState<MinePage>
     const padding = EdgeInsets.all(8);
     const style = ButtonStyle(
       tapTargetSize: .shrinkWrap,
+      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+      minimumSize: WidgetStatePropertyAll(Size(44, 36)),
+      fixedSize: WidgetStatePropertyAll(Size(44, 36)),
       shape: WidgetStatePropertyAll(StadiumBorder()),
     );
     return PlayerBar(
@@ -241,7 +244,7 @@ class _MediaPageState extends CommonPageState<MinePage>
         child: DecoratedBox(
           decoration: _glassDecoration(isDark: isDark, radius: 22),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.all(4),
             child: Row(
               spacing: 2,
               mainAxisSize: .min,
