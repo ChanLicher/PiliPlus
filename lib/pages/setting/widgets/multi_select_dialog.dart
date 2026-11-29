@@ -72,28 +72,95 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
                     child: Material(
                       type: MaterialType.transparency,
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: widget.values.entries.map((i) {
                             return Builder(
                               builder: (context) {
-                                bool isChecked = _tempValues.contains(i.key);
-                                return CheckboxListTile(
-                                  dense: true,
-                                  value: isChecked,
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
-                                  title: Text(
-                                    i.value,
-                                    style: theme.textTheme.titleMedium!,
+                                final isChecked = _tempValues.contains(i.key);
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 1.5,
                                   ),
-                                  onChanged: (value) {
-                                    isChecked
-                                        ? _tempValues.remove(i.key)
-                                        : _tempValues.add(i.key);
-                                    (context as Element).markNeedsBuild();
-                                  },
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(11),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(11),
+                                      ),
+                                      hoverColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.08),
+                                      splashColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.12),
+                                      onTap: () {
+                                        isChecked
+                                            ? _tempValues.remove(i.key)
+                                            : _tempValues.add(i.key);
+                                        (context as Element).markNeedsBuild();
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        decoration: isChecked
+                                            ? BoxDecoration(
+                                                color: theme.colorScheme.primary
+                                                    .withValues(
+                                                      alpha: isDark
+                                                          ? 0.20
+                                                          : 0.11,
+                                                    ),
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                      Radius.circular(11),
+                                                    ),
+                                              )
+                                            : null,
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              isChecked
+                                                  ? Icons.check_box_rounded
+                                                  : Icons
+                                                        .check_box_outline_blank_rounded,
+                                              size: 19,
+                                              color: isChecked
+                                                  ? theme.colorScheme.primary
+                                                  : theme.colorScheme.outline,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Text(
+                                                i.value,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: isChecked
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w500,
+                                                  color: isChecked
+                                                      ? theme
+                                                            .colorScheme
+                                                            .primary
+                                                      : theme
+                                                            .colorScheme
+                                                            .onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 );
                               },
                             );

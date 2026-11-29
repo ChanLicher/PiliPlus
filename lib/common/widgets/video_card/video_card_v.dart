@@ -232,10 +232,10 @@ class _VideoCardVState extends State<VideoCardV>
         card,
         if (videoItem.goto == 'av')
           Positioned(
-            right: -5,
-            bottom: -2,
-            width: 29,
-            height: 29,
+            right: 4,
+            bottom: 4,
+            width: 26,
+            height: 26,
             child: VideoPopupMenu(
               iconSize: 17,
               videoItem: videoItem,

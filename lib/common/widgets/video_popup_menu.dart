@@ -370,17 +370,18 @@ class VideoPopupMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(8));
     return Center(
       child: SizedBox(
         width: 24,
         height: 24,
         child: Material(
           type: MaterialType.transparency,
-          shape: const CircleBorder(),
+          borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _openGlassMenu(context),
-            customBorder: const CircleBorder(),
+            borderRadius: radius,
             hoverColor: (isDark ? Colors.white : Colors.black).withValues(
               alpha: 0.09,
             ),

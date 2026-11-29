@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -73,37 +74,8 @@ class MemberCheeseItem extends StatelessWidget {
     }
     void onLongPress() => imageSaveDialog(title: item.title, cover: item.cover);
     final isDark = theme.brightness == Brightness.dark;
-    return RepaintBoundary(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Style.safeSpace,
-          vertical: 3.5,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xFF191A1D).withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.95),
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.045),
-              width: 0.7,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
+    return LuminousGlassCard(
+      child: InkWell(
         onTap: () => PageUtils.viewPugv(seasonId: item.seasonId),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -144,9 +116,6 @@ class MemberCheeseItem extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(child: child),
             ],
-          ),
-        ),
-      ),
           ),
         ),
       ),

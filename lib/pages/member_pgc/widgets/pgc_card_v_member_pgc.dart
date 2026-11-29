@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -16,10 +17,10 @@ class PgcCardVMemberPgc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+    return LuminousGlassCard(
+      margin: EdgeInsets.zero,
+      hoverScale: 1.024,
+      child: InkWell(
           borderRadius: const BorderRadius.all(Radius.circular(14)),
         onTap: () => PageUtils.viewPgc(seasonId: item.param),
         onLongPress: onLongPress,
@@ -53,7 +54,6 @@ class PgcCardVMemberPgc extends StatelessWidget {
             ),
           ],
         ),
-      ),
       ),
     );
   }

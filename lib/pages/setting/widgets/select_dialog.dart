@@ -92,30 +92,117 @@ class SelectDialog<T> extends StatelessWidget {
                       ),
                       Flexible(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: RadioGroup<T>(
-                            onChanged: (v) =>
-                                Navigator.of(context).pop(v ?? value),
-                            groupValue: value,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(
-                                values.length,
-                                (index) {
-                                  final item = values[index];
-                                  return RadioListTile<T>(
-                                    toggleable: toggleable,
-                                    dense: true,
-                                    value: item.$1,
-                                    title: Text(item.$2, style: titleMedium),
-                                    subtitle: subtitleBuilder?.call(
-                                      context,
-                                      index,
-                                      item.$1,
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: List.generate(
+                              values.length,
+                              (index) {
+                                final item = values[index];
+                                final isSelected = item.$1 == value;
+                                final sub = subtitleBuilder?.call(
+                                  context,
+                                  index,
+                                  item.$1,
+                                );
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 1.5,
+                                  ),
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(11),
                                     ),
-                                  );
-                                },
-                              ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(11),
+                                      ),
+                                      hoverColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.08),
+                                      splashColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.12),
+                                      onTap: () => Navigator.of(context).pop(
+                                        toggleable && isSelected
+                                            ? null
+                                            : item.$1,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        decoration: isSelected
+                                            ? BoxDecoration(
+                                                color: theme.colorScheme.primary
+                                                    .withValues(
+                                                      alpha: isDark
+                                                          ? 0.22
+                                                          : 0.12,
+                                                    ),
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                      Radius.circular(11),
+                                                    ),
+                                              )
+                                            : null,
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    item.$2,
+                                                    style: titleMedium.copyWith(
+                                                      fontSize: 14,
+                                                      fontWeight: isSelected
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w500,
+                                                      color: isSelected
+                                                          ? theme
+                                                                .colorScheme
+                                                                .primary
+                                                          : theme
+                                                                .colorScheme
+                                                                .onSurface,
+                                                    ),
+                                                  ),
+                                                  if (sub != null) ...[
+                                                    const SizedBox(height: 2),
+                                                    DefaultTextStyle.merge(
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: theme
+                                                            .colorScheme
+                                                            .outline,
+                                                      ),
+                                                      child: sub,
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ),
+                                            if (isSelected)
+                                              Icon(
+                                                Icons.check_rounded,
+                                                size: 18,
+                                                color:
+                                                    theme.colorScheme.primary,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ),

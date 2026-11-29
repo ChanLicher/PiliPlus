@@ -76,37 +76,139 @@ class _OrderedMultiSelectDialogState<T>
                     child: Material(
                       type: MaterialType.transparency,
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: widget.values.entries.map((i) {
                             return Builder(
                               builder: (context) {
-                                return OrderedCheckboxListTile(
-                                  dense: true,
-                                  value: _tempValues[i.key],
-                                  title: Text(
-                                    i.value,
-                                    style: theme.textTheme.titleMedium!,
+                                final order = _tempValues[i.key];
+                                final isChecked = order != null;
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 1.5,
                                   ),
-                                  onChanged: (value) {
-                                    if (value == null) {
-                                      _tempValues[i.key] =
-                                          _tempValues.length + 1;
-                                      (context as Element).markNeedsBuild();
-                                    } else {
-                                      final pos = _tempValues.remove(i.key)!;
-                                      if (pos == _tempValues.length + 1) {
-                                        (context as Element).markNeedsBuild();
-                                      } else {
-                                        _tempValues.updateAll(
-                                          (key, value) =>
-                                              value > pos ? value - 1 : value,
-                                        );
-                                        setState(() {});
-                                      }
-                                    }
-                                  },
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(11),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(11),
+                                      ),
+                                      hoverColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.08),
+                                      splashColor:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.12),
+                                      onTap: () {
+                                        if (order == null) {
+                                          _tempValues[i.key] =
+                                              _tempValues.length + 1;
+                                          (context as Element).markNeedsBuild();
+                                        } else {
+                                          final pos = _tempValues.remove(
+                                            i.key,
+                                          )!;
+                                          if (pos == _tempValues.length + 1) {
+                                            (context as Element)
+                                                .markNeedsBuild();
+                                          } else {
+                                            _tempValues.updateAll(
+                                              (key, value) => value > pos
+                                                  ? value - 1
+                                                  : value,
+                                            );
+                                            setState(() {});
+                                          }
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        decoration: isChecked
+                                            ? BoxDecoration(
+                                                color: theme.colorScheme.primary
+                                                    .withValues(
+                                                      alpha: isDark
+                                                          ? 0.20
+                                                          : 0.11,
+                                                    ),
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                      Radius.circular(11),
+                                                    ),
+                                              )
+                                            : null,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              width: 20,
+                                              height: 20,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: isChecked
+                                                    ? theme.colorScheme.primary
+                                                    : Colors.transparent,
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                      Radius.circular(6),
+                                                    ),
+                                                border: Border.all(
+                                                  color: isChecked
+                                                      ? theme
+                                                            .colorScheme
+                                                            .primary
+                                                      : theme
+                                                            .colorScheme
+                                                            .outline,
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                              child: isChecked
+                                                  ? Text(
+                                                      '$order',
+                                                      style: TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: theme
+                                                            .colorScheme
+                                                            .onPrimary,
+                                                      ),
+                                                    )
+                                                  : null,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Text(
+                                                i.value,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: isChecked
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w500,
+                                                  color: isChecked
+                                                      ? theme
+                                                            .colorScheme
+                                                            .primary
+                                                      : theme
+                                                            .colorScheme
+                                                            .onSurface,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 );
                               },
                             );

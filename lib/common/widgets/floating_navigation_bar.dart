@@ -280,14 +280,26 @@ class _NavigationDestinationBuilderState
   @override
   Widget build(BuildContext context) {
     final info = _NavigationDestinationInfo.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final child = GestureDetector(
-      behavior: .opaque,
-      onTap: widget.enabled ? info.onTap : null,
-      child: _NavigationBarDestinationLayout(
-        icon: widget.buildIcon(context),
-        iconKey: iconKey,
-        label: widget.buildLabel(context),
+    final child = Material(
+      type: MaterialType.transparency,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+          alpha: 0.08,
+        ),
+        splashColor: (isDark ? Colors.white : Colors.black).withValues(
+          alpha: 0.12,
+        ),
+        onTap: widget.enabled ? info.onTap : null,
+        child: _NavigationBarDestinationLayout(
+          icon: widget.buildIcon(context),
+          iconKey: iconKey,
+          label: widget.buildLabel(context),
+        ),
       ),
     );
     if (info.labelBehavior == .alwaysShow) {

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -76,8 +77,9 @@ class VideoCardVMemberHome extends StatelessWidget {
       aid: videoItem.param,
       bvid: videoItem.bvid,
     );
-    return Card(
-      clipBehavior: Clip.hardEdge,
+    return LuminousGlassCard(
+      margin: EdgeInsets.zero,
+      hoverScale: 1.024,
       child: InkWell(
         onTap: onPushDetail,
         onLongPress: onLongPress,

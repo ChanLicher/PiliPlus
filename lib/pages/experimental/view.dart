@@ -54,10 +54,22 @@ class _ExperimentalPageState extends State<ExperimentalPage> {
                   ),
                 ],
               ),
-              child: ClipRRect(
+              child: Material(
+                type: MaterialType.transparency,
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
-                child: Material(
-                  type: MaterialType.transparency,
+                clipBehavior: Clip.antiAlias,
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    hoverColor: (isDark ? Colors.white : Colors.black)
+                        .withValues(alpha: 0.06),
+                    splashColor: (isDark ? Colors.white : Colors.black)
+                        .withValues(alpha: 0.10),
+                    listTileTheme: Theme.of(context).listTileTheme.copyWith(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(14)),
+                      ),
+                    ),
+                  ),
                   child: settings[index].widget,
                 ),
               ),

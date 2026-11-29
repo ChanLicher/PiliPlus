@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
@@ -23,10 +24,10 @@ class SpaceOpusItemGrpc extends StatelessWidget {
     final coverPic = hasPic ? flowItemOpus.coverPic : null;
     final hasExtend = item.hasExtend();
     final extend = hasExtend ? item.extend : null;
-    return RepaintBoundary(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+    return LuminousGlassCard(
+      margin: EdgeInsets.zero,
+      hoverScale: 1.024,
+      child: InkWell(
           onTap: () => PageUtils.pushDynFromId(id: item.oid.toString()),
           borderRadius: const BorderRadius.all(Radius.circular(14)),
         child: Column(
@@ -106,7 +107,6 @@ class SpaceOpusItemGrpc extends StatelessWidget {
               ),
           ],
         ),
-      ),
       ),
     );
   }
