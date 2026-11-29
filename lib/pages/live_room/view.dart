@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
@@ -14,6 +13,7 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart';
+import 'package:PiliPlus/harmony_adapt/window/window_facts.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/models/common/live/live_contribution_rank_type.dart';
 import 'package:PiliPlus/models_new/live/live_room_info_h5/data.dart';
@@ -231,7 +231,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     }
     PlPlayerController.setPlayCallBack(null);
     plPlayerController.removeStatusLister(playerListener);
-    unawaited(plPlayerController.dispose());
+    plPlayerController.dispose();
     Get.delete<LiveEmotePanelController>(tag: liveController.roomId.toString());
     for (final e in LiveContributionRankType.values) {
       Get.delete<ContributionRankController>(
@@ -268,6 +268,39 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   bool isWindowMode = false;
   late EdgeInsets padding;
   late bool isPortrait;
+  bool _windowWasLandscapeInFullScreen = false;
+
+  /// 全屏视频区域是否铺满窗口。鸿蒙全屏已统一为铺满：页面不再预留顶部
+  /// 状态栏占位，顶部安全区交给播放器覆盖层自己避让（见 harmonyDecorTopInset）；
+  /// 其余平台沿用上游「窗口化全屏不扣顶部安全区」的旧逻辑。
+  bool get _fullscreenFillsWindow =>
+      OS.isHarmony || (isWindowMode && !isPortrait);
+
+  void _syncHarmonyFullScreen() {
+    if (!OS.isHarmony ||
+        Pref.horizontalScreen ||
+        WindowFacts.isWindowMode ||
+        WindowFacts.isFreeWindowMode) {
+      return;
+    }
+    final enterFullScreen =
+        !isPortrait &&
+        !isFullScreen &&
+        !plPlayerController.suppressAutoFullScreen;
+    final exitFullScreen =
+        isPortrait &&
+        isFullScreen &&
+        _windowWasLandscapeInFullScreen &&
+        !plPlayerController.controlsLock.value;
+    if (!enterFullScreen && !exitFullScreen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      plPlayerController.triggerFullScreen(
+        status: enterFullScreen,
+        isManualFS: false,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +486,12 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget get childWhenDisabled {
     return Obx(() {
       final isFullScreen = this.isFullScreen || plPlayerController.isDesktopPip;
+      if (isFullScreen) {
+        if (!isPortrait) _windowWasLandscapeInFullScreen = true;
+      } else {
+        _windowWasLandscapeInFullScreen = false;
+      }
+      _syncHarmonyFullScreen();
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -489,7 +528,12 @@ class _LiveRoomPageState extends State<LiveRoomPage>
               },
             ),
           Scaffold(
-            primary: !plPlayerController.removeSafeArea,
+            // 全屏画面铺满时 primary 必须为 false：Scaffold 在 primary 为 true
+            // 时会把状态栏高度加进 AppBar 槽位（即使 toolbarHeight 为 0），
+            // 顶部会留一条状态栏高的黑边、正文整体下移。
+            primary:
+                !plPlayerController.removeSafeArea &&
+                !(isFullScreen && _fullscreenFillsWindow),
             resizeToAvoidBottomInset: false,
             backgroundColor: Colors.transparent,
             appBar: isWindowMode && isFullScreen && !isPortrait
@@ -514,7 +558,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget _buildPH(bool isFullScreen) {
     final height = maxWidth / Style.aspectRatio16x9;
     final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - (_fullscreenFillsWindow ? 0 : padding.top)
         : height;
     final bottomHeight = maxHeight - padding.top - height - kToolbarHeight;
     return Column(
@@ -543,7 +587,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget _buildPP(bool isFullScreen) {
     final bottomHeight = 70 + padding.bottom;
     final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - (_fullscreenFillsWindow ? 0 : padding.top)
         : maxHeight - bottomHeight;
     return Stack(
       clipBehavior: Clip.none,
@@ -809,7 +853,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     final videoHeight = maxHeight - padding.top - kToolbarHeight;
     final width = isFullScreen ? maxWidth : videoWidth;
     final height = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - (_fullscreenFillsWindow ? 0 : padding.top)
         : videoHeight;
     return Padding(
       padding: isFullScreen

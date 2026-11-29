@@ -175,8 +175,8 @@ class _PlDanmakuState extends State<PlDanmaku> {
       notFullscreen: widget.notFullscreen,
       speed: playerController.playbackSpeed,
     );
-    // 与顶部控件共用同一套顶部避让（鸿蒙窗口化全屏原生安全区），
-    // 并把可视高度同步减去，让弹幕轨道按缩小后的区域正确排布
+    // 与顶部控件共用同一套顶部避让，并把可视高度同步减去，让弹幕轨道按
+    // 缩小后的区域正确排布：鸿蒙全屏画面铺满窗口，覆盖层自行避让。
     final inset = harmonyDecorTopInset(
       context,
       isFullScreen: widget.isFullScreen,

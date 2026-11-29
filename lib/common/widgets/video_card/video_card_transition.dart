@@ -1,6 +1,8 @@
-import 'dart:async' show Completer;
+import 'dart:async' show Completer, scheduleMicrotask;
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +139,10 @@ typedef _PendingVideoTransition = ({Object tag, WeakReference<RenderBox> box});
 
 _PendingVideoTransition? _pendingVideoTransition;
 
+/// 卡片封面缩略图的 provider（按 tag 暂存）：播放页首帧复用同一条 ImageCache
+/// 记录，飞行期间不必重新下载/解码。
+final _cardCoverHandoffs = <Object, ImageProvider>{};
+
 final _enteringVideoPages = <Object, Completer<bool>>{};
 
 /// 卡片已被移出树（滚走/列表重建）时丢弃待用的矩形
@@ -179,6 +185,23 @@ Color transitionBackgroundOf(BuildContext context) {
 bool hasPendingVideoCardTransition(Object tag) =>
     _pendingVideoTransition?.tag == tag;
 
+/// 本次批量退出（「关闭全部」/「返回主页」这类一次弹多层的动作）跳过一镜到底。
+bool _skipHeroOnBulkExit = false;
+
+/// 由「返回主页 / 关闭全部」在弹栈**之前**调用。
+///
+/// 这类动作是同步连弹多层，而窗口状态（系统栏、安全区、方向、全屏退出）还在
+/// 异步恢复（`onCloseAll` 里的 `triggerFullScreen(false)`
+/// 就没被 await，且它只等 physicalSize 变竖，不等系统栏/安全区），于是首页的
+/// 第一次布局用的还是过渡态 inset，而落点按实时布局量 → 飞完状态栏才回来、
+/// 卡片整体位移 → 返回错位。批量退场本就有多条路由同时在动，退化没有损失。
+///
+/// 同一事件循环内（[Navigator.popUntil] 的连弹）都生效，随后自动复位。
+void skipVideoPageTransitionOnBulkExit() {
+  _skipHeroOnBulkExit = true;
+  scheduleMicrotask(() => _skipHeroOnBulkExit = false);
+}
+
 /// 该 tag 的播放页是否仍在世（含正在退场）。
 ///
 /// 用来避免"刚返回又立刻进入同一张卡片"时新页面复用同一个 GetX 控制器：
@@ -186,12 +209,38 @@ bool hasPendingVideoCardTransition(Object tag) =>
 bool isVideoPageTransitionActive(Object tag) =>
     _enteringVideoPages.containsKey(tag);
 
+/// 卡片子树里封面正在使用的 provider（占位图是 AssetImage，会被过滤掉）
+ImageProvider? _cardCoverProviderOf(BuildContext context) {
+  ImageProvider? result;
+  void visit(Element element) {
+    if (result != null) return;
+    if (element.widget case Image(:final image)) {
+      if ((image is ResizeImage ? image.imageProvider : image)
+          is CachedNetworkImageProvider) {
+        result = image;
+        return;
+      }
+    }
+    element.visitChildElements(visit);
+  }
+
+  visit(context as Element);
+  return result;
+}
+
 /// 由卡片在 `onTap` 里调用，记录本次点击的卡片矩形
 void prepareVideoCardTransition(Object tag, BuildContext context) {
   final box = context.findRenderObject();
   if (box is RenderBox && box.hasSize) {
     // [fix] 弱引用保存：避免全局静态变量长期持有 RenderBox、阻止其回收。
     _pendingVideoTransition = (tag: tag, box: WeakReference(box));
+    // 顺带记下卡片封面的 provider，供播放页首帧占位复用（只留最近几次）
+    if (_cardCoverProviderOf(context) case final cover?) {
+      _cardCoverHandoffs[tag] = cover;
+      if (_cardCoverHandoffs.length > 8) {
+        _cardCoverHandoffs.remove(_cardCoverHandoffs.keys.first);
+      }
+    }
   }
 }
 
@@ -210,6 +259,39 @@ Future<void>? pushVideoPageTransition({
   return off
       ? navigator.pushReplacement<void, void>(route)
       : navigator.push<void>(route);
+}
+
+/// 播放页封面的首帧占位：命中本 tag 的卡片缩略图时先画它，
+/// 大图就绪后由 NetworkImgLayer 的占位机制替换（同 Fit/对齐，只是变清晰）。
+class VideoCardCoverPlaceholder extends StatelessWidget {
+  const VideoCardCoverPlaceholder({
+    super.key,
+    required this.tag,
+    required this.child,
+  });
+
+  final Object? tag;
+
+  /// 缩略图不可用时退回原来的加载占位
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = _cardCoverHandoffs[tag];
+    if (provider == null) return child;
+    return SizedBox.expand(
+      child: Image(
+        image: provider,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.low,
+        colorBlendMode: NetworkImgLayer.reduce ? BlendMode.modulate : null,
+        color: NetworkImgLayer.reduce ? NetworkImgLayer.reduceLuxColor : null,
+        frameBuilder: (context, image, frame, _) =>
+            frame == null ? child : image,
+        errorBuilder: (_, _, _) => child,
+      ),
+    );
+  }
 }
 
 class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
@@ -256,6 +338,10 @@ class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
 
   @override
   bool didPop(T? result) {
+    // 批量退出必须在动画开始前定死，不能像窗口尺寸变化那样在 build 里中途置位：
+    // buildTransitions 每个动画 tick 都会重跑（ListenableBuilder），飞行中途切换
+    // 会让默认转场叠在页面自己算的矩阵上。
+    if (_skipHeroOnBulkExit) heroDisabled = true;
     final popped = super.didPop(result);
     if (popped) _finishEntry(false);
     return popped;
@@ -403,6 +489,10 @@ Widget _cappedSnapshot(
 ///
 /// 页面在飞行期间被 TickerMode 冻结、内容几乎不变，所以整页只栅格化一次：
 /// 进入时生成，退出时直接复用，退场动画结束后随本 widget 一起释放。
+///
+/// 例外：窗口几何（旋转 / 折叠 / 分屏 / 安全区）变化时，被覆盖的首页会
+/// rebuild 但要等返回首帧才重新布局，旧光栅与那时的真实布局不再一致，
+/// 必须作废重抓，见 [_BelowPageSinkState.didChangeDependencies]。
 class _BelowPageSink extends StatefulWidget {
   const _BelowPageSink({
     required this.route,
@@ -427,6 +517,21 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
   bool _slotHeld = false;
   bool _snapshotOn = false;
 
+  /// 抓光栅时（或最近一次依赖变化时）的窗口几何，用来判断首页是否已经
+  /// “不是当初那张快照”了。
+  ///
+  /// 首页在播放页驻留期间处于 offstage，只 rebuild、不布局（Overlay 会跳过
+  /// offstage entry 的 layout），要等返回首帧才按当前窗口重新布局。所以旋屏、
+  /// 折叠、分屏、鸿蒙异步上报的状态栏安全区（viewPadding）一旦变化，那张
+  /// 进场时抓的整屏快照就和返回时的真实布局对不上了：返回落点是按实时布局
+  /// 量的（[_VideoPageHeroTargetState._liveSourceRect]），画面里的卡片却还是
+  /// 旧位置 → hero 飞回时错位。故几何一变就作废光栅，让它按返回首帧的新布局
+  /// 重新抓一张。
+  Size? _rasterSize;
+  EdgeInsets? _rasterPadding;
+  EdgeInsets? _rasterViewPadding;
+  TextScaler? _rasterTextScaler;
+
   @override
   void initState() {
     super.initState();
@@ -437,6 +542,33 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
     _syncSnapshotting();
     widget.animation.addStatusListener(_onAnimationStatus);
     widget.animation.addListener(_onAnimationValue);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 在这里读 MediaQuery 才能登记依赖：快照的 dpr 封装在 _cappedSnapshot 里
+    // 用的是 AnimatedBuilder 的 context，依赖不会挂到本 State 上。
+    final mediaQuery = MediaQuery.of(context);
+    final size = mediaQuery.size;
+    final padding = mediaQuery.padding;
+    final viewPadding = mediaQuery.viewPadding;
+    final textScaler = mediaQuery.textScaler;
+    if (_rasterSize == size &&
+        _rasterPadding == padding &&
+        _rasterViewPadding == viewPadding &&
+        _rasterTextScaler == textScaler) {
+      return;
+    }
+    final first = _rasterSize == null;
+    _rasterSize = size;
+    _rasterPadding = padding;
+    _rasterViewPadding = viewPadding;
+    _rasterTextScaler = textScaler;
+    // 首次登记不算“变化”；之后任何窗口几何变化都让旧光栅失效。
+    // 驻留期首页不可见、不会被绘制，所以这里清理是零成本的：真正重新抓光栅
+    // 发生在返回首帧（此时页面还是整屏，看不出来）。
+    if (!first && _snapshotOn) _controller.clear();
   }
 
   @override
@@ -634,6 +766,13 @@ class _VideoPageHeroTargetState extends State<VideoPageHeroTarget> {
     if (status == AnimationStatus.completed) {
       _entryCompleted = true;
     }
+    // 返回飞行会把卡片封面整棵子树摘掉、落地那帧才重建，而 ImageCache 已被
+    // RouteCoverGate 清空：这里提前解回缩略图，重建后同步命中、不闪占位图。
+    if (_entryCompleted && status == AnimationStatus.reverse && mounted) {
+      if (_cardCoverHandoffs[widget.tag] case final cover?) {
+        precacheImage(cover, context, onError: (_, _) {});
+      }
+    }
   }
 
   /// 是否正在把播放页收回卡片（含手势拖拽返回）
@@ -712,14 +851,18 @@ class _VideoPageHeroTargetState extends State<VideoPageHeroTarget> {
             final pageRect = returning
                 ? Rect.lerp(viewport, source, contraction)!
                 : Rect.lerp(source, viewport, expansion)!;
-            final fallback = returning && sourceViewport != size;
-            if (fallback) {
-              final route = _route;
+            final route = _route;
+            final heroDisabled =
+                route is VideoPageTransitionRoute && route.heroDisabled;
+            // 返回期间窗口尺寸变了（旋转/折叠/分屏/小窗）：放弃一镜到底
+            final windowChanged = returning && sourceViewport != size;
+            if (!heroDisabled && windowChanged) {
               // [fix] 仅在需要时改写，避免 build 期间每帧重复赋值
-              if (route is VideoPageTransitionRoute && !route.heroDisabled) {
-                route.heroDisabled = true;
-              }
+              if (route is VideoPageTransitionRoute) route.heroDisabled = true;
             }
+            // 路由侧已放弃一镜到底（批量退出在 didPop 前置位、或窗口尺寸变化）
+            // 时页面自己也要退化成整页，否则默认转场会叠加在本页每帧算的矩阵上
+            final fallback = heroDisabled || windowChanged;
             final visualRect = fallback ? viewport : pageRect;
             // 飞行卡片圆角：贴近卡片时取卡片圆角，展开到全屏时收敛到 0
             final cardRadius = fallback
@@ -737,7 +880,9 @@ class _VideoPageHeroTargetState extends State<VideoPageHeroTarget> {
             final pageOpacity = (!fallback && returning && contraction > 0.86)
                 ? (1 - (contraction - 0.86) / 0.14).clamp(0.0, 1.0)
                 : 1.0;
+            // 退化（批量退出 / 窗口变化）时页面是整页实时内容，不该再冻结
             final ticking =
+                fallback ||
                 !_freezePageWhileFlying ||
                 animation.status == AnimationStatus.completed;
             final pageContentChild = TickerMode(
