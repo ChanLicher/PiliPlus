@@ -265,12 +265,19 @@ class UserInfoCard extends StatelessWidget {
   }
 
   Widget _buildVerify(ColorScheme colorScheme) {
+    final isDark = colorScheme.brightness == Brightness.dark;
     return Container(
       margin: const .only(left: 20, top: 8, right: 20),
-      padding: const .symmetric(horizontal: 5, vertical: 2),
+      padding: const .symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: const .all(.circular(12)),
-        color: colorScheme.onInverseSurface,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.black.withValues(alpha: 0.04),
+        border: Border.all(
+          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+          width: 0.7,
+        ),
       ),
       child: Text.rich(
         TextSpan(
@@ -433,33 +440,50 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Column _buildRight(ColorScheme colorScheme) => Column(
+  Column _buildRight(ColorScheme colorScheme) {
+    final isDark = colorScheme.brightness == Brightness.dark;
+    return Column(
     mainAxisSize: .min,
     children: [
-      Row(
-        children: UserInfoType.values
-            .map(
-              (e) => Expanded(
-                child: _countWidget(
-                  colorScheme: colorScheme,
-                  type: e,
-                ),
-              ),
-            )
-            .expand((child) sync* {
-              yield const SizedBox(
-                height: 15,
-                width: 1,
-                child: VerticalDivider(),
-              );
-              yield child;
-            })
-            .skip(1)
-            .toList(),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: (isDark ? Colors.white : Colors.black).withValues(
+            alpha: isDark ? 0.045 : 0.03,
+          ),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Row(
+            children: UserInfoType.values
+                .map(
+                  (e) => Expanded(
+                    child: _countWidget(
+                      colorScheme: colorScheme,
+                      type: e,
+                    ),
+                  ),
+                )
+                .expand((child) sync* {
+                  yield SizedBox(
+                    height: 15,
+                    width: 1,
+                    child: VerticalDivider(
+                      color: (isDark ? Colors.white : Colors.black).withValues(
+                        alpha: 0.10,
+                      ),
+                    ),
+                  );
+                  yield child;
+                })
+                .skip(1)
+                .toList(),
+          ),
+        ),
       ),
-      const SizedBox(height: 5),
+      const SizedBox(height: 8),
       Row(
-        spacing: 10,
+        spacing: 8,
         mainAxisSize: .min,
         children: [
           if (!isOwner)
@@ -479,11 +503,19 @@ class UserInfoCard extends StatelessWidget {
                   );
                 }
               },
-              icon: const Icon(Icons.mail_outline, size: 21),
+              icon: const Icon(Icons.mail_outline, size: 20),
               style: IconButton.styleFrom(
+                backgroundColor: isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.white.withValues(alpha: 0.80),
                 side: BorderSide(
-                  width: 1.0,
-                  color: colorScheme.outline.withValues(alpha: 0.3),
+                  width: 0.9,
+                  color: (isDark ? Colors.white : Colors.black).withValues(
+                    alpha: isDark ? 0.14 : 0.10,
+                  ),
+                ),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 padding: .zero,
                 tapTargetSize: .padded,
@@ -494,11 +526,21 @@ class UserInfoCard extends StatelessWidget {
             child: FilledButton.tonal(
               onPressed: !isOwner && relation == -1 ? null : onFollow,
               style: FilledButton.styleFrom(
-                backgroundColor: relation != 0
-                    ? colorScheme.onInverseSurface
-                    : null,
+                backgroundColor: relation != 0 || isOwner
+                    ? (isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.055))
+                    : colorScheme.primary.withValues(
+                        alpha: isDark ? 0.24 : 0.14,
+                      ),
+                foregroundColor: relation != 0 || isOwner
+                    ? colorScheme.onSurface
+                    : colorScheme.primary,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
                 tapTargetSize: MaterialTapTargetSize.padded,
-                visualDensity: const VisualDensity(vertical: -1.8),
+                visualDensity: const VisualDensity(vertical: -1.4),
               ),
               child: Text.rich(
                 style: relation != 0
@@ -550,6 +592,7 @@ class UserInfoCard extends StatelessWidget {
       ),
     ],
   );
+  }
 
   Widget _buildAvatar(ColorScheme scheme) {
     final pendant = card.pendant?.image;
@@ -818,44 +861,72 @@ class UserInfoCard extends StatelessWidget {
     return child;
   }
 
-  Column _buildH(BuildContext context, ColorScheme scheme, bool isLight) =>
-      Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        children: [
-          // _buildHeader(context),
-          const SizedBox(height: kToolbarHeight),
-          Row(
-            children: [
-              const SizedBox(width: 20),
-              Padding(
-                padding: .only(
-                  top: 10,
-                  bottom: card.prInfo?.content?.isNotEmpty == true ? 0 : 10,
-                ),
-                child: _buildAvatar(scheme),
+  Column _buildH(BuildContext context, ColorScheme scheme, bool isLight) {
+    final isDark = !isLight;
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: [
+        const SizedBox(height: kToolbarHeight + 6),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.white.withValues(alpha: 0.86),
+              borderRadius: const BorderRadius.all(Radius.circular(22)),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.11)
+                    : Colors.white.withValues(alpha: 0.95),
+                width: 0.85,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .start,
-                  children: [
-                    const SizedBox(height: 10),
-                    ..._buildLeft(context, scheme, isLight, false),
-                    const SizedBox(height: 5),
-                  ],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(
+                    alpha: isDark ? 0.22 : 0.045,
+                  ),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              child: Row(
+                children: [
+                  Padding(
+                    padding: .only(
+                      top: 4,
+                      bottom:
+                          card.prInfo?.content?.isNotEmpty == true ? 0 : 4,
+                    ),
+                    child: _buildAvatar(scheme),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .start,
+                      children: [
+                        ..._buildLeft(context, scheme, isLight, false),
+                        const SizedBox(height: 4),
+                      ],
+                    ),
+                  ),
+                  Expanded(flex: 3, child: _buildRight(scheme)),
+                ],
               ),
-              Expanded(flex: 3, child: _buildRight(scheme)),
-              const SizedBox(width: 20),
-            ],
+            ),
           ),
-          if (card.prInfo?.content?.isNotEmpty ?? false)
-            buildPrInfo(context, scheme, isLight, card.prInfo!),
-        ],
-      );
+        ),
+        if (card.prInfo?.content?.isNotEmpty ?? false)
+          buildPrInfo(context, scheme, isLight, card.prInfo!),
+      ],
+    );
+  }
 
   Widget _buildChargeItem(
     ColorScheme colorScheme,

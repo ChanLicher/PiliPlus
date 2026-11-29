@@ -52,6 +52,14 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
+    final btnStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('我的收藏'),
@@ -59,6 +67,7 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
           Obx(
             () => _showVideoFavMenu.value
                 ? IconButton(
+                    style: btnStyle,
                     onPressed: () => Get.toNamed('/createFav')?.then(
                       (data) {
                         if (data != null) {
@@ -74,13 +83,13 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                       },
                     ),
                     icon: const Icon(Icons.add),
-                    tooltip: '新建收藏夹',
                   )
                 : const SizedBox.shrink(),
           ),
           Obx(
             () => _showVideoFavMenu.value
                 ? IconButton(
+                    style: btnStyle,
                     onPressed: () {
                       if (_favController.loadingState.value.isSuccess) {
                         if (!_favController.isEnd) {
@@ -93,13 +102,13 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                       }
                     },
                     icon: const Icon(Icons.sort),
-                    tooltip: '收藏夹排序',
                   )
                 : const SizedBox.shrink(),
           ),
           Obx(
             () => _showVideoFavMenu.value
                 ? IconButton(
+                    style: btnStyle,
                     onPressed: () {
                       if (_favController.loadingState.value case Success(
                         :final response,
@@ -120,42 +129,104 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                       }
                     },
                     icon: const Icon(Icons.search_outlined),
-                    tooltip: '搜索',
                   )
                 : const SizedBox.shrink(),
           ),
           const SizedBox(width: 6),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          tabs: FavTabType.values.map((item) => Tab(text: item.title)).toList(),
-          onTap: (index) {
-            try {
-              if (!_tabController.indexIsChanging) {
-                switch (FavTabType.values[index]) {
-                  case FavTabType.video:
-                    _favController.scrollController.animToTop();
-                  case FavTabType.article:
-                    Get.find<FavArticleController>().scrollController
-                        .animToTop();
-                  case FavTabType.topic:
-                    Get.find<FavTopicController>().scrollController.animToTop();
-                  case FavTabType.cheese:
-                    Get.find<FavCheeseController>().scrollController
-                        .animToTop();
-                  default:
-                }
-              }
-            } catch (_) {}
-          },
-        ),
       ),
-      body: ViewSafeArea(
-        child: tabBarView(
-          controller: _tabController,
-          children: FavTabType.values.map((item) => item.page).toList(),
+      body: ColoredBox(
+        color: pageBg,
+        child: ViewSafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.06)
+                        : Colors.white.withValues(alpha: 0.86),
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.11)
+                          : Colors.white.withValues(alpha: 0.95),
+                      width: 0.85,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: SizedBox(
+                      height: 36,
+                      child: TabBar(
+                        controller: _tabController,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        dividerHeight: 0,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        splashBorderRadius: const BorderRadius.all(
+                          Radius.circular(13),
+                        ),
+                        indicator: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: isDark ? 0.22 : 0.12,
+                          ),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(13),
+                          ),
+                        ),
+                        labelColor: theme.colorScheme.primary,
+                        unselectedLabelColor:
+                            theme.colorScheme.onSurfaceVariant,
+                        labelStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        tabs: FavTabType.values
+                            .map((item) => Tab(text: item.title))
+                            .toList(),
+                        onTap: (index) {
+                          try {
+                            if (!_tabController.indexIsChanging) {
+                              switch (FavTabType.values[index]) {
+                                case FavTabType.video:
+                                  _favController.scrollController.animToTop();
+                                case FavTabType.article:
+                                  Get.find<FavArticleController>()
+                                      .scrollController
+                                      .animToTop();
+                                case FavTabType.topic:
+                                  Get.find<FavTopicController>()
+                                      .scrollController
+                                      .animToTop();
+                                case FavTabType.cheese:
+                                  Get.find<FavCheeseController>()
+                                      .scrollController
+                                      .animToTop();
+                                default:
+                              }
+                            }
+                          } catch (_) {}
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: tabBarView(
+                  controller: _tabController,
+                  children: FavTabType.values.map((item) => item.page).toList(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

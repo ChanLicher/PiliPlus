@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -28,6 +30,7 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage>
     with AutomaticKeepAliveClientMixin, GridMixin {
   late final HistoryController _historyController;
+  final GlobalKey _moreBtnKey = GlobalKey();
 
   @override
   void initState() {
@@ -92,117 +95,306 @@ class _HistoryPageState extends State<HistoryPage>
               currCtr().handleSelect();
             }
           },
-          child: SimpleScaffold(
-            appBar: MultiSelectAppBarWidget(
-              visible: enableMultiSelect,
-              ctr: currCtr(),
-              child: _buildAppBar,
-            ),
-            body: Padding(
-              padding: EdgeInsets.only(
-                left: padding.left,
-                right: padding.right,
-              ),
-              child: Obx(() {
-                final tabs = _historyController.tabs;
-                if (tabs.isEmpty) {
-                  return child;
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TabBar(
-                      controller: _historyController.tabController,
-                      onTap: (index) {
-                        if (!_historyController
-                            .tabController!
-                            .indexIsChanging) {
-                          currCtr().scrollController.animToTop();
-                        } else {
-                          if (enableMultiSelect) {
-                            currCtr(
-                              _historyController.tabController!.previousIndex,
-                            ).handleSelect();
-                          }
-                        }
-                      },
-                      tabs: [
-                        const Tab(text: '全部'),
-                        ...tabs.map((item) => Tab(text: item.name)),
-                      ],
+          child: Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              final isDark = theme.brightness == Brightness.dark;
+              final pageBg = isDark
+                  ? const Color(0xFF0E0E10)
+                  : const Color(0xFFF5F6F8);
+              return SimpleScaffold(
+                appBar: MultiSelectAppBarWidget(
+                  visible: enableMultiSelect,
+                  ctr: currCtr(),
+                  child: _buildAppBar,
+                ),
+                body: ColoredBox(
+                  color: pageBg,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: padding.left,
+                      right: padding.right,
                     ),
-                    Expanded(
-                      child: TabBarView(
-                        physics: enableMultiSelect
-                            ? const NeverScrollableScrollPhysics()
-                            : tabBarScrollPhysics,
-                        controller: _historyController.tabController,
-                        horizontalDragGestureRecognizer:
-                            CustomHorizontalDragGestureRecognizer.new,
+                    child: Obx(() {
+                      final tabs = _historyController.tabs;
+                      if (tabs.isEmpty) {
+                        return child;
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          KeepAliveWrapper(child: child),
-                          ...tabs.map((item) => HistoryPage(type: item.type)),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.06)
+                                    : Colors.white.withValues(alpha: 0.86),
+                                borderRadius: const BorderRadius.all(
+                                  Radius.circular(16),
+                                ),
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.11)
+                                      : Colors.white.withValues(alpha: 0.95),
+                                  width: 0.85,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(3),
+                                child: SizedBox(
+                                  height: 36,
+                                  child: TabBar(
+                                    isScrollable: true,
+                                    tabAlignment: TabAlignment.start,
+                                    dividerHeight: 0,
+                                    indicatorSize: TabBarIndicatorSize.tab,
+                                    splashBorderRadius: const BorderRadius.all(
+                                      Radius.circular(13),
+                                    ),
+                                    indicator: BoxDecoration(
+                                      color: theme.colorScheme.primary
+                                          .withValues(
+                                            alpha: isDark ? 0.22 : 0.12,
+                                          ),
+                                      borderRadius: const BorderRadius.all(
+                                        Radius.circular(13),
+                                      ),
+                                    ),
+                                    labelColor: theme.colorScheme.primary,
+                                    unselectedLabelColor:
+                                        theme.colorScheme.onSurfaceVariant,
+                                    labelStyle: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    unselectedLabelStyle: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    controller: _historyController.tabController,
+                                    onTap: (index) {
+                                      if (!_historyController
+                                          .tabController!
+                                          .indexIsChanging) {
+                                        currCtr().scrollController.animToTop();
+                                      } else {
+                                        if (enableMultiSelect) {
+                                          currCtr(
+                                            _historyController
+                                                .tabController!
+                                                .previousIndex,
+                                          ).handleSelect();
+                                        }
+                                      }
+                                    },
+                                    tabs: [
+                                      const Tab(text: '全部'),
+                                      ...tabs.map(
+                                        (item) => Tab(text: item.name),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: TabBarView(
+                              physics: enableMultiSelect
+                                  ? const NeverScrollableScrollPhysics()
+                                  : tabBarScrollPhysics,
+                              controller: _historyController.tabController,
+                              horizontalDragGestureRecognizer:
+                                  CustomHorizontalDragGestureRecognizer.new,
+                              children: [
+                                KeepAliveWrapper(child: child),
+                                ...tabs.map(
+                                  (item) => HistoryPage(type: item.type),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
-                      ),
-                    ),
-                  ],
-                );
-              }),
-            ),
+                      );
+                    }),
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
     );
   }
 
-  AppBar get _buildAppBar => AppBar(
-    title: const Text('观看记录'),
-    bottom: _buildPauseTip,
-    actions: [
-      IconButton(
-        tooltip: '搜索',
-        onPressed: () => Get.toNamed('/historySearch'),
-        icon: const Icon(Icons.search_outlined),
+  void _showHistoryMoreMenu(BuildContext context) {
+    final box = _moreBtnKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final media = MediaQuery.of(context);
+    final pos = box.localToGlobal(Offset.zero);
+    final size = box.size;
+    const menuWidth = 160.0;
+    final left = (pos.dx + size.width - menuWidth).clamp(
+      12.0,
+      media.size.width - menuWidth - 12.0,
+    );
+    final top = pos.dy + size.height + 6;
+    late OverlayEntry entry;
+    void dismiss() {
+      if (entry.mounted) entry.remove();
+    }
+
+    final items = <({String label, VoidCallback onTap})>[
+      (
+        label: !_historyController.baseCtr.pauseStatus.value
+            ? '暂停观看记录'
+            : '恢复观看记录',
+        onTap: () => _historyController.baseCtr.onPauseHistory(context),
       ),
-      PopupMenuButton(
-        itemBuilder: (_) => [
-          PopupMenuItem(
-            onTap: () => _historyController.baseCtr.onPauseHistory(context),
-            child: Text(
-              !_historyController.baseCtr.pauseStatus.value
-                  ? '暂停观看记录'
-                  : '恢复观看记录',
-            ),
-          ),
-          PopupMenuItem(
-            onTap: () => _historyController.baseCtr.onClearHistory(
-              context,
-              () {
-                _historyController.loadingState.value = const Success(null);
-                if (_historyController.tabController != null) {
-                  for (final item in _historyController.tabs) {
-                    try {
-                      Get.find<HistoryController>(
-                        tag: item.type,
-                      ).loadingState.value = const Success(
-                        null,
-                      );
-                    } catch (_) {}
-                  }
-                }
-              },
-            ),
-            child: const Text('清空观看记录'),
-          ),
-          PopupMenuItem(
-            onTap: currCtr().onDelViewedHistory,
-            child: const Text('删除已看记录'),
-          ),
-        ],
+      (
+        label: '清空观看记录',
+        onTap: () => _historyController.baseCtr.onClearHistory(
+          context,
+          () {
+            _historyController.loadingState.value = const Success(null);
+            if (_historyController.tabController != null) {
+              for (final item in _historyController.tabs) {
+                try {
+                  Get.find<HistoryController>(
+                    tag: item.type,
+                  ).loadingState.value = const Success(
+                    null,
+                  );
+                } catch (_) {}
+              }
+            }
+          },
+        ),
       ),
-      const SizedBox(width: 6),
-    ],
-  );
+      (
+        label: '删除已看记录',
+        onTap: currCtr().onDelViewedHistory,
+      ),
+    ];
+
+    entry = OverlayEntry(
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(16));
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: dismiss,
+                onSecondaryTap: dismiss,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.42 : 0.14,
+                      ),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xCC1E1F24)
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.95),
+                          width: 0.9,
+                        ),
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final item in items)
+                                InkWell(
+                                  onTap: () {
+                                    dismiss();
+                                    item.onTap();
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        item.label,
+                                        style: const TextStyle(fontSize: 13.5),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    overlay.insert(entry);
+  }
+
+  AppBar get _buildAppBar {
+    final btnStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
+    return AppBar(
+      title: const Text('观看记录'),
+      bottom: _buildPauseTip,
+      actions: [
+        IconButton(
+          style: btnStyle,
+          onPressed: () => Get.toNamed('/historySearch'),
+          icon: const Icon(Icons.search_outlined),
+        ),
+        IconButton(
+          key: _moreBtnKey,
+          style: btnStyle,
+          onPressed: () => _showHistoryMoreMenu(context),
+          icon: const Icon(Icons.more_vert),
+        ),
+        const SizedBox(width: 6),
+      ],
+    );
+  }
 
   Widget _buildBody(LoadingState<List<HistoryItemModel>?> loadingState) {
     return switch (loadingState) {

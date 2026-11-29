@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -41,6 +43,7 @@ class FollowPage extends StatefulWidget {
 class _FollowPageState extends State<FollowPage>
     with SingleTickerProviderStateMixin, BaseFabMixin, LazyFabMixin {
   final _tag = Utils.generateRandomString(8);
+  final GlobalKey _moreBtnKey = GlobalKey();
   late final FollowController _followController;
 
   @override
@@ -57,16 +60,130 @@ class _FollowPageState extends State<FollowPage>
     return false;
   }
 
+  void _showFollowMoreMenu(BuildContext context) {
+    final box = _moreBtnKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final media = MediaQuery.of(context);
+    final pos = box.localToGlobal(Offset.zero);
+    final size = box.size;
+    const menuWidth = 156.0;
+    final left = (pos.dx + size.width - menuWidth).clamp(
+      12.0,
+      media.size.width - menuWidth - 12.0,
+    );
+    final top = pos.dy + size.height + 6;
+    late OverlayEntry entry;
+    void dismiss() {
+      if (entry.mounted) entry.remove();
+    }
+    entry = OverlayEntry(
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(16));
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: dismiss,
+                onSecondaryTap: dismiss,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.42 : 0.14,
+                      ),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xCC1E1F24)
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.95),
+                          width: 0.9,
+                        ),
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: InkWell(
+                            onTap: () {
+                              dismiss();
+                              Get.toNamed('/blackListPage');
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                spacing: 10,
+                                children: [
+                                  Icon(Icons.block, size: 18),
+                                  Text(
+                                    '黑名单管理',
+                                    style: TextStyle(fontSize: 13.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    overlay.insert(entry);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
     final padding = MediaQuery.viewPaddingOf(context);
+    const fabRadius = BorderRadius.all(Radius.circular(20));
     return SimpleScaffold(
       appBar: _buildAppBar,
-      body: _followController.isOwner
-          ? fabAnimWrapper(
-              child: Obx(() => _buildBody(_followController.followState.value)),
-            )
-          : _childPage(),
+      body: ColoredBox(
+        color: pageBg,
+        child: _followController.isOwner
+            ? fabAnimWrapper(
+                child: Obx(
+                  () => _buildBody(_followController.followState.value),
+                ),
+              )
+            : _childPage(),
+      ),
       fab: _followController.isOwner
           ? SlideTransition(
               position: fabAnimation,
@@ -75,11 +192,72 @@ class _FollowPageState extends State<FollowPage>
                   right: kFloatingActionButtonMargin + padding.right,
                   bottom: kFloatingActionButtonMargin + padding.bottom,
                 ),
-                child: FloatingActionButton.extended(
-                  onPressed: _followController.toggleOrderType,
-                  icon: const Icon(Icons.format_list_bulleted, size: 20),
-                  label: Obx(
-                    () => Text(_followController.orderType.value.title),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: fabRadius,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.38 : 0.14,
+                        ),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: fabRadius,
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xCC22242B)
+                              : Colors.white.withValues(alpha: 0.88),
+                          borderRadius: fabRadius,
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.16)
+                                : Colors.white.withValues(alpha: 0.96),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            borderRadius: fabRadius,
+                            onTap: _followController.toggleOrderType,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 6,
+                                children: [
+                                  Icon(
+                                    Icons.format_list_bulleted,
+                                    size: 19,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  Obx(
+                                    () => Text(
+                                      _followController.orderType.value.title,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -88,64 +266,61 @@ class _FollowPageState extends State<FollowPage>
     );
   }
 
-  PreferredSizeWidget get _buildAppBar => AppBar(
-    title: _followController.isOwner
-        ? const Text('我的关注')
-        : Obx(() {
-            final name = _followController.name.value;
-            if (name != null) return Text('$name的关注');
-            return const SizedBox.shrink();
-          }),
-    actions: _followController.isOwner
-        ? [
-            IconButton(
-              onPressed: () => RequestUtils.createFavTag(
-                context,
-                _followController.onCreateFavTag,
-              ),
-              icon: const Icon(Icons.add),
-              tooltip: '新建分组',
-            ),
-            IconButton(
-              onPressed: () {
-                if (_followController.followState.value is! Success) {
-                  return;
-                }
-                Get.to(FollowTagSortPage(controller: _followController));
-              },
-              icon: const Icon(Icons.sort),
-              tooltip: '分组排序',
-            ),
-            IconButton(
-              onPressed: () => Get.toNamed(
-                '/followSearch',
-                arguments: {
-                  'mid': _followController.mid,
-                },
-              ),
-              icon: const Icon(Icons.search_outlined),
-              tooltip: '搜索',
-            ),
-            PopupMenuButton(
-              icon: const Icon(Icons.more_vert),
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  onTap: () => Get.toNamed('/blackListPage'),
-                  child: const Row(
-                    spacing: 10,
-                    mainAxisSize: .min,
-                    children: [
-                      Icon(Icons.block, size: 19),
-                      Text('黑名单管理'),
-                    ],
-                  ),
+  PreferredSizeWidget get _buildAppBar {
+    final btnStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
+    return AppBar(
+      title: _followController.isOwner
+          ? const Text('我的关注')
+          : Obx(() {
+              final name = _followController.name.value;
+              if (name != null) return Text('$name的关注');
+              return const SizedBox.shrink();
+            }),
+      actions: _followController.isOwner
+          ? [
+              IconButton(
+                style: btnStyle,
+                onPressed: () => RequestUtils.createFavTag(
+                  context,
+                  _followController.onCreateFavTag,
                 ),
-              ],
-            ),
-            const SizedBox(width: 6),
-          ]
-        : null,
-  );
+                icon: const Icon(Icons.add),
+              ),
+              IconButton(
+                style: btnStyle,
+                onPressed: () {
+                  if (_followController.followState.value is! Success) {
+                    return;
+                  }
+                  Get.to(FollowTagSortPage(controller: _followController));
+                },
+                icon: const Icon(Icons.sort),
+              ),
+              IconButton(
+                style: btnStyle,
+                onPressed: () => Get.toNamed(
+                  '/followSearch',
+                  arguments: {
+                    'mid': _followController.mid,
+                  },
+                ),
+                icon: const Icon(Icons.search_outlined),
+              ),
+              IconButton(
+                key: _moreBtnKey,
+                style: btnStyle,
+                onPressed: () => _showFollowMoreMenu(context),
+                icon: const Icon(Icons.more_vert),
+              ),
+              const SizedBox(width: 6),
+            ]
+          : null,
+    );
+  }
 
   Widget _childPage([MemberTagItemModel? item]) => FollowChildPage(
     tag: _tag,
@@ -161,10 +336,57 @@ class _FollowPageState extends State<FollowPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ViewSafeArea(
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              controller: _followController.tabController,
+            child: Builder(
+              builder: (context) {
+                final theme = Theme.of(context);
+                final isDark = theme.brightness == Brightness.dark;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.white.withValues(alpha: 0.86),
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.11)
+                            : Colors.white.withValues(alpha: 0.95),
+                        width: 0.85,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: SizedBox(
+                        height: 36,
+                        child: TabBar(
+                          isScrollable: true,
+                          tabAlignment: TabAlignment.start,
+                          dividerHeight: 0,
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          splashBorderRadius: const BorderRadius.all(
+                            Radius.circular(13),
+                          ),
+                          indicator: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: isDark ? 0.22 : 0.12,
+                            ),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(13),
+                            ),
+                          ),
+                          labelColor: theme.colorScheme.primary,
+                          unselectedLabelColor:
+                              theme.colorScheme.onSurfaceVariant,
+                          labelStyle: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          unselectedLabelStyle: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          controller: _followController.tabController,
               tabs: List.generate(_followController.tabs.length, (index) {
                 return Obx(() {
                   final item = _followController.tabs[index];
@@ -196,18 +418,23 @@ class _FollowPageState extends State<FollowPage>
                   );
                 });
               }),
-              onTap: (value) {
-                if (!_followController.tabController!.indexIsChanging) {
-                  final item = _followController.tabs[value];
-                  // if (_isCustomTag(item.tagid)) {
-                  //   _onHandleTag(value, item);
-                  // }
-                  try {
-                    Get.find<FollowChildController>(
-                      tag: '$_tag${item.tagid}',
-                    ).animateToTop();
-                  } catch (_) {}
-                }
+                          onTap: (value) {
+                            if (!_followController
+                                .tabController!
+                                .indexIsChanging) {
+                              final item = _followController.tabs[value];
+                              try {
+                                Get.find<FollowChildController>(
+                                  tag: '$_tag${item.tagid}',
+                                ).animateToTop();
+                              } catch (_) {}
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                );
               },
             ),
           ),
@@ -226,49 +453,121 @@ class _FollowPageState extends State<FollowPage>
   void _onHandleTag(int index, MemberTagItemModel item) {
     showDialog(
       context: context,
-      builder: (context) => SimpleDialog(
-        clipBehavior: Clip.hardEdge,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        children: [
-          DialogOption(
-            onPressed: () {
-              Get.back();
-              String tagName = item.name!;
-              showConfirmDialog(
-                context: context,
-                title: const Text('编辑分组名称'),
-                content: TextFormField(
-                  autofocus: true,
-                  initialValue: tagName,
-                  onChanged: (value) => tagName = value,
-                  inputFormatters: [LengthLimitingTextInputFormatter(16)],
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(22));
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 28,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.42 : 0.14,
+                    ),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xCC1E1F24)
+                          : Colors.white.withValues(alpha: 0.88),
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.white.withValues(alpha: 0.95),
+                        width: 0.9,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DialogOption(
+                            onPressed: () {
+                              Get.back();
+                              String tagName = item.name!;
+                              showConfirmDialog(
+                                context: context,
+                                title: const Text('编辑分组名称'),
+                                content: TextFormField(
+                                  autofocus: true,
+                                  initialValue: tagName,
+                                  onChanged: (value) => tagName = value,
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(16),
+                                  ],
+                                  decoration: const InputDecoration(
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(12),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                onConfirm: () {
+                                  if (tagName.isNotEmpty) {
+                                    _followController.onUpdateTag(
+                                      item,
+                                      tagName,
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                            child: const Text(
+                              '修改名称',
+                              style: TextStyle(fontSize: 14),
+                            ),
+                          ),
+                          DialogOption(
+                            onPressed: () {
+                              Get.back();
+                              showConfirmDialog(
+                                context: context,
+                                title: const Text('删除分组'),
+                                content: const Text('删除后，该分组下的用户依旧保留？'),
+                                onConfirm: () => _followController.onDelTag(
+                                  index,
+                                  item.tagid!,
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              '删除分组',
+                              style: TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                onConfirm: () {
-                  if (tagName.isNotEmpty) {
-                    _followController.onUpdateTag(item, tagName);
-                  }
-                },
-              );
-            },
-            child: const Text('修改名称', style: TextStyle(fontSize: 14)),
+              ),
+            ),
           ),
-          DialogOption(
-            onPressed: () {
-              Get.back();
-              showConfirmDialog(
-                context: context,
-                title: const Text('删除分组'),
-                content: const Text('删除后，该分组下的用户依旧保留？'),
-                onConfirm: () => _followController.onDelTag(index, item.tagid!),
-              );
-            },
-            child: const Text('删除分组', style: TextStyle(fontSize: 14)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

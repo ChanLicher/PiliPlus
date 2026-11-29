@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -64,6 +65,7 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
   late final String _heroTag;
   late final MemberController _userController;
   late final String _routeName;
+  final GlobalKey _moreBtnKey = GlobalKey();
   PageController? _headerController;
   PageController getHeaderController() =>
       _headerController ??= PageController();
@@ -113,10 +115,13 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).colorScheme;
+    final themeData = Theme.of(context);
+    final theme = themeData.colorScheme;
+    final isDark = themeData.brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
     final padding = MediaQuery.viewPaddingOf(context);
     return Material(
-      color: theme.surface,
+      color: pageBg,
       child: Obx(
         () => switch (_userController.loadingState.value) {
           Loading() => m3eLoading,
@@ -171,15 +176,66 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
                     child: Column(
                       children: [
                         if ((_userController.tab2?.length ?? 0) > 1)
-                          SizedBox(
-                            height: 45,
-                            child: TabBar(
-                              labelPadding: .zero,
-                              controller: _userController.tabController,
-                              tabs: _userController.tabs,
-                              onTap: _userController.onTapTab,
-                              dividerColor: theme.outline.withValues(
-                                alpha: 0.2,
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.06)
+                                      : Colors.white.withValues(alpha: 0.86),
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.11)
+                                        : Colors.white.withValues(alpha: 0.95),
+                                    width: 0.85,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(3),
+                                  child: SizedBox(
+                                    height: 36,
+                                    child: TabBar(
+                                      isScrollable: true,
+                                      tabAlignment: TabAlignment.start,
+                                      labelPadding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                      ),
+                                      dividerHeight: 0,
+                                      indicatorSize: TabBarIndicatorSize.tab,
+                                      splashBorderRadius:
+                                          const BorderRadius.all(
+                                            Radius.circular(13),
+                                          ),
+                                      indicator: BoxDecoration(
+                                        color: theme.primary.withValues(
+                                          alpha: isDark ? 0.22 : 0.12,
+                                        ),
+                                        borderRadius: const BorderRadius.all(
+                                          Radius.circular(13),
+                                        ),
+                                      ),
+                                      labelColor: theme.primary,
+                                      unselectedLabelColor:
+                                          theme.onSurfaceVariant,
+                                      labelStyle: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      unselectedLabelStyle: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      controller: _userController.tabController,
+                                      tabs: _userController.tabs,
+                                      onTap: _userController.onTapTab,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -215,33 +271,78 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       constraints: BoxConstraints(
         maxWidth: math.min(640, MediaQuery.sizeOf(context).shortestSide),
       ),
       builder: (context) {
         final scheme = ColorScheme.of(context);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        const sheetRadius = BorderRadius.all(Radius.circular(22));
         return Padding(
-          padding: .only(bottom: MediaQuery.viewPaddingOf(context).bottom + 30),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              InkWell(
-                onTap: Get.back,
-                borderRadius: Style.bottomSheetRadius,
-                child: SizedBox(
-                  height: 35,
-                  child: Center(
-                    child: Container(
-                      width: 32,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: scheme.outline,
-                        borderRadius: const .all(.circular(1.5)),
-                      ),
+          padding: EdgeInsets.fromLTRB(
+            12,
+            0,
+            12,
+            MediaQuery.viewPaddingOf(context).bottom + 12,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: sheetRadius,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.14),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: sheetRadius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xCC1E1F24)
+                        : Colors.white.withValues(alpha: 0.88),
+                    borderRadius: sheetRadius,
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : Colors.white.withValues(alpha: 0.95),
+                      width: 0.9,
                     ),
                   ),
-                ),
-              ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        mainAxisSize: .min,
+                        children: [
+                          InkWell(
+                            onTap: Get.back,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(22),
+                            ),
+                            child: SizedBox(
+                              height: 32,
+                              child: Center(
+                                child: Container(
+                                  width: 34,
+                                  height: 3.5,
+                                  decoration: BoxDecoration(
+                                    color: scheme.outline.withValues(
+                                      alpha: 0.45,
+                                    ),
+                                    borderRadius: const .all(.circular(2)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
               ...list.map((e) {
                 return Builder(
                   builder: (context) {
@@ -353,261 +454,311 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
                   },
                 );
               }),
-            ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         );
       },
     );
   }
 
-  List<Widget> _actions(ColorScheme theme) => [
-    if (_userController.reserves?.isNotEmpty ?? false)
-      _reserveBtn(_userController.reserves!, theme),
-    IconButton(
-      tooltip: '搜索',
-      onPressed: () => Get.toNamed(
-        '/memberSearch?mid=$_mid&uname=${_userController.username}',
-      ),
-      icon: const Icon(Icons.search_outlined),
-    ),
-    PopupMenuButton(
-      icon: const Icon(Icons.more_vert),
-      itemBuilder: (_) => <PopupMenuEntry>[
-        if (_userController.account.mid != _mid) ...[
-          PopupMenuItem(
-            onTap: () => _userController.blockUser(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.block, size: 19),
-                const SizedBox(width: 10),
-                Text(
-                  _userController.relation.value != 128 ? '加入黑名单' : '移除黑名单',
-                ),
-              ],
+  void _showMemberMoreMenu(BuildContext context, ColorScheme theme) {
+    final box = _moreBtnKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final media = MediaQuery.of(context);
+    final pos = box.localToGlobal(Offset.zero);
+    final size = box.size;
+
+    final entries =
+        <({IconData? icon, String? label, Color? color, VoidCallback? onTap})>[
+          if (_userController.account.mid != _mid) ...[
+            (
+              icon: Icons.block,
+              label: _userController.relation.value != 128 ? '加入黑名单' : '移除黑名单',
+              color: null,
+              onTap: () => _userController.blockUser(context),
             ),
-          ),
-          if (_userController.account.isLogin &&
-              _userController.isFollowed == 1)
-            PopupMenuItem(
-              onTap: _userController.onRemoveFan,
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.remove_circle_outline_outlined, size: 19),
-                  SizedBox(width: 10),
-                  Text('移除粉丝'),
-                ],
+            if (_userController.account.isLogin &&
+                _userController.isFollowed == 1)
+              (
+                icon: Icons.remove_circle_outline_outlined,
+                label: '移除粉丝',
+                color: null,
+                onTap: _userController.onRemoveFan,
               ),
+          ],
+          (
+            icon: Icons.share_outlined,
+            label: _userController.account.mid != _mid ? '分享UP主' : '分享我的主页',
+            color: null,
+            onTap: _userController.shareUser,
+          ),
+          if (PlatformUtils.isMobile)
+            (
+              icon: Icons.add_box_outlined,
+              label: '添加至桌面',
+              color: null,
+              onTap: _createShortcut,
             ),
-        ],
-        PopupMenuItem(
-          onTap: _userController.shareUser,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.share_outlined, size: 19),
-              const SizedBox(width: 10),
-              Text(
-                _userController.account.mid != _mid ? '分享UP主' : '分享我的主页',
+          if (Get.isRegistered<MemberContributeCtr>(tag: _heroTag))
+            (
+              icon: Icons.extension_outlined,
+              label: '网页投稿',
+              color: null,
+              onTap: _toWebArchive,
+            ),
+          if (_userController.account.isLogin)
+            if (_userController.mid == _userController.account.mid) ...[
+              if ((_userController
+                          .loadingState
+                          .value
+                          .dataOrNull
+                          ?.card
+                          ?.vip
+                          ?.status ??
+                      0) >
+                  0)
+                (
+                  icon: Icons.upcoming_outlined,
+                  label: '大会员经验',
+                  color: null,
+                  onTap: _userController.vipExpAdd,
+                ),
+              (
+                icon: Icons.devices,
+                label: '登录设备',
+                color: null,
+                onTap: () => Get.to(const LoginDevicesPage()),
+              ),
+              (
+                icon: Icons.login,
+                label: '登录记录',
+                color: null,
+                onTap: () => Get.to(
+                  const LogPage(),
+                  arguments: LoginLogController(),
+                ),
+              ),
+              (
+                icon: FontAwesomeIcons.b,
+                label: '硬币记录',
+                color: null,
+                onTap: () => Get.to(
+                  const LogPage(),
+                  arguments: CoinLogController(),
+                ),
+              ),
+              (
+                icon: Icons.linear_scale,
+                label: '经验记录',
+                color: null,
+                onTap: () => Get.to(
+                  const LogPage(),
+                  arguments: ExpLogController(),
+                ),
+              ),
+              (
+                icon: MdiIcons.medalOutline,
+                label: '粉丝勋章',
+                color: null,
+                onTap: () => Get.toNamed('/fansMedal'),
+              ),
+              (
+                icon: Icons.settings_outlined,
+                label: '空间设置',
+                color: null,
+                onTap: () => Get.toNamed('/spaceSetting'),
+              ),
+            ] else ...[
+              if (_userController.isFollow)
+                (
+                  icon: Icons.more_time_outlined,
+                  label: '关注时间',
+                  color: null,
+                  onTap: _showFollowTime,
+                ),
+              (icon: null, label: null, color: null, onTap: null),
+              (
+                icon: Icons.error_outline,
+                label: '举报',
+                color: theme.error,
+                onTap: () => showMemberReportDialog(
+                  context,
+                  name: _userController.username,
+                  mid: _mid,
+                ),
               ),
             ],
-          ),
-        ),
-        if (PlatformUtils.isMobile)
-          PopupMenuItem(
-            onTap: _createShortcut,
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.add_box_outlined, size: 19),
-                SizedBox(width: 10),
-                Text('添加至桌面'),
-              ],
-            ),
-          ),
-        // if (_userController.hasCharge)
-        //   PopupMenuItem(
-        //     onTap: () => UpowerRankPage.toUpowerRank(
-        //       mid: _userController.mid,
-        //       name: _userController.username ?? '',
-        //       count: _userController.chargeCount,
-        //     ),
-        //     child: const Row(
-        //       mainAxisSize: MainAxisSize.min,
-        //       children: [
-        //         Icon(Icons.electric_bolt, size: 19),
-        //         SizedBox(width: 10),
-        //         Text('充电排行榜'),
-        //       ],
-        //     ),
-        //   ),
-        // if (_userController.hasGuard)
-        //   PopupMenuItem(
-        //     onTap: () => MemberGuard.toMemberGuard(
-        //       mid: _userController.mid,
-        //       name: _userController.username ?? '',
-        //       count: _userController.guardCount,
-        //     ),
-        //     child: const Row(
-        //       mainAxisSize: MainAxisSize.min,
-        //       children: [
-        //         Icon(Icons.anchor, size: 19),
-        //         SizedBox(width: 10),
-        //         Text('大航海舰队'),
-        //       ],
-        //     ),
-        //   ),
-        if (Get.isRegistered<MemberContributeCtr>(tag: _heroTag))
-          PopupMenuItem(
-            onTap: _toWebArchive,
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.extension_outlined, size: 19),
-                SizedBox(width: 10),
-                Text('网页投稿'),
-              ],
-            ),
-          ),
-        if (_userController.account.isLogin)
-          if (_userController.mid == _userController.account.mid) ...[
-            if ((_userController
-                        .loadingState
-                        .value
-                        .dataOrNull
-                        ?.card
-                        ?.vip
-                        ?.status ??
-                    0) >
-                0)
-              PopupMenuItem(
-                onTap: _userController.vipExpAdd,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.upcoming_outlined, size: 19),
-                    SizedBox(width: 10),
-                    Text('大会员经验'),
-                  ],
-                ),
-              ),
-            PopupMenuItem(
-              onTap: () => Get.to(const LoginDevicesPage()),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.devices, size: 18),
-                  SizedBox(width: 10),
-                  Text('登录设备'),
-                ],
+        ];
+
+    late OverlayEntry entry;
+    void dismiss() {
+      if (entry.mounted) entry.remove();
+    }
+
+    const menuWidth = 176.0;
+    final maxHeight = math.min(
+      420.0,
+      media.size.height - media.padding.top - media.padding.bottom - 32,
+    );
+    final left = (pos.dx + size.width - menuWidth).clamp(
+      12.0,
+      media.size.width - menuWidth - 12.0,
+    );
+    final top = (pos.dy + size.height + 6).clamp(
+      media.padding.top + 12.0,
+      media.size.height - media.padding.bottom - 120.0,
+    );
+
+    entry = OverlayEntry(
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(18));
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: dismiss,
+                onSecondaryTap: dismiss,
+                child: const SizedBox.expand(),
               ),
             ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: LoginLogController(),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.login, size: 18),
-                  SizedBox(width: 10),
-                  Text('登录记录'),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: CoinLogController(),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(FontAwesomeIcons.b, size: 16),
-                  SizedBox(width: 10),
-                  Text('硬币记录'),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: ExpLogController(),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.linear_scale, size: 18),
-                  SizedBox(width: 10),
-                  Text('经验记录'),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.toNamed('/fansMedal'),
-              child: const Row(
-                spacing: 10,
-                mainAxisSize: .min,
-                children: [
-                  Icon(MdiIcons.medalOutline, size: 18),
-                  Text('粉丝勋章'),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.toNamed('/spaceSetting'),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.settings_outlined, size: 19),
-                  SizedBox(width: 10),
-                  Text('空间设置'),
-                ],
-              ),
-            ),
-          ] else ...[
-            if (_userController.isFollow)
-              PopupMenuItem(
-                onTap: _showFollowTime,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.more_time_outlined, size: 19),
-                    SizedBox(width: 10),
-                    Text('关注时间'),
-                  ],
-                ),
-              ),
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              onTap: () => showMemberReportDialog(
-                context,
-                name: _userController.username,
-                mid: _mid,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 19,
-                    color: theme.error,
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.42 : 0.14,
+                        ),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '举报',
-                    style: TextStyle(color: theme.error),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xCC1E1F24)
+                              : Colors.white.withValues(alpha: 0.88),
+                          borderRadius: radius,
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.white.withValues(alpha: 0.95),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final e in entries)
+                                  if (e.label == null)
+                                    Divider(
+                                      height: 8,
+                                      indent: 12,
+                                      endIndent: 12,
+                                      color:
+                                          (isDark ? Colors.white : Colors.black)
+                                              .withValues(alpha: 0.08),
+                                    )
+                                  else
+                                    InkWell(
+                                      onTap: () {
+                                        dismiss();
+                                        e.onTap?.call();
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 10,
+                                        ),
+                                        child: Row(
+                                          spacing: 10,
+                                          children: [
+                                            Icon(
+                                              e.icon,
+                                              size: 18,
+                                              color: e.color,
+                                            ),
+                                            Expanded(
+                                              child: Text(
+                                                e.label!,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 13.5,
+                                                  color: e.color,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ],
-      ],
-    ),
-    const SizedBox(width: 4),
-  ];
+        );
+      },
+    );
+    overlay.insert(entry);
+  }
+
+  List<Widget> _actions(ColorScheme theme) {
+    final btnStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
+    return [
+      if (_userController.reserves?.isNotEmpty ?? false)
+        _reserveBtn(_userController.reserves!, theme),
+      IconButton(
+        style: btnStyle,
+        onPressed: () => Get.toNamed(
+          '/memberSearch?mid=$_mid&uname=${_userController.username}',
+        ),
+        icon: const Icon(Icons.search_outlined),
+      ),
+      IconButton(
+        key: _moreBtnKey,
+        style: btnStyle,
+        onPressed: () => _showMemberMoreMenu(context, theme),
+        icon: const Icon(Icons.more_vert),
+      ),
+      const SizedBox(width: 6),
+    ];
+  }
 
   Widget get _buildBody => tabBarView(
     controller: _userController.tabController,
@@ -649,19 +800,104 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
       if (!mounted) return;
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(_userController.username ?? ''),
-          content: Text(_cacheFollowTime!),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                '关闭',
-                style: TextStyle(color: ColorScheme.of(context).outline),
+        builder: (context) {
+          final theme = Theme.of(context);
+          final colorScheme = theme.colorScheme;
+          final isDark = theme.brightness == Brightness.dark;
+          const radius = BorderRadius.all(Radius.circular(22));
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 28,
+              vertical: 24,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.42 : 0.14,
+                      ),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xCC1E1F24)
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.95),
+                          width: 0.9,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _userController.username ?? '',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              _cacheFollowTime!,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                  ),
+                                  backgroundColor: isDark
+                                      ? Colors.white.withValues(alpha: 0.06)
+                                      : Colors.black.withValues(alpha: 0.04),
+                                ),
+                                onPressed: Get.back,
+                                child: Text(
+                                  '关闭',
+                                  style: TextStyle(color: colorScheme.outline),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+          );
+        },
       );
     }
 

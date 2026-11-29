@@ -44,15 +44,20 @@ class _MemberDynamicsPageState extends State<MemberDynamicsPage>
   Widget build(BuildContext context) {
     super.build(context);
     final padding = MediaQuery.viewPaddingOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
     return widget.mid == null
         ? SimpleScaffold(
             appBar: AppBar(title: const Text('我的动态')),
-            body: Padding(
-              padding: EdgeInsets.only(
-                left: padding.left,
-                right: padding.right,
+            body: ColoredBox(
+              color: pageBg,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: padding.left,
+                  right: padding.right,
+                ),
+                child: _buildBody(padding),
               ),
-              child: _buildBody(padding),
             ),
           )
         : _buildBody(padding);

@@ -72,24 +72,48 @@ class _FansPageState extends FollowTypePageState<FansPage> {
       onConfirm: () => controller.onRemoveFan(index, item.mid),
     );
 
-    return FollowTypeItem(
-      item: item,
-      onTap: () {
-        if (widget.onSelect != null) {
-          widget.onSelect!(
-            UserModel(
-              mid: item.mid,
-              name: item.uname!,
-              avatar: item.face!,
-              selected: true,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(14));
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.055)
+                : Colors.white.withValues(alpha: 0.85),
+            borderRadius: radius,
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : Colors.white.withValues(alpha: 0.95),
+              width: 0.85,
             ),
-          );
-          return;
-        }
-        Get.toNamed('/member?mid=${item.mid}');
-      },
-      onLongPress: flag ? onRemove : null,
-      onSecondaryTap: flag && !PlatformUtils.isMobile ? onRemove : null,
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: FollowTypeItem(
+              item: item,
+              onTap: () {
+                if (widget.onSelect != null) {
+                  widget.onSelect!(
+                    UserModel(
+                      mid: item.mid,
+                      name: item.uname!,
+                      avatar: item.face!,
+                      selected: true,
+                    ),
+                  );
+                  return;
+                }
+                Get.toNamed('/member?mid=${item.mid}');
+              },
+              onLongPress: flag ? onRemove : null,
+              onSecondaryTap: flag && !PlatformUtils.isMobile ? onRemove : null,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

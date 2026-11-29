@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
@@ -54,13 +55,20 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
+    final actionStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('我的评论'),
         actions: [
           if (kDebugMode) ...[
             IconButton(
-              tooltip: 'Clear',
+              style: actionStyle,
               onPressed: () => showConfirmDialog(
                 context: context,
                 title: const Text('Clear Local Storage?'),
@@ -73,47 +81,50 @@ class _MyReplyState extends State<MyReply> with DynMixin {
               icon: const Icon(Icons.clear_all),
             ),
             IconButton(
-              tooltip: 'Refresh',
+              style: actionStyle,
               onPressed: () => setState(_initReply),
               icon: const Icon(Icons.refresh),
             ),
           ],
           IconButton(
-            tooltip: '导出',
+            style: actionStyle,
             onPressed: _showExportDialog,
             icon: const Icon(Icons.file_upload_outlined),
           ),
           IconButton(
-            tooltip: '导入',
+            style: actionStyle,
             onPressed: _showImportDialog,
             icon: const Icon(Icons.file_download_outlined),
           ),
           const SizedBox(width: 6),
         ],
       ),
-      body: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          _replies.isNotEmpty
-              ? ViewSliverSafeArea(
-                  sliver: SliverMasonryGrid(
-                    crossAxisSpacing: 4,
-                    gridDelegate: dynGridDelegate,
-                    delegate: SliverChildBuilderDelegate(
-                      childCount: _replies.length,
-                      (context, index) => ReplyItemGrpc(
-                        replyLevel: 0,
-                        needDivider: false,
-                        replyItem: _replies[index],
-                        replyReply: _replyReply,
-                        onDelete: (_, _) => _onDelete(index),
-                        onCheckReply: _onCheckReply,
+      body: ColoredBox(
+        color: pageBg,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _replies.isNotEmpty
+                ? ViewSliverSafeArea(
+                    sliver: SliverMasonryGrid(
+                      crossAxisSpacing: 4,
+                      gridDelegate: dynGridDelegate,
+                      delegate: SliverChildBuilderDelegate(
+                        childCount: _replies.length,
+                        (context, index) => ReplyItemGrpc(
+                          replyLevel: 0,
+                          needDivider: false,
+                          replyItem: _replies[index],
+                          replyReply: _replyReply,
+                          onDelete: (_, _) => _onDelete(index),
+                          onCheckReply: _onCheckReply,
+                        ),
                       ),
                     ),
-                  ),
-                )
-              : const HttpError(),
-        ],
+                  )
+                : const HttpError(),
+          ],
+        ),
       ),
     );
   }
@@ -187,37 +198,121 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     );
   }
 
-  void _showExportDialog() {
-    const style = TextStyle(fontSize: 14);
+  void _showGlassOptionDialog(
+    List<({String label, IconData icon, VoidCallback onTap})> items,
+  ) {
     showDialog(
       context: context,
-      builder: (context) => SimpleDialog(
-        clipBehavior: .hardEdge,
-        contentPadding: const .symmetric(vertical: 12),
-        children: [
-          ListTile(
-            dense: true,
-            title: const Text('导出至剪贴板', style: style),
-            onTap: () {
-              Get.back();
-              exportToClipBoard(onExport: _onExport);
-            },
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(22));
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 28,
+            vertical: 24,
           ),
-          ListTile(
-            dense: true,
-            title: const Text('导出文件至本地', style: style),
-            onTap: () {
-              Get.back();
-              exportToLocalFile(
-                onExport: _onExport,
-                localFileName: () => 'reply',
-              );
-            },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.42 : 0.14,
+                    ),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xCC1E1F24)
+                          : Colors.white.withValues(alpha: 0.88),
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.white.withValues(alpha: 0.95),
+                        width: 0.9,
+                      ),
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final item in items)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 2,
+                                ),
+                                child: InkWell(
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                  onTap: () {
+                                    Get.back();
+                                    item.onTap();
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                    child: Row(
+                                      spacing: 10,
+                                      children: [
+                                        Icon(item.icon, size: 19),
+                                        Text(
+                                          item.label,
+                                          style: const TextStyle(fontSize: 14),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
+
+  void _showExportDialog() => _showGlassOptionDialog([
+    (
+      label: '导出至剪贴板',
+      icon: Icons.content_copy_rounded,
+      onTap: () => exportToClipBoard(onExport: _onExport),
+    ),
+    (
+      label: '导出文件至本地',
+      icon: Icons.save_alt_rounded,
+      onTap: () => exportToLocalFile(
+        onExport: _onExport,
+        localFileName: () => 'reply',
+      ),
+    ),
+  ]);
 
   Future<void> _onImport(List<dynamic> list) async {
     await GStorage.reply!.putAll(MyReply.json2ReplyProto(list));
@@ -227,38 +322,22 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     }
   }
 
-  void _showImportDialog() {
-    const style = TextStyle(fontSize: 14);
-    showDialog(
-      context: context,
-      builder: (context) => SimpleDialog(
-        clipBehavior: .hardEdge,
-        contentPadding: const .symmetric(vertical: 12),
-        children: [
-          ListTile(
-            dense: true,
-            title: const Text('从剪贴板导入', style: style),
-            onTap: () {
-              Get.back();
-              importFromClipBoard<List<dynamic>>(
-                context,
-                title: '评论',
-                onExport: _onExport,
-                onImport: _onImport,
-                showConfirmDialog: false,
-              );
-            },
-          ),
-          ListTile(
-            dense: true,
-            title: const Text('从本地文件导入', style: style),
-            onTap: () {
-              Get.back();
-              importFromLocalFile<List<dynamic>>(onImport: _onImport);
-            },
-          ),
-        ],
+  void _showImportDialog() => _showGlassOptionDialog([
+    (
+      label: '从剪贴板导入',
+      icon: Icons.content_paste_rounded,
+      onTap: () => importFromClipBoard<List<dynamic>>(
+        context,
+        title: '评论',
+        onExport: _onExport,
+        onImport: _onImport,
+        showConfirmDialog: false,
       ),
-    );
-  }
+    ),
+    (
+      label: '从本地文件导入',
+      icon: Icons.folder_open_rounded,
+      onTap: () => importFromLocalFile<List<dynamic>>(onImport: _onImport),
+    ),
+  ]);
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -114,39 +116,49 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = theme.brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
     return SimpleScaffold(
       appBar: AppBar(
         title: _isPortrait ? const Text('设置') : Text(_type.title),
       ),
-      body: ViewSafeArea(
-        child: _isPortrait
-            ? _buildList(theme)
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: _buildList(theme),
-                  ),
-                  VerticalDivider(
-                    width: 1,
-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
-                  ),
-                  Expanded(
-                    flex: 6,
-                    child: switch (_type) {
-                      .webdavSetting => const WebDavSettingPage(
-                        showAppBar: false,
+      body: ColoredBox(
+        color: pageBg,
+        child: ViewSafeArea(
+          child: _isPortrait
+              ? _buildList(theme)
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: _buildList(theme),
+                    ),
+                    VerticalDivider(
+                      width: 1,
+                      color: (isDark ? Colors.white : Colors.black).withValues(
+                        alpha: 0.08,
                       ),
-                      .experimentalSetting => const ExperimentalPage(
-                        showAppBar: false,
-                      ),
-                      .about => const AboutPage(showAppBar: false),
-                      _ => CommonSetting(settingType: _type, showAppBar: false),
-                    },
-                  ),
-                ],
-              ),
+                    ),
+                    Expanded(
+                      flex: 6,
+                      child: switch (_type) {
+                        .webdavSetting => const WebDavSettingPage(
+                          showAppBar: false,
+                        ),
+                        .experimentalSetting => const ExperimentalPage(
+                          showAppBar: false,
+                        ),
+                        .about => const AboutPage(showAppBar: false),
+                        _ => CommonSetting(
+                          settingType: _type,
+                          showAppBar: false,
+                        ),
+                      },
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -173,56 +185,118 @@ class _SettingPageState extends State<SettingPage> {
     }
   }
 
+  Widget _buildGlassGroup(bool isDark, List<Widget> children) {
+    const radius = BorderRadius.all(Radius.circular(20));
+    final dividerColor = (isDark ? Colors.white : Colors.black).withValues(
+      alpha: 0.06,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.white.withValues(alpha: 0.86),
+          borderRadius: radius,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.white.withValues(alpha: 0.95),
+            width: 0.85,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.045),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (int i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 52,
+                      endIndent: 16,
+                      color: dividerColor,
+                    ),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Color? _getTileColor(ThemeData theme, SettingType type) {
-    if (_isPortrait) {
+    if (_isPortrait || type != _type) {
       return null;
-    } else {
-      return type == _type ? theme.colorScheme.onInverseSurface : null;
     }
+    final isDark = theme.brightness == Brightness.dark;
+    return theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11);
   }
 
   Widget _buildList(ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
     final padding = MediaQuery.viewPaddingOf(context);
     TextStyle titleStyle = theme.textTheme.titleMedium!;
     TextStyle subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
     return ListView(
-      padding: EdgeInsets.only(bottom: padding.bottom + 100),
+      padding: EdgeInsets.only(top: 8, bottom: padding.bottom + 100),
       children: [
         _buildSearchItem(theme),
-        ..._items
-            .take(_items.length - 1)
-            .map(
-              (item) => ListTile(
-                tileColor: _getTileColor(theme, item.type),
-                onTap: () => _toPage(item.type),
-                leading: item.icon,
-                title: Text(item.type.title, style: titleStyle),
-                subtitle: item.subtitle == null
-                    ? null
-                    : Text(item.subtitle!, style: subTitleStyle),
-              ),
-            ),
-        ListTile(
-          onTap: () => LoginPageController.switchAccountDialog(context),
-          leading: const Icon(Icons.switch_account_outlined),
-          title: Text('切换账号', style: titleStyle),
-        ),
-        Obx(
-          () => _noAccount.value
-              ? const SizedBox.shrink()
-              : ListTile(
-                  leading: const Icon(Icons.logout_outlined),
-                  onTap: () => _logoutDialog(context),
-                  title: Text('退出登录', style: titleStyle),
+        _buildGlassGroup(
+          isDark,
+          _items
+              .take(_items.length - 1)
+              .map(
+                (item) => ListTile(
+                  tileColor: _getTileColor(theme, item.type),
+                  onTap: () => _toPage(item.type),
+                  leading: item.icon,
+                  title: Text(item.type.title, style: titleStyle),
+                  subtitle: item.subtitle == null
+                      ? null
+                      : Text(item.subtitle!, style: subTitleStyle),
                 ),
+              )
+              .toList(),
         ),
-        ListTile(
-          tileColor: _getTileColor(theme, _items.last.type),
-          onTap: () => _toPage(_items.last.type),
-          leading: _items.last.icon,
-          title: Text(_items.last.type.title, style: titleStyle),
+        _buildGlassGroup(
+          isDark,
+          [
+            ListTile(
+              onTap: () => LoginPageController.switchAccountDialog(context),
+              leading: const Icon(Icons.switch_account_outlined),
+              title: Text('切换账号', style: titleStyle),
+            ),
+            Obx(
+              () => _noAccount.value
+                  ? const SizedBox.shrink()
+                  : ListTile(
+                      leading: const Icon(Icons.logout_outlined),
+                      onTap: () => _logoutDialog(context),
+                      title: Text('退出登录', style: titleStyle),
+                    ),
+            ),
+            ListTile(
+              tileColor: _getTileColor(theme, _items.last.type),
+              onTap: () => _toPage(_items.last.type),
+              leading: _items.last.icon,
+              title: Text(_items.last.type.title, style: titleStyle),
+            ),
+          ],
         ),
       ],
     );
@@ -259,89 +333,220 @@ class _SettingPageState extends State<SettingPage> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('提示'),
-          content: Text(
-            "确认要退出以下账号登录吗\n\n${result.map((i) => i.mid).join('\n')}",
+        final isDark = theme.brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(22));
+        final subtleBtnStyle = TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                '点错了',
-                style: TextStyle(color: theme.colorScheme.outline),
+          backgroundColor: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.black.withValues(alpha: 0.04),
+        );
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 28,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.42 : 0.14,
+                    ),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xCC1E1F24)
+                          : Colors.white.withValues(alpha: 0.88),
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.white.withValues(alpha: 0.95),
+                        width: 0.9,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '提示',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            "确认要退出以下账号登录吗\n\n${result.map((i) => i.mid).join('\n')}",
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            spacing: 8,
+                            children: [
+                              TextButton(
+                                style: subtleBtnStyle,
+                                onPressed: Get.back,
+                                child: Text(
+                                  '点错了',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.outline,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                style: subtleBtnStyle,
+                                onPressed: () {
+                                  Get.back();
+                                  _removeAccounts(result);
+                                },
+                                child: Text(
+                                  '仅登出',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                  ),
+                                  backgroundColor: theme.colorScheme.primary
+                                      .withValues(alpha: isDark ? 0.22 : 0.12),
+                                ),
+                                onPressed: () async {
+                                  SmartDialog.showLoading();
+                                  final res = await Future.wait(
+                                    result.map(_logoutWrapper),
+                                  );
+                                  SmartDialog.dismiss();
+                                  final logoutAccounts = res.nonNulls.toSet();
+                                  if (logoutAccounts.isEmpty) {
+                                    SmartDialog.showToast('所选账号均退出登录失败');
+                                  } else {
+                                    Get.back();
+                                    _removeAccounts(logoutAccounts);
+                                    if (logoutAccounts.length !=
+                                        result.length) {
+                                      result.removeWhere(
+                                        logoutAccounts.contains,
+                                      );
+                                      SmartDialog.showToast(
+                                        '账号 ${result.map((i) => i.mid).join(",")} 退出登录失败',
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Text(
+                                  '确认',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-            TextButton(
-              onPressed: () {
-                Get.back();
-                _removeAccounts(result);
-              },
-              child: Text(
-                '仅登出',
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ),
-            TextButton(
-              onPressed: () async {
-                SmartDialog.showLoading();
-                final res = await Future.wait(result.map(_logoutWrapper));
-                SmartDialog.dismiss();
-                final logoutAccounts = res.nonNulls.toSet();
-                if (logoutAccounts.isEmpty) {
-                  SmartDialog.showToast('所选账号均退出登录失败');
-                } else {
-                  Get.back();
-                  _removeAccounts(logoutAccounts);
-                  if (logoutAccounts.length != result.length) {
-                    result.removeWhere(logoutAccounts.contains);
-                    SmartDialog.showToast(
-                      '账号 ${result.map((i) => i.mid).join(",")} 退出登录失败',
-                    );
-                  }
-                }
-              },
-              child: const Text('确认'),
-            ),
-          ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildSearchItem(ThemeData theme) => Padding(
-    padding: const EdgeInsets.only(
-      left: 16,
-      right: 16,
-      bottom: 8,
-    ),
-    child: Material(
-      color: theme.colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(50)),
-      child: InkWell(
-        onTap: () => Get.toNamed('/settingsSearch'),
-        borderRadius: const BorderRadius.all(Radius.circular(50)),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  size: 18,
-                  applyTextScaling: true,
-                  Icons.search,
+  Widget _buildSearchItem(ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(18));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.white.withValues(alpha: 0.86),
+          borderRadius: radius,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.white.withValues(alpha: 0.95),
+            width: 0.85,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => Get.toNamed('/settingsSearch'),
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      size: 18,
+                      applyTextScaling: true,
+                      Icons.search,
+                      color: theme.colorScheme.outline,
+                    ),
+                    Text(
+                      ' 搜索设置',
+                      style: TextStyle(
+                        height: 1,
+                        color: theme.colorScheme.outline,
+                      ),
+                      strutStyle: const StrutStyle(height: 1, leading: 0),
+                    ),
+                  ],
                 ),
-                Text(
-                  ' 搜索',
-                  style: TextStyle(height: 1),
-                  strutStyle: StrutStyle(height: 1, leading: 0),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

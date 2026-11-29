@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -38,6 +40,8 @@ class _FavDetailPageState extends State<FavDetailPage>
   @override
   late final FavDetailController controller;
   late String mediaId;
+  final GlobalKey _sortBtnKey = GlobalKey();
+  final GlobalKey _moreBtnKey = GlobalKey();
 
   @override
   void initState() {
@@ -65,44 +69,125 @@ class _FavDetailPageState extends State<FavDetailPage>
               controller.handleSelect();
             }
           },
-          child: SimpleScaffold(
-            fabSideLocked: true,
-            fab: Padding(
-              padding: EdgeInsets.only(
-                right: kFloatingActionButtonMargin + padding.right,
-                bottom: kFloatingActionButtonMargin + padding.bottom,
-              ),
-              child: Obx(
-                () => controller.folderInfo.value.mediaCount > 0
-                    ? AnimatedSlide(
-                        offset: controller.isPlayAll.value
-                            ? Offset.zero
-                            : const Offset(0.75, 0),
-                        duration: const Duration(milliseconds: 120),
-                        child: GestureDetector(
-                          onHorizontalDragDown: (details) =>
-                              controller.dx = details.localPosition.dx,
-                          onHorizontalDragStart: (details) =>
-                              controller.setIsPlayAll(
-                                details.localPosition.dx < controller.dx,
+          child: Builder(
+            builder: (context) {
+              final isDark = theme.brightness == Brightness.dark;
+              final pageBg = isDark
+                  ? const Color(0xFF0E0E10)
+                  : const Color(0xFFF5F6F8);
+              const fabRadius = BorderRadius.all(Radius.circular(20));
+              return SimpleScaffold(
+                fabSideLocked: true,
+                fab: Padding(
+                  padding: EdgeInsets.only(
+                    right: kFloatingActionButtonMargin + padding.right,
+                    bottom: kFloatingActionButtonMargin + padding.bottom,
+                  ),
+                  child: Obx(
+                    () => controller.folderInfo.value.mediaCount > 0
+                        ? AnimatedSlide(
+                            offset: controller.isPlayAll.value
+                                ? Offset.zero
+                                : const Offset(0.75, 0),
+                            duration: const Duration(milliseconds: 120),
+                            child: GestureDetector(
+                              onHorizontalDragDown: (details) =>
+                                  controller.dx = details.localPosition.dx,
+                              onHorizontalDragStart: (details) =>
+                                  controller.setIsPlayAll(
+                                    details.localPosition.dx < controller.dx,
+                                  ),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: fabRadius,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: isDark ? 0.38 : 0.14,
+                                      ),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: fabRadius,
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(
+                                      sigmaX: 20,
+                                      sigmaY: 20,
+                                    ),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? const Color(0xCC22242B)
+                                            : Colors.white.withValues(
+                                                alpha: 0.88,
+                                              ),
+                                        borderRadius: fabRadius,
+                                        border: Border.all(
+                                          color: isDark
+                                              ? Colors.white.withValues(
+                                                  alpha: 0.16,
+                                                )
+                                              : Colors.white.withValues(
+                                                  alpha: 0.96,
+                                                ),
+                                          width: 0.9,
+                                        ),
+                                      ),
+                                      child: Material(
+                                        type: MaterialType.transparency,
+                                        child: InkWell(
+                                          borderRadius: fabRadius,
+                                          onTap: () {
+                                            if (controller.isPlayAll.value) {
+                                              controller.toViewPlayAll();
+                                            } else {
+                                              controller.setIsPlayAll(true);
+                                            }
+                                          },
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 12,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              spacing: 6,
+                                              children: [
+                                                Icon(
+                                                  Icons.playlist_play_rounded,
+                                                  size: 21,
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                ),
+                                                Text(
+                                                  '播放全部',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: theme
+                                                        .colorScheme.onSurface,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
-                          child: FloatingActionButton.extended(
-                            onPressed: () {
-                              if (controller.isPlayAll.value) {
-                                controller.toViewPlayAll();
-                              } else {
-                                controller.setIsPlayAll(true);
-                              }
-                            },
-                            label: const Text('播放全部'),
-                            icon: const Icon(Icons.playlist_play),
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ),
-            body: refreshIndicator(
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+                body: ColoredBox(
+                  color: pageBg,
+                  child: refreshIndicator(
               onRefresh: controller.onRefresh,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -126,6 +211,9 @@ class _FavDetailPageState extends State<FavDetailPage>
                 ],
               ),
             ),
+                ),
+              );
+            },
           ),
         );
       },
@@ -177,10 +265,162 @@ class _FavDetailPageState extends State<FavDetailPage>
     );
   }
 
+  void _showGlassMenu({
+    required BuildContext context,
+    required GlobalKey anchorKey,
+    required List<
+      ({String? label, bool selected, Color? color, VoidCallback? onTap})
+    >
+    items,
+  }) {
+    final box = anchorKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final media = MediaQuery.of(context);
+    final pos = box.localToGlobal(Offset.zero);
+    final size = box.size;
+    const menuWidth = 156.0;
+    final left = (pos.dx + size.width - menuWidth).clamp(
+      12.0,
+      media.size.width - menuWidth - 12.0,
+    );
+    final top = pos.dy + size.height + 6;
+    late OverlayEntry entry;
+    void dismiss() {
+      if (entry.mounted) entry.remove();
+    }
+    entry = OverlayEntry(
+      builder: (ctx) {
+        final t = Theme.of(ctx);
+        final isDark = t.brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(16));
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: dismiss,
+                onSecondaryTap: dismiss,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.42 : 0.14,
+                      ),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xCC1E1F24)
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.95),
+                          width: 0.9,
+                        ),
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final item in items)
+                                if (item.label == null)
+                                  Divider(
+                                    height: 8,
+                                    indent: 12,
+                                    endIndent: 12,
+                                    color:
+                                        (isDark ? Colors.white : Colors.black)
+                                            .withValues(alpha: 0.08),
+                                  )
+                                else
+                                  InkWell(
+                                    onTap: () {
+                                      dismiss();
+                                      item.onTap?.call();
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              item.label!,
+                                              style: TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: item.selected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color:
+                                                    item.color ??
+                                                    (item.selected
+                                                        ? t.colorScheme.primary
+                                                        : t
+                                                              .colorScheme
+                                                              .onSurface),
+                                              ),
+                                            ),
+                                          ),
+                                          if (item.selected)
+                                            Icon(
+                                              Icons.check_rounded,
+                                              size: 16,
+                                              color: t.colorScheme.primary,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    overlay.insert(entry);
+  }
+
   List<Widget> _actions(ThemeData theme) {
+    final btnStyle = IconButton.styleFrom(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
     return [
       IconButton(
-        tooltip: '搜索',
+        style: btnStyle,
         onPressed: () {
           final folderInfo = controller.folderInfo.value;
           Get.toNamed(
@@ -201,8 +441,8 @@ class _FavDetailPageState extends State<FavDetailPage>
         return attr == -1 || !BiliUtils.isPublicFav(attr)
             ? const SizedBox.shrink()
             : IconButton(
+                style: btnStyle,
                 iconSize: 22,
-                tooltip: '分享',
                 onPressed: () => ShareUtils.shareText(
                   'https://www.bilibili.com/medialist/detail/ml${controller.mediaId}',
                 ),
@@ -210,105 +450,119 @@ class _FavDetailPageState extends State<FavDetailPage>
               );
       }),
       pageOrderBtn,
-      Obx(
-        () {
-          return PopupMenuButton<FavOrderType>(
-            icon: const Icon(Icons.sort),
-            initialValue: controller.order.value,
-            tooltip: '排序方式',
-            onSelected: (value) => controller
-              ..order.value = value
-              ..onReload(),
-            itemBuilder: (context) => FavOrderType.values
-                .map(
-                  (e) => PopupMenuItem(
-                    value: e,
-                    child: Text(e.label),
-                  ),
-                )
-                .toList(),
-          );
-        },
+      IconButton(
+        key: _sortBtnKey,
+        style: btnStyle,
+        onPressed: () => _showGlassMenu(
+          context: context,
+          anchorKey: _sortBtnKey,
+          items: FavOrderType.values
+              .map(
+                (e) => (
+                  label: e.label,
+                  selected: controller.order.value == e,
+                  color: null,
+                  onTap: () => controller
+                    ..order.value = e
+                    ..onReload(),
+                ),
+              )
+              .toList(),
+        ),
+        icon: const Icon(Icons.sort),
       ),
       if (controller.account.isLogin)
-        PopupMenuButton(
-          icon: const Icon(Icons.more_vert),
-          itemBuilder: (context) {
+        IconButton(
+          key: _moreBtnKey,
+          style: btnStyle,
+          onPressed: () {
             final isOwner = controller.isOwner;
             final folderInfo = controller.folderInfo.value;
-            return [
-              if (isOwner) ...[
-                PopupMenuItem(
-                  onTap: controller.onSort,
-                  child: const Text('排序'),
-                ),
-                PopupMenuItem(
-                  onTap: () =>
-                      Get.toNamed(
-                        '/createFav',
-                        parameters: {'mediaId': mediaId},
-                      )?.then((res) {
-                        if (res is FavFolderInfo) {
-                          controller.folderInfo.value = res;
-                        }
-                      }),
-                  child: const Text('编辑信息'),
-                ),
-              ] else
-                PopupMenuItem(
-                  onTap: () => controller.onFav(folderInfo.favState == 1),
-                  child: Text('${folderInfo.favState == 1 ? '取消' : ''}收藏'),
-                ),
-              if (BiliUtils.isPublicFav(folderInfo.attr))
-                PopupMenuItem(
-                  onTap: () => showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (context) => RepostPanel(
-                      rid: controller.mediaId,
-                      dynType: 4300,
-                      pic: folderInfo.cover,
-                      title: folderInfo.title,
-                      uname: folderInfo.upper?.name,
-                    ),
+            _showGlassMenu(
+              context: context,
+              anchorKey: _moreBtnKey,
+              items: [
+                if (isOwner) ...[
+                  (
+                    label: '排序',
+                    selected: false,
+                    color: null,
+                    onTap: controller.onSort,
                   ),
-                  child: const Text('分享至动态'),
-                ),
-              if (isOwner) ...<PopupMenuEntry>[
-                PopupMenuItem(
-                  onTap: controller.cleanFav,
-                  child: const Text('清除失效内容'),
-                ),
-                if (!BiliUtils.isDefaultFav(folderInfo.attr)) ...[
-                  const PopupMenuDivider(height: 12),
-                  PopupMenuItem(
-                    onTap: () => showConfirmDialog(
+                  (
+                    label: '编辑信息',
+                    selected: false,
+                    color: null,
+                    onTap: () =>
+                        Get.toNamed(
+                          '/createFav',
+                          parameters: {'mediaId': mediaId},
+                        )?.then((res) {
+                          if (res is FavFolderInfo) {
+                            controller.folderInfo.value = res;
+                          }
+                        }),
+                  ),
+                ] else
+                  (
+                    label: '${folderInfo.favState == 1 ? '取消' : ''}收藏',
+                    selected: false,
+                    color: null,
+                    onTap: () => controller.onFav(folderInfo.favState == 1),
+                  ),
+                if (BiliUtils.isPublicFav(folderInfo.attr))
+                  (
+                    label: '分享至动态',
+                    selected: false,
+                    color: null,
+                    onTap: () => showModalBottomSheet(
                       context: context,
-                      title: const Text('确定删除该收藏夹?'),
-                      onConfirm: () =>
-                          FavHttp.deleteFolder(mediaIds: mediaId).then((res) {
-                            if (res.isSuccess) {
-                              SmartDialog.showToast('删除成功');
-                              Get.back(result: true);
-                            } else {
-                              res.toast();
-                            }
-                          }),
-                    ),
-                    child: Text(
-                      '删除',
-                      style: TextStyle(
-                        color: theme.colorScheme.error,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      builder: (context) => RepostPanel(
+                        rid: controller.mediaId,
+                        dynType: 4300,
+                        pic: folderInfo.cover,
+                        title: folderInfo.title,
+                        uname: folderInfo.upper?.name,
                       ),
                     ),
                   ),
+                if (isOwner) ...[
+                  (
+                    label: '清除失效内容',
+                    selected: false,
+                    color: null,
+                    onTap: controller.cleanFav,
+                  ),
+                  if (!BiliUtils.isDefaultFav(folderInfo.attr)) ...[
+                    (label: null, selected: false, color: null, onTap: null),
+                    (
+                      label: '删除',
+                      selected: false,
+                      color: theme.colorScheme.error,
+                      onTap: () => showConfirmDialog(
+                        context: context,
+                        title: const Text('确定删除该收藏夹?'),
+                        onConfirm: () =>
+                            FavHttp.deleteFolder(mediaIds: mediaId).then((res) {
+                              if (res.isSuccess) {
+                                SmartDialog.showToast('删除成功');
+                                Get.back(result: true);
+                              } else {
+                                res.toast();
+                              }
+                            }),
+                      ),
+                    ),
+                  ],
                 ],
               ],
-            ];
+            );
           },
+          icon: const Icon(Icons.more_vert),
         ),
-      const SizedBox(width: 10),
+      const SizedBox(width: 8),
     ];
   }
 

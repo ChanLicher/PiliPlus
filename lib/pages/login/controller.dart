@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/dial_prefix.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -708,133 +709,268 @@ class LoginPageController extends GetxController
     return showDialog(
       context: parentContext,
       builder: (context) {
-        final colorScheme = ColorScheme.of(context);
-        return AlertDialog(
-          title: Row(
-            crossAxisAlignment: .start,
-            children: [
-              Text.rich(
-                style: const TextStyle(height: 1.5),
-                TextSpan(
-                  children: [
-                    const TextSpan(text: '账号切换'),
-                    TextSpan(
-                      text: '\nmid为0时使用匿名',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: colorScheme.outline,
+        final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(22));
+        final subtleBtnStyle = TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+          backgroundColor: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.black.withValues(alpha: 0.04),
+        );
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.42 : 0.14,
+                    ),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xCC1E1F24)
+                          : Colors.white.withValues(alpha: 0.88),
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.white.withValues(alpha: 0.95),
+                        width: 0.9,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              TextButton(
-                style: TextButton.styleFrom(
-                  visualDensity: .compact,
-                  tapTargetSize: .shrinkWrap,
-                ),
-                onPressed: () {
-                  quickSelect = !quickSelect;
-                  (context as Element).markNeedsBuild();
-                },
-                child: Text(quickSelect ? '详细' : '快速'),
-              ),
-              IconButton(
-                visualDensity: .compact,
-                tooltip: '登录',
-                onPressed: () async {
-                  Get.back();
-                  await Get.toNamed('/loginPage');
-                  if (parentContext.mounted) {
-                    switchAccountDialog(parentContext);
-                  }
-                },
-                iconSize: 18,
-                icon: Icon(Icons.login_outlined, color: colorScheme.secondary),
-              ),
-            ],
-          ),
-          titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
-          contentPadding: const .symmetric(vertical: 5),
-          actionsPadding: const .only(left: 16, right: 16, bottom: 10),
-          content: SingleChildScrollView(
-            child: AnimatedSize(
-              curve: Curves.easeIn,
-              alignment: .topCenter,
-              duration: const Duration(milliseconds: 200),
-              child: quickSelect
-                  ? Builder(
-                      builder: (context) => RadioGroup<Account>(
-                        groupValue: selectAccount[0],
-                        onChanged: (v) {
-                          selectAccount.fillRange(0, selectAccount.length, v);
-                          (context as Element).markNeedsBuild();
-                        },
-                        child: Column(
-                          crossAxisAlignment: .start,
-                          children: options.entries
-                              .map(
-                                (entry) => RadioWidget<Account>(
-                                  value: entry.key,
-                                  title: entry.value,
-                                  mainAxisSize: .max,
-                                  padding: PlatformUtils.isDesktop
-                                      ? const .only(left: 12)
-                                      : const .only(
-                                          left: 12,
-                                          top: 2,
-                                          bottom: 2,
-                                        ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    )
-                  : Column(
-                      crossAxisAlignment: .start,
-                      children: AccountType.values
-                          .map(
-                            (e) => Builder(
-                              builder: (context) => RadioGroup<Account>(
-                                groupValue: selectAccount[e.index],
-                                onChanged: (v) {
-                                  selectAccount[e.index] = v!;
-                                  (context as Element).markNeedsBuild();
-                                },
-                                child: WrapRadioOptionsGroup<Account>(
-                                  groupTitle: e.title,
-                                  options: options,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 18, 14, 8),
+                          child: Row(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Text.rich(
+                                style: const TextStyle(height: 1.4),
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '账号切换',
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                    TextSpan(
+                                      text: '\nmid为0时使用匿名',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: colorScheme.outline,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              const Spacer(),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  visualDensity: .compact,
+                                  tapTargetSize: .shrinkWrap,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(10),
+                                    ),
+                                  ),
+                                  backgroundColor: isDark
+                                      ? Colors.white.withValues(alpha: 0.06)
+                                      : Colors.black.withValues(alpha: 0.04),
+                                ),
+                                onPressed: () {
+                                  quickSelect = !quickSelect;
+                                  (context as Element).markNeedsBuild();
+                                },
+                                child: Text(quickSelect ? '详细' : '快速'),
+                              ),
+                              const SizedBox(width: 4),
+                              IconButton(
+                                visualDensity: .compact,
+                                style: IconButton.styleFrom(
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                                onPressed: () async {
+                                  Get.back();
+                                  await Get.toNamed('/loginPage');
+                                  if (parentContext.mounted) {
+                                    switchAccountDialog(parentContext);
+                                  }
+                                },
+                                iconSize: 18,
+                                icon: Icon(
+                                  Icons.login_outlined,
+                                  color: colorScheme.secondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: AnimatedSize(
+                              curve: Curves.easeIn,
+                              alignment: .topCenter,
+                              duration: const Duration(milliseconds: 200),
+                              child: quickSelect
+                                  ? Builder(
+                                      builder: (context) => RadioGroup<Account>(
+                                        groupValue: selectAccount[0],
+                                        onChanged: (v) {
+                                          selectAccount.fillRange(
+                                            0,
+                                            selectAccount.length,
+                                            v,
+                                          );
+                                          (context as Element).markNeedsBuild();
+                                        },
+                                        child: Column(
+                                          crossAxisAlignment: .start,
+                                          children: options.entries
+                                              .map(
+                                                (entry) => RadioWidget<Account>(
+                                                  value: entry.key,
+                                                  title: entry.value,
+                                                  mainAxisSize: .max,
+                                                  padding:
+                                                      PlatformUtils.isDesktop
+                                                      ? const .only(left: 12)
+                                                      : const .only(
+                                                          left: 12,
+                                                          top: 2,
+                                                          bottom: 2,
+                                                        ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
+                                      ),
+                                    )
+                                  : Column(
+                                      crossAxisAlignment: .start,
+                                      children: AccountType.values
+                                          .map(
+                                            (e) => Builder(
+                                              builder: (context) =>
+                                                  RadioGroup<Account>(
+                                                    groupValue:
+                                                        selectAccount[e.index],
+                                                    onChanged: (v) {
+                                                      selectAccount[e.index] =
+                                                          v!;
+                                                      (context as Element)
+                                                          .markNeedsBuild();
+                                                    },
+                                                    child:
+                                                        WrapRadioOptionsGroup<
+                                                          Account
+                                                        >(
+                                                          groupTitle: e.title,
+                                                          options: options,
+                                                        ),
+                                                  ),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
                             ),
-                          )
-                          .toList(),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            spacing: 8,
+                            children: [
+                              TextButton(
+                                style: subtleBtnStyle,
+                                onPressed: Get.back,
+                                child: Text(
+                                  '取消',
+                                  style: TextStyle(color: colorScheme.outline),
+                                ),
+                              ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                  ),
+                                  backgroundColor: colorScheme.primary
+                                      .withValues(alpha: isDark ? 0.22 : 0.12),
+                                ),
+                                onPressed: () {
+                                  Get.back();
+                                  for (final type in AccountType.values) {
+                                    final index = type.index;
+                                    final account = quickSelect
+                                        ? selectAccount.first
+                                        : selectAccount[index];
+                                    if (account !=
+                                        Accounts.accountMode[index]) {
+                                      Accounts.set(type, account);
+                                    }
+                                  }
+                                },
+                                child: Text(
+                                  '确定',
+                                  style: TextStyle(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                ),
+              ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text('取消', style: TextStyle(color: colorScheme.outline)),
-            ),
-            TextButton(
-              onPressed: () {
-                Get.back();
-                for (final type in AccountType.values) {
-                  final index = type.index;
-                  final account = quickSelect
-                      ? selectAccount.first
-                      : selectAccount[index];
-                  if (account != Accounts.accountMode[index]) {
-                    Accounts.set(type, account);
-                  }
-                }
-              },
-              child: const Text('确定'),
-            ),
-          ],
         );
       },
     );
