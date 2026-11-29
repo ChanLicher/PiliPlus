@@ -42,7 +42,9 @@ class _ActionRowLineItemState extends State<ActionRowLineItem> {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onHover: (event) {
-        if (event.kind == PointerDeviceKind.mouse && !_hovered.value) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.delta != Offset.zero &&
+            !_hovered.value) {
           _hovered.value = true;
         }
       },
@@ -164,7 +166,9 @@ class _ActionIconItemState extends State<ActionIconItem> {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onHover: (event) {
-        if (event.kind == PointerDeviceKind.mouse && !_hovered.value) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.delta != Offset.zero &&
+            !_hovered.value) {
           _hovered.value = true;
         }
       },

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:PiliPlus/common/widgets/hover_guard.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 透明浮层菜单路由：
@@ -42,6 +43,7 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
   @override
   void dispose() {
     _activeRoutes.remove(this);
+    HoverGuard.parkCursor();
     super.dispose();
   }
 

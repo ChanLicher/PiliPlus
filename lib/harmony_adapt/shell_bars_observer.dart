@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/hover_guard.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero_dialog_route.dart';
 import 'package:PiliPlus/harmony_adapt/harmony_channel.dart';
 import 'package:PiliPlus/harmony_adapt/orientation/orientation_policy.dart';
@@ -18,12 +19,16 @@ class ShellBarsObserver extends NavigatorObserver {
   Object registerOverlay() {
     final overlay = Object();
     _activeOverlays.add(overlay);
+    HoverGuard.parkCursor();
     _sync();
     return overlay;
   }
 
   void unregisterOverlay(Object overlay) {
-    if (_activeOverlays.remove(overlay)) _sync();
+    if (_activeOverlays.remove(overlay)) {
+      HoverGuard.parkCursor();
+      _sync();
+    }
   }
 
   @override
@@ -32,18 +37,21 @@ class ShellBarsObserver extends NavigatorObserver {
       GlassMenuRoute.dismissActive();
     }
     _activeRoutes.add(route);
+    HoverGuard.parkCursor();
     _sync();
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _activeRoutes.remove(route);
+    HoverGuard.parkCursor();
     _sync();
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _activeRoutes.remove(route);
+    HoverGuard.parkCursor();
     _sync();
   }
 
@@ -54,6 +62,7 @@ class ShellBarsObserver extends NavigatorObserver {
     }
     if (oldRoute != null) _activeRoutes.remove(oldRoute);
     if (newRoute != null) _activeRoutes.add(newRoute);
+    HoverGuard.parkCursor();
     _sync();
   }
 

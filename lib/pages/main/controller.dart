@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/hover_guard.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -423,6 +424,7 @@ class MainController extends GetxController
 
   void setIndex(int value) {
     GlassMenuRoute.dismissActive();
+    HoverGuard.parkCursor();
     feedBack();
 
     final currentNav = navigationBars[value];
