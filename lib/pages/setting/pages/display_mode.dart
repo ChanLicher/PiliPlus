@@ -88,16 +88,50 @@ class _SetDisplayModeState extends State<SetDisplayMode> {
               groupValue: preferred,
               child: ListView.builder(
                 itemCount: modes.length,
-                padding: .only(
-                  bottom: MediaQuery.viewPaddingOf(context).bottom,
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  6,
+                  12,
+                  MediaQuery.viewPaddingOf(context).bottom + 24,
                 ),
                 itemBuilder: (context, index) {
                   final DisplayMode mode = modes[index];
-                  return RadioListTile<DisplayMode>(
-                    value: mode,
-                    title: mode == DisplayMode.auto
-                        ? const Text('自动')
-                        : Text('$mode${mode == active ? '  [系统]' : ''}'),
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                            : Colors.white.withValues(alpha: 0.95),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(14),
+                        ),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : Colors.black.withValues(alpha: 0.045),
+                          width: 0.7,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(14),
+                        ),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: RadioListTile<DisplayMode>(
+                            value: mode,
+                            title: mode == DisplayMode.auto
+                                ? const Text('自动')
+                                : Text(
+                                    '$mode${mode == active ? '  [系统]' : ''}',
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),

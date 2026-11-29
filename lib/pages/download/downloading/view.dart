@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -48,7 +49,9 @@ class _DownloadingPageState extends State<DownloadingPage>
             child: AppBar(
               title: const Text('正在缓存'),
               actions: [
-                IconButton(
+                GlassAppBarButton(
+                  icon: Icons.checklist_rounded,
+                  iconSize: 19,
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -56,9 +59,8 @@ class _DownloadingPageState extends State<DownloadingPage>
                       this.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
               ],
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -55,19 +56,15 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
-    final btnStyle = IconButton.styleFrom(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
-    );
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('我的收藏'),
         actions: [
           Obx(
             () => _showVideoFavMenu.value
-                ? IconButton(
-                    style: btnStyle,
+                ? GlassAppBarButton(
+                    icon: Icons.add_rounded,
+                    iconSize: 20,
                     onPressed: () => Get.toNamed('/createFav')?.then(
                       (data) {
                         if (data != null) {
@@ -82,14 +79,14 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                         }
                       },
                     ),
-                    icon: const Icon(Icons.add),
                   )
                 : const SizedBox.shrink(),
           ),
           Obx(
             () => _showVideoFavMenu.value
-                ? IconButton(
-                    style: btnStyle,
+                ? GlassAppBarButton(
+                    icon: Icons.sort_rounded,
+                    iconSize: 19,
                     onPressed: () {
                       if (_favController.loadingState.value.isSuccess) {
                         if (!_favController.isEnd) {
@@ -101,14 +98,14 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                         );
                       }
                     },
-                    icon: const Icon(Icons.sort),
                   )
                 : const SizedBox.shrink(),
           ),
           Obx(
             () => _showVideoFavMenu.value
-                ? IconButton(
-                    style: btnStyle,
+                ? GlassAppBarButton(
+                    icon: Icons.search_rounded,
+                    iconSize: 19,
                     onPressed: () {
                       if (_favController.loadingState.value case Success(
                         :final response,
@@ -128,11 +125,10 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                         } catch (_) {}
                       }
                     },
-                    icon: const Icon(Icons.search_outlined),
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
         ],
       ),
       body: ColoredBox(

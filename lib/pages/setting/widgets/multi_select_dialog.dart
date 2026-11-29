@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -29,56 +30,104 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      clipBehavior: Clip.hardEdge,
-      title: Text(widget.title),
-      contentPadding: const EdgeInsets.only(top: 12),
-      content: Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: widget.values.entries.map((i) {
-              return Builder(
-                builder: (context) {
-                  bool isChecked = _tempValues.contains(i.key);
-                  return CheckboxListTile(
-                    dense: true,
-                    value: isChecked,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(
-                      i.value,
-                      style: theme.textTheme.titleMedium!,
+    final isDark = theme.brightness == Brightness.dark;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 540),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.90),
+                borderRadius: const BorderRadius.all(Radius.circular(22)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                    child: Text(
+                      widget.title,
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    onChanged: (value) {
-                      isChecked
-                          ? _tempValues.remove(i.key)
-                          : _tempValues.add(i.key);
-                      (context as Element).markNeedsBuild();
-                    },
-                  );
-                },
-              );
-            }).toList(),
-          ),
-        ),
-      ),
-      actionsPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-      actions: [
-        TextButton(
-          onPressed: Get.back,
-          child: Text(
-            '取消',
-            style: TextStyle(
-              color: theme.colorScheme.outline,
+                  ),
+                  Flexible(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: widget.values.entries.map((i) {
+                            return Builder(
+                              builder: (context) {
+                                bool isChecked = _tempValues.contains(i.key);
+                                return CheckboxListTile(
+                                  dense: true,
+                                  value: isChecked,
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  title: Text(
+                                    i.value,
+                                    style: theme.textTheme.titleMedium!,
+                                  ),
+                                  onChanged: (value) {
+                                    isChecked
+                                        ? _tempValues.remove(i.key)
+                                        : _tempValues.add(i.key);
+                                    (context as Element).markNeedsBuild();
+                                  },
+                                );
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: Get.back,
+                          child: Text(
+                            '取消',
+                            style: TextStyle(color: theme.colorScheme.outline),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () => Get.back(result: _tempValues),
+                          child: const Text('确定'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        TextButton(
-          onPressed: () => Get.back(result: _tempValues),
-          child: const Text('确定'),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
@@ -413,14 +414,10 @@ class _FavDetailPageState extends State<FavDetailPage>
   }
 
   List<Widget> _actions(ThemeData theme) {
-    final btnStyle = IconButton.styleFrom(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
-    );
     return [
-      IconButton(
-        style: btnStyle,
+      GlassAppBarButton(
+        icon: Icons.search_rounded,
+        iconSize: 19,
         onPressed: () {
           final folderInfo = controller.folderInfo.value;
           Get.toNamed(
@@ -434,25 +431,24 @@ class _FavDetailPageState extends State<FavDetailPage>
             },
           );
         },
-        icon: const Icon(Icons.search_outlined),
       ),
       Obx(() {
         final attr = controller.folderInfo.value.attr;
         return attr == -1 || !BiliUtils.isPublicFav(attr)
             ? const SizedBox.shrink()
-            : IconButton(
-                style: btnStyle,
-                iconSize: 22,
+            : GlassAppBarButton(
+                icon: Icons.share_rounded,
+                iconSize: 18,
                 onPressed: () => ShareUtils.shareText(
                   'https://www.bilibili.com/medialist/detail/ml${controller.mediaId}',
                 ),
-                icon: const Icon(Icons.share),
               );
       }),
       pageOrderBtn,
-      IconButton(
+      GlassAppBarButton(
         key: _sortBtnKey,
-        style: btnStyle,
+        icon: Icons.sort_rounded,
+        iconSize: 19,
         onPressed: () => _showGlassMenu(
           context: context,
           anchorKey: _sortBtnKey,
@@ -469,12 +465,12 @@ class _FavDetailPageState extends State<FavDetailPage>
               )
               .toList(),
         ),
-        icon: const Icon(Icons.sort),
       ),
       if (controller.account.isLogin)
-        IconButton(
+        GlassAppBarButton(
           key: _moreBtnKey,
-          style: btnStyle,
+          icon: Icons.more_vert_rounded,
+          iconSize: 19,
           onPressed: () {
             final isOwner = controller.isOwner;
             final folderInfo = controller.folderInfo.value;
@@ -560,7 +556,6 @@ class _FavDetailPageState extends State<FavDetailPage>
               ],
             );
           },
-          icon: const Icon(Icons.more_vert),
         ),
       const SizedBox(width: 8),
     ];

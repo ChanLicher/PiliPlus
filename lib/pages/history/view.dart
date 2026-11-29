@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -380,18 +381,18 @@ class _HistoryPageState extends State<HistoryPage>
       title: const Text('观看记录'),
       bottom: _buildPauseTip,
       actions: [
-        IconButton(
-          style: btnStyle,
+        GlassAppBarButton(
+          icon: Icons.search_rounded,
+          iconSize: 19,
           onPressed: () => Get.toNamed('/historySearch'),
-          icon: const Icon(Icons.search_outlined),
         ),
-        IconButton(
+        GlassAppBarButton(
           key: _moreBtnKey,
-          style: btnStyle,
+          icon: Icons.more_vert_rounded,
+          iconSize: 19,
           onPressed: () => _showHistoryMoreMenu(context),
-          icon: const Icon(Icons.more_vert),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
       ],
     );
   }

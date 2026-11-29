@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:async';
 
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -157,7 +158,9 @@ class _DownloadPagePageState extends State<DownloadPagePage>
             child: AppBar(
               title: Text(widget.seasonInfo.title),
               actions: [
-                IconButton(
+                GlassAppBarButton(
+                  icon: Icons.checklist_rounded,
+                  iconSize: 19,
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -165,9 +168,8 @@ class _DownloadPagePageState extends State<DownloadPagePage>
                       this.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
               ],
             ),
           ),

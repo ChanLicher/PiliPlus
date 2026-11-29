@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -476,8 +477,9 @@ class _LaterPageState extends State<LaterPage>
       child: AppBar(
         title: const Text('稍后再看'),
         actions: [
-          IconButton(
-            tooltip: '搜索',
+          GlassAppBarButton(
+            icon: Icons.search_rounded,
+            iconSize: 19,
             onPressed: () {
               final mid = Accounts.main.mid;
               Get.toNamed(
@@ -491,7 +493,6 @@ class _LaterPageState extends State<LaterPage>
                 },
               );
             },
-            icon: const Icon(Icons.search),
           ),
           Builder(
             key: _sortKey,

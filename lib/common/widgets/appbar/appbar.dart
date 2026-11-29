@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,24 +68,20 @@ class MultiSelectAppBarWidget extends StatelessWidget
           ),
         ),
         actions: [
-          TextButton(
-            style: style,
+          GlassAppBarTextButton(
+            label: '全选',
             onPressed: () => ctr.handleSelect(checked: true),
-            child: const Text('全选'),
           ),
           ...?actions,
-          TextButton(
-            style: style,
+          GlassAppBarTextButton(
+            label: '移除',
+            textColor: colorScheme.error,
             onPressed: () {
               if (ctr.checkedCount == 0) return;
               ctr.onRemove();
             },
-            child: Text(
-              '移除',
-              style: TextStyle(color: colorScheme.error),
-            ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
         ],
       );
     }

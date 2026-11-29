@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,38 +37,86 @@ class _SliderDialogState extends State<SliderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: widget.title,
-      contentPadding: const .only(top: 20, left: 8, right: 8, bottom: 8),
-      content: SizedBox(
-        height: 40,
-        child: Slider(
-          value: _tempValue,
-          min: widget.min,
-          max: widget.max,
-          divisions: widget.divisions,
-          label:
-              '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
-          onChanged: (double value) {
-            setState(() {
-              _tempValue = value.toPrecision(widget.precise);
-            });
-          },
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: Navigator.of(context).pop,
-          child: Text(
-            '取消',
-            style: TextStyle(color: Theme.of(context).colorScheme.outline),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.90),
+                borderRadius: const BorderRadius.all(Radius.circular(22)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DefaultTextStyle(
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      child: widget.title,
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 40,
+                      child: Slider(
+                        value: _tempValue,
+                        min: widget.min,
+                        max: widget.max,
+                        divisions: widget.divisions,
+                        label:
+                            '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
+                        onChanged: (double value) {
+                          setState(() {
+                            _tempValue = value.toPrecision(widget.precise);
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: Navigator.of(context).pop,
+                          child: Text(
+                            '取消',
+                            style: TextStyle(color: theme.colorScheme.outline),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, _tempValue),
+                          child: const Text('确定'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, _tempValue),
-          child: const Text('确定'),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -230,15 +231,18 @@ class _DownloadPageState extends State<DownloadPage>
             child: AppBar(
               title: const Text('离线缓存'),
               actions: [
-                IconButton(
+                GlassAppBarButton(
+                  icon: Icons.search_rounded,
+                  iconSize: 19,
                   onPressed: () async {
                     await downloadService.waitForInitialization;
                     if (!mounted) return;
                     Get.to(DownloadSearchPage(progress: _progress));
                   },
-                  icon: const Icon(Icons.search_rounded, size: 21),
                 ),
-                IconButton(
+                GlassAppBarButton(
+                  icon: Icons.checklist_rounded,
+                  iconSize: 19,
                   onPressed: () {
                     if (enableMultiSelect) {
                       _controller.handleSelect();
@@ -246,9 +250,8 @@ class _DownloadPageState extends State<DownloadPage>
                       _controller.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
               ],
             ),
           ),

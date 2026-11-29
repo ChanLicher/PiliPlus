@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:PiliPlus/plugin/pl_player/models/hdr_peak_nits.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -63,62 +64,120 @@ class _HdrSettingsDialogState extends State<HdrSettingsDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      title: const Text('HDR 视频'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .start,
-          children: [
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('匹配视频亮度'),
-              value: _matchVideo,
-              onChanged: (value) => setState(() => _matchVideo = value),
-            ),
-            Text(
-              _matchVideo
-                  ? '已开启匹配视频亮度，按片源亮度输出，峰值亮度设置不生效（可能超出屏幕最高亮度）'
-                  : '过高峰值亮度的视频映射进这个范围，不被屏幕截断；'
-                        '合理填写避免画面过曝/过暗',
-              style: theme.textTheme.labelMedium!.copyWith(
-                color: theme.colorScheme.outline,
+    final isDark = theme.brightness == Brightness.dark;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.90),
+                borderRadius: const BorderRadius.all(Radius.circular(22)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'HDR 视频',
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('匹配视频亮度'),
+                              value: _matchVideo,
+                              onChanged: (value) =>
+                                  setState(() => _matchVideo = value),
+                            ),
+                            Text(
+                              _matchVideo
+                                  ? '已开启匹配视频亮度，按片源亮度输出，峰值亮度设置不生效（可能超出屏幕最高亮度）'
+                                  : '过高峰值亮度的视频映射进这个范围，不被屏幕截断；'
+                                        '合理填写避免画面过曝/过暗',
+                              style: theme.textTheme.labelMedium!.copyWith(
+                                color: theme.colorScheme.outline,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Slider(
+                              value: _value.toDouble(),
+                              min: HdrPeakNits.min.toDouble(),
+                              max: HdrPeakNits.max.toDouble(),
+                              divisions:
+                                  (HdrPeakNits.max - HdrPeakNits.min) ~/
+                                  HdrPeakNits.step,
+                              label: '$_value nit',
+                              onChanged: _onSlide,
+                            ),
+                            TextField(
+                              controller: _input,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              decoration: const InputDecoration(
+                                labelText: 'HDR 峰值亮度',
+                                suffixText: 'nit',
+                                helperText:
+                                    '${HdrPeakNits.min}–${HdrPeakNits.max}，默认 ${HdrPeakNits.defaultValue}',
+                              ),
+                              onChanged: _onType,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: Navigator.of(context).pop,
+                          child: Text(
+                            '取消',
+                            style: TextStyle(color: theme.colorScheme.outline),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: _confirm,
+                          child: const Text('确定'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            Slider(
-              value: _value.toDouble(),
-              min: HdrPeakNits.min.toDouble(),
-              max: HdrPeakNits.max.toDouble(),
-              divisions: (HdrPeakNits.max - HdrPeakNits.min) ~/ HdrPeakNits.step,
-              label: '$_value nit',
-              onChanged: _onSlide,
-            ),
-            TextField(
-              controller: _input,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                labelText: 'HDR 峰值亮度',
-                suffixText: 'nit',
-                helperText:
-                    '${HdrPeakNits.min}–${HdrPeakNits.max}，默认 ${HdrPeakNits.defaultValue}',
-              ),
-              onChanged: _onType,
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: Navigator.of(context).pop,
-          child: Text(
-            '取消',
-            style: TextStyle(color: theme.colorScheme.outline),
           ),
         ),
-        TextButton(onPressed: _confirm, child: const Text('确定')),
-      ],
+      ),
     );
   }
 }

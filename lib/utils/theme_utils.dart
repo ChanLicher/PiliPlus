@@ -221,15 +221,17 @@ abstract final class ThemeUtils {
       // ignore: deprecated_member_use
       sliderTheme: const SliderThemeData(year2023: false),
       tooltipTheme: TooltipThemeData(
+        triggerMode: TooltipTriggerMode.manual,
+        waitDuration: const Duration(days: 365),
         textStyle: TextStyle(
-          fontSize: 14,
+          fontSize: 13,
           color: Colors.white,
           fontFamily: fontFamily,
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
-          color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+          color: Color(0xE626272B),
+          borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
       ),
       cupertinoOverrideTheme: CupertinoThemeData(

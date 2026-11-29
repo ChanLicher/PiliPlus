@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/reorder_mixin.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -68,36 +69,67 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SimpleScaffold(
       appBar: AppBar(
         title: Text('$title编辑'),
         actions: [
-          TextButton(onPressed: onReset, child: const Text('重置')),
-          TextButton(onPressed: saveEdit, child: const Text('保存')),
-          const SizedBox(width: 12),
+          GlassAppBarTextButton(label: '重置', onPressed: onReset),
+          GlassAppBarTextButton(label: '保存', filled: true, onPressed: saveEdit),
+          const SizedBox(width: 8),
         ],
       ),
       body: ReorderableListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         onReorderItem: onReorderItem,
         proxyDecorator: proxyDecorator,
         footer: Padding(
           padding: padding,
-          child: const Align(
+          child: Align(
             alignment: Alignment.centerRight,
-            child: Text('*长按拖动排序'),
+            child: Text(
+              '*长按拖动排序',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
           ),
         ),
         children: list
             .map(
-              (e) => CheckboxListTile(
+              (e) => Padding(
                 key: ValueKey(e.hashCode),
-                value: e.second,
-                onChanged: (bool? value) {
-                  e.second = value!;
-                  setState(() {});
-                },
-                title: Text(e.first.label),
-                secondary: const Icon(Icons.drag_indicator_rounded),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                        : Colors.white.withValues(alpha: 0.95),
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.045),
+                      width: 0.7,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: CheckboxListTile(
+                        value: e.second,
+                        onChanged: (bool? value) {
+                          e.second = value!;
+                          setState(() {});
+                        },
+                        title: Text(e.first.label),
+                        secondary: const Icon(Icons.drag_indicator_rounded),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             )
             .toList(),

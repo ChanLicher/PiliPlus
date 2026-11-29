@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:PiliPlus/pages/setting/widgets/checkbox_num_list_tile.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,67 +34,118 @@ class _OrderedMultiSelectDialogState<T>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      clipBehavior: Clip.hardEdge,
-      title: widget.title,
-      contentPadding: const EdgeInsets.only(top: 12),
-      content: Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: widget.values.entries.map((i) {
-              return Builder(
-                builder: (context) {
-                  return OrderedCheckboxListTile(
-                    dense: true,
-                    value: _tempValues[i.key],
-                    title: Text(
-                      i.value,
-                      style: theme.textTheme.titleMedium!,
+    final isDark = theme.brightness == Brightness.dark;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 540),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.90),
+                borderRadius: const BorderRadius.all(Radius.circular(22)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      child: widget.title,
                     ),
-                    onChanged: (value) {
-                      if (value == null) {
-                        _tempValues[i.key] = _tempValues.length + 1;
-                        (context as Element).markNeedsBuild();
-                      } else {
-                        final pos = _tempValues.remove(i.key)!;
-                        if (pos == _tempValues.length + 1) {
-                          (context as Element).markNeedsBuild();
-                        } else {
-                          _tempValues.updateAll(
-                            (key, value) => value > pos ? value - 1 : value,
-                          );
-                          setState(() {});
-                        }
-                      }
-                    },
-                  );
-                },
-              );
-            }).toList(),
-          ),
-        ),
-      ),
-      actionsPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-      actions: [
-        TextButton(
-          onPressed: Get.back,
-          child: Text(
-            '取消',
-            style: TextStyle(
-              color: theme.colorScheme.outline,
+                  ),
+                  Flexible(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: widget.values.entries.map((i) {
+                            return Builder(
+                              builder: (context) {
+                                return OrderedCheckboxListTile(
+                                  dense: true,
+                                  value: _tempValues[i.key],
+                                  title: Text(
+                                    i.value,
+                                    style: theme.textTheme.titleMedium!,
+                                  ),
+                                  onChanged: (value) {
+                                    if (value == null) {
+                                      _tempValues[i.key] =
+                                          _tempValues.length + 1;
+                                      (context as Element).markNeedsBuild();
+                                    } else {
+                                      final pos = _tempValues.remove(i.key)!;
+                                      if (pos == _tempValues.length + 1) {
+                                        (context as Element).markNeedsBuild();
+                                      } else {
+                                        _tempValues.updateAll(
+                                          (key, value) =>
+                                              value > pos ? value - 1 : value,
+                                        );
+                                        setState(() {});
+                                      }
+                                    }
+                                  },
+                                );
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: Get.back,
+                          child: Text(
+                            '取消',
+                            style: TextStyle(color: theme.colorScheme.outline),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () {
+                            assert(
+                              _tempValues.values.isSorted(Comparable.compare),
+                            );
+                            Get.back(result: _tempValues.keys.toList());
+                          },
+                          child: const Text('确定'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        TextButton(
-          onPressed: () {
-            assert(_tempValues.values.isSorted(Comparable.compare));
-            Get.back(result: _tempValues.keys.toList());
-          },
-          child: const Text('确定'),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -124,7 +124,7 @@ class UserInfoCard extends StatelessWidget {
       onLongPress: PlatformUtils.isMobile ? onShowCount : null,
       onSecondaryTap: PlatformUtils.isDesktop ? onShowCount : null,
       child: Align(
-        alignment: type.alignment,
+        alignment: Alignment.center,
         widthFactor: 1.0,
         child: Column(
           mainAxisSize: MainAxisSize.min,

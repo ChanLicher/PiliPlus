@@ -1769,6 +1769,36 @@ class HeaderControlState extends State<HeaderControl>
       }
     }
 
+    Widget buildGlassCapsule(Widget child) => MouseRegion(
+      onHover: (event) {
+        if (event.kind == PointerDeviceKind.mouse) {
+          plPlayerController.setControlsHovered(true);
+        }
+      },
+      onExit: (_) => plPlayerController.setControlsHovered(false),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(22)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: isLarge ? 6 : 4,
+              vertical: isLarge ? 3 : 2,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.36),
+              borderRadius: const BorderRadius.all(Radius.circular(22)),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.14),
+                width: 0.8,
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+
     return AppBar(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -1783,68 +1813,61 @@ class HeaderControlState extends State<HeaderControl>
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: MouseRegion(
-              onHover: (event) {
-                if (event.kind == PointerDeviceKind.mouse) {
-                  plPlayerController.setControlsHovered(true);
-                }
-              },
-              onExit: (_) => plPlayerController.setControlsHovered(false),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(22)),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isLarge ? 8 : 6,
-                      vertical: isLarge ? 3 : 2,
-                    ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.34),
-                    borderRadius: const BorderRadius.all(Radius.circular(20)),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: PlayerBar(
-            left: Row(
-              mainAxisSize: .min,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
-                  width: btnWidth,
-                  height: btnHeight,
-                  child: IconButton(
-                    style: btnStyle,
-                    icon: Icon(
-                      FontAwesomeIcons.arrowLeft,
-                      size: isLarge ? 18 : 15,
-                      color: Colors.white,
+                Flexible(
+                  child: buildGlassCapsule(
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: btnWidth,
+                          height: btnHeight,
+                          child: IconButton(
+                            style: btnStyle,
+                            icon: Icon(
+                              FontAwesomeIcons.arrowLeft,
+                              size: isLarge ? 18 : 15,
+                              color: Colors.white,
+                            ),
+                            onPressed: () => plPlayerController
+                                .onPopInvokedWithResult(false, null),
+                          ),
+                        ),
+                        if (!plPlayerController.isDesktopPip &&
+                            (!isFullScreen || !isPortrait))
+                          SizedBox(
+                            width: btnWidth,
+                            height: btnHeight,
+                            child: IconButton(
+                              style: btnStyle,
+                              icon: const Icon(
+                                FontAwesomeIcons.house,
+                                size: 15,
+                                color: Colors.white,
+                              ),
+                              onPressed: plPlayerController.onCloseAll,
+                            ),
+                          ),
+                        if (title != null) ...[
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: title,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    onPressed: () =>
-                        plPlayerController.onPopInvokedWithResult(false, null),
                   ),
                 ),
-                if (!plPlayerController.isDesktopPip &&
-                    (!isFullScreen || !isPortrait))
-                  SizedBox(
-                    width: btnWidth,
-                    height: btnHeight,
-                    child: IconButton(
-                      style: btnStyle,
-                      icon: const Icon(
-                        FontAwesomeIcons.house,
-                        size: 15,
-                        color: Colors.white,
-                      ),
-                      onPressed: plPlayerController.onCloseAll,
-                    ),
-                  ),
-              ],
-            ),
-            right: Row(
-              mainAxisSize: .min,
-              children: [
+                const SizedBox(width: 10),
+                buildGlassCapsule(
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                 // show current datetime
                 ...?timeBatteryWidgets,
                 if (PlatformUtils.isDesktop && !plPlayerController.isDesktopPip)
@@ -2123,11 +2146,8 @@ class HeaderControlState extends State<HeaderControl>
                 ),
               ],
             ),
-            title: title,
-                  ),
                 ),
-              ),
-            ),
+              ],
             ),
           ),
           if (showFSActionItem)
