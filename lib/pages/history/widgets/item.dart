@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
@@ -81,10 +82,7 @@ class _HistoryItemState extends State<HistoryItem> {
       ),
     ];
 
-    late OverlayEntry entry;
-    void dismiss() {
-      if (entry.mounted) entry.remove();
-    }
+
 
     const menuWidth = 176.0;
     final estHeight = entries.length * 40.0 + 12.0;
@@ -98,8 +96,9 @@ class _HistoryItemState extends State<HistoryItem> {
       );
     }
 
-    entry = OverlayEntry(
-      builder: (ctx) {
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (ctx, dismiss) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         const radius = BorderRadius.all(Radius.circular(16));
         return Stack(
@@ -195,7 +194,6 @@ class _HistoryItemState extends State<HistoryItem> {
         );
       },
     );
-    overlay.insert(entry);
   }
 
   @override

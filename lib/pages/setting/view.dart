@@ -216,20 +216,41 @@ class _SettingPageState extends State<SettingPage> {
           borderRadius: radius,
           child: Material(
             type: MaterialType.transparency,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      indent: 52,
-                      endIndent: 16,
-                      color: dividerColor,
-                    ),
-                  children[i],
-                ],
-              ],
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.06,
+                ),
+                splashColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.10,
+                ),
+                listTileTheme: Theme.of(context).listTileTheme.copyWith(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < children.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 1,
+                          indent: 46,
+                          endIndent: 12,
+                          color: dividerColor,
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 1),
+                        child: children[i],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

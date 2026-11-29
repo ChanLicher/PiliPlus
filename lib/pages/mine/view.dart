@@ -224,11 +224,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     const padding = EdgeInsets.all(8);
     const style = ButtonStyle(
       tapTargetSize: .shrinkWrap,
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-      ),
+      shape: WidgetStatePropertyAll(StadiumBorder()),
     );
     return PlayerBar(
       left: widget.showBackBtn

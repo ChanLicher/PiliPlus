@@ -90,14 +90,34 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
                           ),
                           child: Material(
                             type: MaterialType.transparency,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (int i = 0; i < items.length; i++) ...[
-                                  if (i > 0) divider,
-                                  _item(items[i]),
-                                ],
-                              ],
+                            child: Theme(
+                              data: theme.copyWith(
+                                hoverColor:
+                                    (isDark ? Colors.white : Colors.black)
+                                        .withValues(alpha: 0.06),
+                                splashColor:
+                                    (isDark ? Colors.white : Colors.black)
+                                        .withValues(alpha: 0.10),
+                                listTileTheme: theme.listTileTheme.copyWith(
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(11),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (int i = 0; i < items.length; i++) ...[
+                                      if (i > 0) divider,
+                                      _item(items[i]),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -597,10 +598,7 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
             ],
         ];
 
-    late OverlayEntry entry;
-    void dismiss() {
-      if (entry.mounted) entry.remove();
-    }
+
 
     const menuWidth = 176.0;
     final maxHeight = math.min(
@@ -616,8 +614,9 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
       media.size.height - media.padding.bottom - 120.0,
     );
 
-    entry = OverlayEntry(
-      builder: (ctx) {
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (ctx, dismiss) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         const radius = BorderRadius.all(Radius.circular(18));
         return Stack(
@@ -731,7 +730,6 @@ class _MemberPageState extends State<MemberPage> with WidgetsBindingObserver {
         );
       },
     );
-    overlay.insert(entry);
   }
 
   List<Widget> _actions(ColorScheme theme) {

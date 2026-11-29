@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -331,39 +332,32 @@ class VideoPopupMenu extends StatelessWidget {
     final Rect anchorRect = topLeft & button.size;
     final actions = _buildActions(context);
 
-    late final OverlayEntry entry;
-    bool removed = false;
-    void removeEntry() {
-      if (removed) return;
-      removed = true;
-      entry.remove();
-    }
-
     final overlayKey = GlobalKey<_GlassVideoMenuOverlayState>();
-    _activeDismiss = () {
-      final state = overlayKey.currentState;
-      if (state != null) {
-        state.dismissImmediately();
-      } else {
-        removeEntry();
-      }
-    };
-
-    entry = OverlayEntry(
-      builder: (_) => _GlassVideoMenuOverlay(
-        key: overlayKey,
-        anchorRect: anchorRect,
-        actions: actions,
-        menuItemHeight: menuItemHeight,
-        onRemoved: () {
-          if (_activeDismiss != null) {
-            _activeDismiss = null;
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (_, closeRoute) {
+        _activeDismiss = () {
+          final state = overlayKey.currentState;
+          if (state != null) {
+            state.dismissImmediately();
+          } else {
+            closeRoute();
           }
-          removeEntry();
-        },
-      ),
+        };
+        return _GlassVideoMenuOverlay(
+          key: overlayKey,
+          anchorRect: anchorRect,
+          actions: actions,
+          menuItemHeight: menuItemHeight,
+          onRemoved: () {
+            if (_activeDismiss != null) {
+              _activeDismiss = null;
+            }
+            closeRoute();
+          },
+        );
+      },
     );
-    overlayState.insert(entry);
   }
 
   @override

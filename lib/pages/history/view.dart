@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -232,7 +233,6 @@ class _HistoryPageState extends State<HistoryPage>
   void _showHistoryMoreMenu(BuildContext context) {
     final box = _moreBtnKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
-    final overlay = Overlay.of(context, rootOverlay: true);
     final media = MediaQuery.of(context);
     final pos = box.localToGlobal(Offset.zero);
     final size = box.size;
@@ -242,10 +242,6 @@ class _HistoryPageState extends State<HistoryPage>
       media.size.width - menuWidth - 12.0,
     );
     final top = pos.dy + size.height + 6;
-    late OverlayEntry entry;
-    void dismiss() {
-      if (entry.mounted) entry.remove();
-    }
 
     final items = <({String label, VoidCallback onTap})>[
       (
@@ -280,8 +276,9 @@ class _HistoryPageState extends State<HistoryPage>
       ),
     ];
 
-    entry = OverlayEntry(
-      builder: (ctx) {
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (ctx, dismiss) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         const radius = BorderRadius.all(Radius.circular(16));
         return Stack(
@@ -368,7 +365,6 @@ class _HistoryPageState extends State<HistoryPage>
         );
       },
     );
-    overlay.insert(entry);
   }
 
   AppBar get _buildAppBar {

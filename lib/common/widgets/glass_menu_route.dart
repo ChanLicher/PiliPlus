@@ -1,0 +1,332 @@
+import 'dart:ui';
+
+import 'package:material_ui/material_ui.dart';
+
+/// 透明浮层菜单路由：
+/// - 走根导航器路由栈，系统返回/手势返回或页面跳转时自动关闭，绝不残留
+class _GlassMenuRoute<T> extends PopupRoute<T> {
+  _GlassMenuRoute({required this.pageBuilder});
+
+  final Widget Function(BuildContext context, VoidCallback closeRoute)
+      pageBuilder;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => false;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    bool closed = false;
+    void closeRoute() {
+      if (closed) return;
+      closed = true;
+      if (isActive) {
+        navigator?.removeRoute(this);
+      }
+    }
+
+    return pageBuilder(context, closeRoute);
+  }
+}
+
+Future<T?> showGlassMenuRoute<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context, VoidCallback closeRoute)
+      builder,
+}) {
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    _GlassMenuRoute<T>(pageBuilder: builder),
+  );
+}
+
+class GlassActionMenuItem {
+  const GlassActionMenuItem({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.selected = false,
+    this.color,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget? icon;
+  final bool selected;
+  final Color? color;
+}
+
+/// 对标首页视频卡片三点菜单（video_popup_menu.dart）的通用沉浸光感浮层菜单
+Future<void> showGlassActionMenu({
+  required BuildContext context,
+  required List<GlassActionMenuItem> items,
+  double minWidth = 152,
+  double maxWidth = 248,
+}) {
+  if (items.isEmpty) return Future.value();
+  final button = context.findRenderObject() as RenderBox?;
+  if (button == null || !button.hasSize) return Future.value();
+  final topLeft = button.localToGlobal(Offset.zero);
+  final anchorRect = topLeft & button.size;
+  return showGlassMenuRoute<void>(
+    context: context,
+    builder: (ctx, closeRoute) => _GlassActionMenuSurface(
+      anchorRect: anchorRect,
+      items: items,
+      minWidth: minWidth,
+      maxWidth: maxWidth,
+      onClose: closeRoute,
+    ),
+  );
+}
+
+class _GlassActionMenuSurface extends StatelessWidget {
+  const _GlassActionMenuSurface({
+    required this.anchorRect,
+    required this.items,
+    required this.minWidth,
+    required this.maxWidth,
+    required this.onClose,
+  });
+
+  final Rect anchorRect;
+  final List<GlassActionMenuItem> items;
+  final double minWidth;
+  final double maxWidth;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final media = MediaQuery.of(context);
+    final openAbove =
+        anchorRect.bottom + 200 > media.size.height - media.padding.bottom &&
+        anchorRect.top > media.size.height * 0.4;
+    final alignRight = anchorRect.center.dx > media.size.width * 0.5;
+    const outerRadius = BorderRadius.all(Radius.circular(18));
+    const itemRadius = BorderRadius.all(Radius.circular(11));
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onClose,
+            onSecondaryTap: onClose,
+            child: const SizedBox.expand(),
+          ),
+        ),
+        CustomSingleChildLayout(
+          delegate: _GlassActionMenuPositionDelegate(
+            anchorRect: anchorRect,
+            safePadding: media.padding,
+            openAbove: openAbove,
+            alignRight: alignRight,
+            minWidth: minWidth,
+            maxWidth: maxWidth,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: outerRadius,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: outerRadius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF1D1E22).withValues(alpha: 0.84)
+                        : Colors.white.withValues(alpha: 0.88),
+                    borderRadius: outerRadius,
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : Colors.white.withValues(alpha: 0.94),
+                      width: 0.9,
+                    ),
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: minWidth,
+                      maxWidth: maxWidth,
+                    ),
+                    child: IntrinsicWidth(
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: items.map((item) {
+                            final fg =
+                                item.color ??
+                                (item.selected
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface);
+                            return Material(
+                              type: MaterialType.transparency,
+                              borderRadius: itemRadius,
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                borderRadius: itemRadius,
+                                hoverColor:
+                                    (isDark ? Colors.white : Colors.black)
+                                        .withValues(alpha: 0.08),
+                                splashColor:
+                                    (isDark ? Colors.white : Colors.black)
+                                        .withValues(alpha: 0.12),
+                                onTap: () {
+                                  onClose();
+                                  item.onTap();
+                                },
+                                child: Container(
+                                  height: 38,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  decoration: item.selected
+                                      ? BoxDecoration(
+                                          color: theme.colorScheme.primary
+                                              .withValues(
+                                                alpha: isDark ? 0.22 : 0.12,
+                                              ),
+                                          borderRadius: itemRadius,
+                                        )
+                                      : null,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (item.icon != null) ...[
+                                        IconTheme(
+                                          data: IconThemeData(
+                                            size: 16,
+                                            color: fg.withValues(alpha: 0.85),
+                                          ),
+                                          child: item.icon!,
+                                        ),
+                                        const SizedBox(width: 9),
+                                      ],
+                                      Flexible(
+                                        child: Text(
+                                          item.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: item.selected
+                                                ? FontWeight.w600
+                                                : FontWeight.w500,
+                                            color: fg,
+                                          ),
+                                        ),
+                                      ),
+                                      if (item.selected) ...[
+                                        const SizedBox(width: 8),
+                                        Icon(
+                                          Icons.check_rounded,
+                                          size: 16,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
+  _GlassActionMenuPositionDelegate({
+    required this.anchorRect,
+    required this.safePadding,
+    required this.openAbove,
+    required this.alignRight,
+    required this.minWidth,
+    required this.maxWidth,
+  });
+
+  final Rect anchorRect;
+  final EdgeInsets safePadding;
+  final bool openAbove;
+  final bool alignRight;
+  final double minWidth;
+  final double maxWidth;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final mw = (constraints.maxWidth - 20).clamp(minWidth, maxWidth);
+    final mh =
+        (constraints.maxHeight - safePadding.top - safePadding.bottom - 20)
+            .clamp(80.0, constraints.maxHeight);
+    return BoxConstraints.loose(Size(mw, mh));
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    const double edgeMargin = 10.0;
+    double x = alignRight
+        ? anchorRect.right - childSize.width
+        : anchorRect.left;
+    x = x.clamp(
+      safePadding.left + edgeMargin,
+      (size.width - safePadding.right - childSize.width - edgeMargin).clamp(
+        safePadding.left + edgeMargin,
+        size.width,
+      ),
+    );
+    double y = openAbove
+        ? anchorRect.top - childSize.height - 6
+        : anchorRect.bottom + 6;
+    y = y.clamp(
+      safePadding.top + edgeMargin,
+      (size.height - safePadding.bottom - childSize.height - edgeMargin).clamp(
+        safePadding.top + edgeMargin,
+        size.height,
+      ),
+    );
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_GlassActionMenuPositionDelegate oldDelegate) {
+    return anchorRect != oldDelegate.anchorRect ||
+        safePadding != oldDelegate.safePadding ||
+        openAbove != oldDelegate.openAbove ||
+        alignRight != oldDelegate.alignRight;
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -67,17 +68,9 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     final items = rawItems.whereType<PopupMenuItem<T>>().toList();
     if (items.isEmpty) return;
 
-    final OverlayState overlayState = Overlay.of(context, rootOverlay: true);
-    late final OverlayEntry entry;
-    bool removed = false;
-    void removeEntry() {
-      if (removed) return;
-      removed = true;
-      entry.remove();
-    }
-
-    entry = OverlayEntry(
-      builder: (_) => _PopupListTileGlassOverlay<T>(
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (_, closeRoute) => _PopupListTileGlassOverlay<T>(
         anchorOffset: Offset(dx, thisOffset.dy + 5),
         selectedValue: value,
         items: items,
@@ -86,10 +79,9 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
           if (newValue == value) return;
           widget.onSelected(newValue, _refresh);
         },
-        onRemoved: removeEntry,
+        onRemoved: closeRoute,
       ),
     );
-    overlayState.insert(entry);
   }
 
   void _refresh() {

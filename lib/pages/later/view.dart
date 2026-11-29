@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -71,13 +72,9 @@ class _LaterPageState extends State<LaterPage>
       );
     }
 
-    late OverlayEntry entry;
-    void dismiss() {
-      if (entry.mounted) entry.remove();
-    }
-
-    entry = OverlayEntry(
-      builder: (ctx) {
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (ctx, dismiss) {
         final theme = Theme.of(ctx);
         final isDark = theme.brightness == Brightness.dark;
         final colorScheme = theme.colorScheme;
@@ -183,7 +180,6 @@ class _LaterPageState extends State<LaterPage>
         );
       },
     );
-    overlay.insert(entry);
   }
 
   @override

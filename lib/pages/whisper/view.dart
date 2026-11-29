@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
@@ -67,26 +68,27 @@ class _WhisperPageState extends State<WhisperPage> {
           Obx(() {
             final threeDotItems = _controller.threeDotItems.value;
             if (threeDotItems != null && threeDotItems.isNotEmpty) {
-              return PopupMenuButton(
-                itemBuilder: (context) {
-                  return threeDotItems
-                      .map(
-                        (e) => PopupMenuItem(
-                          onTap: () => e.type.action(
-                            context: context,
-                            controller: _controller,
-                            item: e,
+              return Builder(
+                builder: (btnCtx) => GlassAppBarButton(
+                  icon: Icons.more_vert_rounded,
+                  iconSize: 19,
+                  onPressed: () => showGlassActionMenu(
+                    context: btnCtx,
+                    items: threeDotItems
+                        .map(
+                          (e) => GlassActionMenuItem(
+                            label: e.title,
+                            icon: e.type.icon,
+                            onTap: () => e.type.action(
+                              context: context,
+                              controller: _controller,
+                              item: e,
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              e.type.icon,
-                              Text('  ${e.title}'),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList();
-                },
+                        )
+                        .toList(),
+                  ),
+                ),
               );
             }
             return const SizedBox.shrink();

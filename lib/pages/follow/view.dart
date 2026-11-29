@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -74,12 +75,9 @@ class _FollowPageState extends State<FollowPage>
       media.size.width - menuWidth - 12.0,
     );
     final top = pos.dy + size.height + 6;
-    late OverlayEntry entry;
-    void dismiss() {
-      if (entry.mounted) entry.remove();
-    }
-    entry = OverlayEntry(
-      builder: (ctx) {
+    showGlassMenuRoute<void>(
+      context: context,
+      builder: (ctx, dismiss) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         const radius = BorderRadius.all(Radius.circular(16));
         return Stack(
@@ -163,7 +161,6 @@ class _FollowPageState extends State<FollowPage>
         );
       },
     );
-    overlay.insert(entry);
   }
 
   @override

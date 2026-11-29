@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:io';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
@@ -103,76 +104,98 @@ class BiliDownloadEntryInfo with MultiSelectData {
       );
 
   Widget moreBtn(ColorScheme colorScheme) => SizedBox(
-    width: 29,
-    height: 29,
-    child: PopupMenuButton(
-      padding: EdgeInsets.zero,
-      position: PopupMenuPosition.under,
-      icon: Icon(
-        Icons.more_vert_outlined,
-        color: colorScheme.outline,
-        size: 18,
-      ),
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          height: 38,
-          child: const Text('查看详情页', style: TextStyle(fontSize: 13)),
-          onTap: () {
-            if (ep case final ep?) {
-              if (ep.from == VideoType.pugv.name) {
-                PageUtils.viewPugv(
-                  seasonId: seasonId,
-                  epId: ep.episodeId,
-                );
-              } else {
-                PageUtils.viewPgc(
-                  seasonId: seasonId,
-                  epId: ep.episodeId,
-                );
-              }
-              return;
-            }
-            PageUtils.toVideoPage(
-              aid: avid,
-              bvid: bvid,
-              cid: cid,
-              epId: ep?.episodeId,
-              title: title,
-              cover: cover,
-              isVertical: pageData?.isVertical ?? false,
-            );
-          },
-        ),
-        if (PlatformUtils.isDesktop)
-          PopupMenuItem(
-            height: 38,
-            child: const Text('打开本地文件夹', style: TextStyle(fontSize: 13)),
-            onTap: () => PathUtils.openDir(entryDirPath),
-          )
-        else
-          PopupMenuItem(
-            height: 38,
-            child: const Text('复制缓存路径', style: TextStyle(fontSize: 13)),
-            onTap: () => Utils.copyText(entryDirPath),
-          ),
-        if (ownerId case final mid?)
-          PopupMenuItem(
-            height: 38,
-            child: Text(
-              '访问${ownerName != null ? '：$ownerName' : '用户主页'}',
-              style: const TextStyle(fontSize: 13),
+    width: 26,
+    height: 26,
+    child: Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        const radius = BorderRadius.all(Radius.circular(8));
+        return Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: radius,
+                hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.09,
+                ),
+                splashColor: (isDark ? Colors.white : Colors.black).withValues(
+                  alpha: 0.14,
+                ),
+                onTap: () => showGlassActionMenu(
+                  context: context,
+                  minWidth: 140,
+                  items: [
+                    GlassActionMenuItem(
+                      label: '查看详情页',
+                      icon: const Icon(Icons.open_in_new_rounded),
+                      onTap: () {
+                        if (ep case final ep?) {
+                          if (ep.from == VideoType.pugv.name) {
+                            PageUtils.viewPugv(
+                              seasonId: seasonId,
+                              epId: ep.episodeId,
+                            );
+                          } else {
+                            PageUtils.viewPgc(
+                              seasonId: seasonId,
+                              epId: ep.episodeId,
+                            );
+                          }
+                          return;
+                        }
+                        PageUtils.toVideoPage(
+                          aid: avid,
+                          bvid: bvid,
+                          cid: cid,
+                          epId: ep?.episodeId,
+                          title: title,
+                          cover: cover,
+                          isVertical: pageData?.isVertical ?? false,
+                        );
+                      },
+                    ),
+                    if (PlatformUtils.isDesktop)
+                      GlassActionMenuItem(
+                        label: '打开本地文件夹',
+                        icon: const Icon(Icons.folder_open_rounded),
+                        onTap: () => PathUtils.openDir(entryDirPath),
+                      )
+                    else
+                      GlassActionMenuItem(
+                        label: '复制缓存路径',
+                        icon: const Icon(Icons.copy_rounded),
+                        onTap: () => Utils.copyText(entryDirPath),
+                      ),
+                    if (ownerId case final mid?)
+                      GlassActionMenuItem(
+                        label: '访问${ownerName != null ? '：$ownerName' : '用户主页'}',
+                        icon: const Icon(Icons.person_outline_rounded),
+                        onTap: () => Get.toNamed('/member?mid=$mid'),
+                      ),
+                    GlassActionMenuItem(
+                      label: '分享',
+                      icon: const Icon(Icons.share_rounded),
+                      onTap: shareSelf,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Icon(
+                    Icons.more_vert_outlined,
+                    color: colorScheme.outline,
+                    size: 17,
+                  ),
+                ),
+              ),
             ),
-            onTap: () => Get.toNamed('/member?mid=$mid'),
           ),
-        PopupMenuItem(
-          height: 38,
-          onTap: shareSelf,
-          child: const Text(
-            '分享',
-            style: TextStyle(fontSize: 13),
-          ),
-        ),
-      ],
+        );
+      },
     ),
   );
 
