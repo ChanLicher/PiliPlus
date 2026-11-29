@@ -33,27 +33,57 @@ class FavPgcItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          InkWell(
-            onTap: () {
-              if (ctr.enableMultiSelect.value) {
-                onSelect();
-                return;
-              }
-              PageUtils.viewPgc(seasonId: item.seasonId);
-            },
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.safeSpace,
+          vertical: 3.5,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.95),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.045),
+              width: 0.7,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
+            ],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                InkWell(
+                  onTap: () {
+                    if (ctr.enableMultiSelect.value) {
+                      onSelect();
+                      return;
+                    }
+                    PageUtils.viewPgc(seasonId: item.seasonId);
+                  },
+                  onLongPress: onLongPress,
+                  onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -134,7 +164,7 @@ class FavPgcItem extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: 12,
+            right: 4,
             bottom: 0,
             child: iconButton(
               iconSize: 18,
@@ -144,6 +174,9 @@ class FavPgcItem extends StatelessWidget {
             ),
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }

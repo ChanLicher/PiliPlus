@@ -158,7 +158,6 @@ class _DownloadPagePageState extends State<DownloadPagePage>
               title: Text(widget.seasonInfo.title),
               actions: [
                 IconButton(
-                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -166,7 +165,7 @@ class _DownloadPagePageState extends State<DownloadPagePage>
                       this.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.edit_note),
+                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
                 const SizedBox(width: 6),
               ],

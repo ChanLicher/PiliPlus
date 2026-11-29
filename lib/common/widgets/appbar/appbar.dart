@@ -21,15 +21,51 @@ class MultiSelectAppBarWidget extends StatelessWidget
   Widget build(BuildContext context) {
     if (visible ?? ctr.enableMultiSelect.value) {
       final style = TextButton.styleFrom(visualDensity: VisualDensity.compact);
-      final colorScheme = ColorScheme.of(context);
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+      final isDark = theme.brightness == Brightness.dark;
       return AppBar(
         bottom: child.bottom,
         leading: IconButton(
-          tooltip: '取消',
           onPressed: ctr.handleSelect,
-          icon: const Icon(Icons.close_outlined),
+          icon: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1F2024).withValues(alpha: 0.90)
+                  : Colors.white.withValues(alpha: 0.94),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.09)
+                    : Colors.black.withValues(alpha: 0.05),
+                width: 0.7,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.92)
+                  : const Color(0xFF1A1A1C),
+            ),
+          ),
         ),
-        title: Obx(() => Text('已选: ${ctr.checkedCount}')),
+        title: Obx(
+          () => Text(
+            '已选: ${ctr.checkedCount}',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
         actions: [
           TextButton(
             style: style,

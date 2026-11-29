@@ -231,16 +231,14 @@ class _DownloadPageState extends State<DownloadPage>
               title: const Text('离线缓存'),
               actions: [
                 IconButton(
-                  tooltip: '搜索',
                   onPressed: () async {
                     await downloadService.waitForInitialization;
                     if (!mounted) return;
                     Get.to(DownloadSearchPage(progress: _progress));
                   },
-                  icon: const Icon(Icons.search),
+                  icon: const Icon(Icons.search_rounded, size: 21),
                 ),
                 IconButton(
-                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       _controller.handleSelect();
@@ -248,7 +246,7 @@ class _DownloadPageState extends State<DownloadPage>
                       _controller.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.edit_note),
+                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
                 const SizedBox(width: 6),
               ],
@@ -268,10 +266,19 @@ class _DownloadPageState extends State<DownloadPage>
                     return SliverMainAxisGroup(
                       slivers: [
                         SliverPadding(
-                          padding: const EdgeInsets.only(left: 12, bottom: 7),
+                          padding: const EdgeInsets.only(
+                            left: 14,
+                            top: 4,
+                            bottom: 6,
+                          ),
                           sliver: SliverToBoxAdapter(
                             child: Text(
                               '正在缓存 (${downloadService.waitDownloadQueue.length})',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
@@ -299,14 +306,21 @@ class _DownloadPageState extends State<DownloadPage>
                       slivers: [
                         SliverPadding(
                           padding: EdgeInsets.only(
-                            left: 12,
-                            bottom: 7,
+                            left: 14,
+                            bottom: 6,
                             top: downloadService.waitDownloadQueue.isEmpty
-                                ? 0
-                                : 7,
+                                ? 4
+                                : 10,
                           ),
-                          sliver: const SliverToBoxAdapter(
-                            child: Text('已缓存视频'),
+                          sliver: SliverToBoxAdapter(
+                            child: Text(
+                              '已缓存视频',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ),
                         ),
                         SliverGrid.builder(

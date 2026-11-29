@@ -114,7 +114,6 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
               title: Text(widget.title),
               actions: [
                 IconButton(
-                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -122,7 +121,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
                       this.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.edit_note),
+                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
                 const SizedBox(width: 6),
               ],

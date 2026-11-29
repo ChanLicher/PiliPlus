@@ -54,10 +54,10 @@ class _FavTopicPageState extends State<FavTopicPage>
   }
 
   late final gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
-    mainAxisSpacing: 12,
-    crossAxisSpacing: 12,
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
     maxCrossAxisExtent: Grid.smallCardWidth,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(30),
+    mainAxisExtent: MediaQuery.textScalerOf(context).scale(36),
   );
 
   Widget _buildBody(
@@ -87,37 +87,50 @@ class _FavTopicPageState extends State<FavTopicPage>
                     onConfirm: () => _controller.onRemove(index, item.id!),
                   );
 
-                  return Material(
-                    color: theme.colorScheme.onInverseSurface,
-                    borderRadius: const BorderRadius.all(Radius.circular(6)),
-                    child: InkWell(
-                      onTap: () => Get.toNamed(
-                        '/dynTopic',
-                        parameters: {
-                          'id': item.id!.toString(),
-                          'name': item.name!,
-                        },
+                  final isDark = theme.brightness == Brightness.dark;
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                          : Colors.white.withValues(alpha: 0.95),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.05),
+                        width: 0.7,
                       ),
-                      onLongPress: onLongPress,
-                      onSecondaryTap: PlatformUtils.isMobile
-                          ? null
-                          : onLongPress,
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(6),
-                      ),
-                      child: Container(
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => Get.toNamed(
+                          '/dynTopic',
+                          parameters: {
+                            'id': item.id!.toString(),
+                            'name': item.name!,
+                          },
                         ),
-                        child: Text(
-                          '# ${item.name}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: theme.colorScheme.onSurfaceVariant,
+                        onLongPress: onLongPress,
+                        onSecondaryTap: PlatformUtils.isMobile
+                            ? null
+                            : onLongPress,
+                        child: Container(
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            '# ${item.name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: theme.colorScheme.onSurface,
+                            ),
                           ),
                         ),
                       ),

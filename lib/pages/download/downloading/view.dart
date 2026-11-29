@@ -49,7 +49,6 @@ class _DownloadingPageState extends State<DownloadingPage>
               title: const Text('正在缓存'),
               actions: [
                 IconButton(
-                  tooltip: '多选',
                   onPressed: () {
                     if (enableMultiSelect) {
                       handleSelect();
@@ -57,7 +56,7 @@ class _DownloadingPageState extends State<DownloadingPage>
                       this.enableMultiSelect.value = true;
                     }
                   },
-                  icon: const Icon(Icons.edit_note),
+                  icon: const Icon(Icons.checklist_rounded, size: 21),
                 ),
                 const SizedBox(width: 6),
               ],

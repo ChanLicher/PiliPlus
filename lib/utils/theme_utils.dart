@@ -55,9 +55,57 @@ abstract final class ThemeUtils {
       fontWeight: fontWeight,
       fontFamily: fontFamily,
     );
+    final neutralBg = isDark
+        ? const Color(0xFF0E0E10)
+        : const Color(0xFFF5F6F8);
+    final glassSurface = isDark
+        ? const Color(0xFF1A1B1E)
+        : const Color(0xFFFAFBFD);
+    final glassCard = isDark ? const Color(0xFF191A1D) : Colors.white;
+    final glassBorder = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.05);
+
+    Widget buildGlassNavIcon(BuildContext context, IconData icon, double size) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      return Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: dark
+              ? const Color(0xFF1F2024).withValues(alpha: 0.90)
+              : Colors.white.withValues(alpha: 0.94),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.09)
+                : Colors.black.withValues(alpha: 0.05),
+            width: 0.7,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.24 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          icon,
+          size: size,
+          color: dark
+              ? Colors.white.withValues(alpha: 0.92)
+              : const Color(0xFF1A1A1C),
+        ),
+      );
+    }
+
     final theme = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      scaffoldBackgroundColor: neutralBg,
+      canvasColor: neutralBg,
       fontFamily: fontFamily,
       textTheme: TextTheme(
         displayLarge: textStyle,
@@ -77,15 +125,30 @@ abstract final class ThemeUtils {
         labelSmall: textStyle,
       ),
       tabBarTheme: TabBarThemeData(labelStyle: textStyle),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) =>
+            buildGlassNavIcon(context, Icons.arrow_back_ios_new_rounded, 16),
+        closeButtonIconBuilder: (context) =>
+            buildGlassNavIcon(context, Icons.close_rounded, 18),
+      ),
       appBarTheme: AppBarTheme(
         elevation: 0,
-        titleSpacing: 0,
+        titleSpacing: 4,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: neutralBg,
+        iconTheme: IconThemeData(
+          color: colorScheme.onSurface,
+          size: 21,
+        ),
+        actionsIconTheme: IconThemeData(
+          color: colorScheme.onSurface,
+          size: 21,
+        ),
         titleTextStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: fontWeight,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
@@ -105,13 +168,25 @@ abstract final class ThemeUtils {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
+        color: isDark ? const Color(0xFF1F2024) : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          side: BorderSide(color: glassBorder, width: 0.8),
+        ),
       ),
       cardTheme: CardThemeData(
-        elevation: 1,
+        color: glassCard,
+        elevation: 0,
         margin: EdgeInsets.zero,
         shadowColor: Colors.transparent,
-        surfaceTintColor: isDark ? colorScheme.onSurfaceVariant : null,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          side: BorderSide(color: glassBorder, width: 0.7),
+        ),
       ),
       progressIndicatorTheme: isDark
           ? ProgressIndicatorThemeData(
@@ -123,18 +198,24 @@ abstract final class ThemeUtils {
           : const ProgressIndicatorThemeData(year2023: false),
       dialogTheme: DialogThemeData(
         titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: fontWeight,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
-        backgroundColor: colorScheme.surface,
+        backgroundColor: glassSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          side: BorderSide(color: glassBorder, width: 0.8),
+        ),
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: glassSurface,
+        surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: Style.bottomSheetRadius,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
       ),
       // ignore: deprecated_member_use

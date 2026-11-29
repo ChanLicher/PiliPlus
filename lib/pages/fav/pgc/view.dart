@@ -40,53 +40,77 @@ class _FavPgcPageState extends State<FavPgcPage>
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TabBar(
-                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                splashFactory: NoSplash.splashFactory,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                controller: _tabController,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                dividerHeight: 0,
-                indicatorWeight: 0,
-                indicatorPadding: const EdgeInsets.symmetric(
-                  horizontal: 3,
-                  vertical: 8,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF191A1D).withValues(alpha: 0.92)
+                    : Colors.white.withValues(alpha: 0.92),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.05),
+                  width: 0.7,
                 ),
-                indicator: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer,
-                  borderRadius: const BorderRadius.all(Radius.circular(20)),
+              ),
+              child: SizedBox(
+                height: 36,
+                child: TabBar(
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  splashFactory: NoSplash.splashFactory,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  controller: _tabController,
+                  padding: const EdgeInsets.all(3),
+                  dividerHeight: 0,
+                  indicatorWeight: 0,
+                  indicatorPadding: EdgeInsets.zero,
+                  indicator: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.24 : 0.14,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(11)),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  labelColor: theme.colorScheme.primary,
+                  unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+                  tabs: const [
+                    Tab(text: '想看'),
+                    Tab(text: '在看'),
+                    Tab(text: '看过'),
+                  ],
+                  onTap: (index) {
+                    try {
+                      if (!_tabController.indexIsChanging) {
+                        Get.find<FavPgcController>(
+                          tag: '${widget.type}${index + 1}',
+                        ).scrollController.animToTop();
+                      }
+                    } catch (_) {}
+                  },
                 ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelStyle:
-                    TabBarTheme.of(
-                      context,
-                    ).labelStyle?.copyWith(fontSize: 14) ??
-                    const TextStyle(fontSize: 14),
-                labelColor: theme.colorScheme.onSecondaryContainer,
-                unselectedLabelColor: theme.colorScheme.outline,
-                tabs: const [
-                  Tab(text: '想看'),
-                  Tab(text: '在看'),
-                  Tab(text: '看过'),
-                ],
-                onTap: (index) {
-                  try {
-                    if (!_tabController.indexIsChanging) {
-                      Get.find<FavPgcController>(
-                        tag: '${widget.type}${index + 1}',
-                      ).scrollController.animToTop();
-                    }
-                  } catch (_) {}
-                },
               ),
             ),
+          ),
+        ),
             // TextButton(
             //   style: TextButton.styleFrom(
             //     foregroundColor: theme.colorScheme.onSurfaceVariant,
@@ -98,8 +122,6 @@ class _FavPgcPageState extends State<FavPgcPage>
             //   child: const Text('管理'),
             // ),
             // const SizedBox(width: 12),
-          ],
-        ),
         Expanded(
           child: TabBarView(
             controller: _tabController,

@@ -20,21 +20,50 @@ class FavArticleItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          InkWell(
-            onTap: () => ArticlePage.toArticlePage(
-              id: item.opusId!.toString(),
-              type: .opus,
+    final isDark = theme.brightness == Brightness.dark;
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.safeSpace,
+          vertical: 3.5,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.95),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.045),
+              width: 0.7,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
+            ],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                InkWell(
+                  onTap: () => ArticlePage.toArticlePage(
+                    id: item.opusId!.toString(),
+                    type: .opus,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -106,8 +135,8 @@ class FavArticleItem extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: 12,
-            bottom: -6,
+            right: 2,
+            bottom: 0,
             child: iconButton(
               iconSize: 18,
               onPressed: onDelete,
@@ -116,6 +145,9 @@ class FavArticleItem extends StatelessWidget {
             ),
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }
