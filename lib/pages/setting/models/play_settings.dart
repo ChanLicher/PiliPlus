@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
@@ -623,7 +624,7 @@ Future<void> audioNormalization(
       String param = '';
       await showDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassAlertDialog(
           title: const Text('自定义参数'),
           content: Column(
             mainAxisSize: MainAxisSize.min,

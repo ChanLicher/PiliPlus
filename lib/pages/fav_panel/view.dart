@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/fav/fav_folder/list.dart';
@@ -139,14 +140,16 @@ class _FavPanelState extends State<FavPanel> {
       children: [
         AppBar(
           backgroundColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: '关闭',
+          leading: GlassAppBarButton(
+            icon: Icons.close_rounded,
+            iconSize: 18,
             onPressed: Get.back,
-            icon: const Icon(Icons.close_outlined),
           ),
           title: const Text('添加到收藏夹'),
           actions: [
-            TextButton.icon(
+            GlassAppBarTextButton(
+              label: '+ 新建收藏夹',
+              filled: true,
               onPressed: () => Get.toNamed('/createFav')?.then((data) {
                 if (data is FavFolderInfo && mounted) {
                   widget.ctr.favFolderData.value.list?.insert(
@@ -158,16 +161,8 @@ class _FavPanelState extends State<FavPanel> {
                   setState(() {});
                 }
               }),
-              icon: Icon(Icons.add, color: colorScheme.primary),
-              label: const Text('新建收藏夹'),
-              style: const ButtonStyle(
-                visualDensity: .compact,
-                padding: WidgetStatePropertyAll(
-                  .symmetric(horizontal: 18, vertical: 14),
-                ),
-              ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 10),
           ],
         ),
         Expanded(child: _buildBody),

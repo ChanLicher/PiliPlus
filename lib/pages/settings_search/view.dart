@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
@@ -123,7 +124,9 @@ class _SettingsSearchPageState
     return SimpleScaffold(
       appBar: AppBar(
         actions: [
-          IconButton(
+          GlassAppBarButton(
+            icon: Icons.close_rounded,
+            iconSize: 18,
             onPressed: () {
               if (_textEditingController.text.isNotEmpty) {
                 _saveHistory();
@@ -134,9 +137,8 @@ class _SettingsSearchPageState
                 Get.back();
               }
             },
-            icon: const Icon(Icons.clear),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
         title: TextField(
           autofocus: true,
@@ -157,11 +159,43 @@ class _SettingsSearchPageState
           ViewSliverSafeArea(
             sliver: Obx(() {
               if (_list.isNotEmpty) {
-                return SliverMasonryGrid(
-                  gridDelegate: gridDelegate,
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => _list[index].widget,
-                    childCount: _list.length,
+                final isDark = theme.brightness == Brightness.dark;
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+                  sliver: SliverMasonryGrid(
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    gridDelegate: gridDelegate,
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => RepaintBoundary(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                                : Colors.white.withValues(alpha: 0.95),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(14),
+                            ),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : Colors.black.withValues(alpha: 0.045),
+                              width: 0.7,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(14),
+                            ),
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: _list[index].widget,
+                            ),
+                          ),
+                        ),
+                      ),
+                      childCount: _list.length,
+                    ),
                   ),
                 );
               }

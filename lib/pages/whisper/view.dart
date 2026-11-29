@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -32,8 +33,9 @@ class _WhisperPageState extends State<WhisperPage> {
       appBar: AppBar(
         title: const Text('消息'),
         actions: [
-          IconButton(
-            tooltip: '新增粉丝',
+          GlassAppBarButton(
+            icon: Icons.person_add_alt_1_rounded,
+            iconSize: 18,
             onPressed: () => Get.toNamed(
               '/webview',
               parameters: {
@@ -41,7 +43,6 @@ class _WhisperPageState extends State<WhisperPage> {
                     'https://www.bilibili.com/h5/follow/newFans?navhide=1&${ThemeUtils.themeUrl(theme.isDark)}',
               },
             ),
-            icon: const Icon(Icons.account_circle_outlined),
           ),
           Obx(() {
             final outsideItem = _controller.outsideItem.value;

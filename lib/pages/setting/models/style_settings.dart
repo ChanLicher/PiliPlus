@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -511,7 +512,7 @@ void _showUiScaleDialog(
 
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('界面缩放'),
       contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
       content: StatefulBuilder(
@@ -633,7 +634,7 @@ void _showSpringDialog(BuildContext context, _) {
 
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
@@ -824,7 +825,7 @@ void _showReduceColorDialog(
   final reduceLuxColor = Pref.reduceLuxColor;
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       clipBehavior: Clip.hardEdge,
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
       title: const Text('Color Picker'),

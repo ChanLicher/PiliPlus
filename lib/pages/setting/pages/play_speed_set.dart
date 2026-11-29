@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:math';
 
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -79,7 +80,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     String initialValue = longPressSpeedFactor.toString();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('长按倍速系数'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -129,7 +130,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
     String initialValue = '';
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => GlassAlertDialog(
         title: const Text('添加倍速'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

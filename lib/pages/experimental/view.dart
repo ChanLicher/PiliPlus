@@ -18,15 +18,52 @@ class _ExperimentalPageState extends State<ExperimentalPage> {
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
     final padding = MediaQuery.viewPaddingOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SimpleScaffold(
       appBar: showAppBar ? AppBar(title: const Text('试验性功能')) : null,
-      body: ListView(
+      body: ListView.builder(
         padding: EdgeInsets.only(
-          left: showAppBar ? padding.left : 0,
-          right: showAppBar ? padding.right : 0,
+          top: 8,
+          left: (showAppBar ? padding.left : 0) + 12,
+          right: (showAppBar ? padding.right : 0) + 12,
           bottom: padding.bottom + 100,
         ),
-        children: settings.map((item) => item.widget).toList(),
+        itemCount: settings.length,
+        itemBuilder: (context, index) => RepaintBoundary(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF191A1D).withValues(alpha: 0.94)
+                    : Colors.white.withValues(alpha: 0.95),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.045),
+                  width: 0.7,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.20 : 0.035,
+                    ),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: settings[index].widget,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

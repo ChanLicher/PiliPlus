@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform, Directory;
 
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
@@ -282,7 +283,7 @@ List<SettingsModel> get extraSettings => [
 void _showDownPathDialog(BuildContext context, VoidCallback setState) {
   showDialog(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (context) => GlassSimpleDialog(
       clipBehavior: Clip.hardEdge,
       contentPadding: const EdgeInsets.symmetric(vertical: 12),
       children: [
@@ -337,7 +338,7 @@ void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
   String initialValue = Pref.touchSlopH.toString();
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('横向滑动阈值'),
       content: TextFormField(
         autofocus: true,
@@ -418,7 +419,7 @@ Future<void> _showFavDialog(BuildContext context) async {
       if (!context.mounted) return;
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => GlassAlertDialog(
           clipBehavior: Clip.hardEdge,
           title: const Text('选择默认收藏夹'),
           contentPadding: const EdgeInsets.only(top: 5, bottom: 18),
@@ -503,7 +504,7 @@ void _showProxyDialog(BuildContext context) {
 
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('设置代理'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -565,7 +566,7 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
   String valueStr = '';
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => GlassAlertDialog(
       title: const Text('最大缓存大小'),
       content: TextField(
         maxLength: 6,
