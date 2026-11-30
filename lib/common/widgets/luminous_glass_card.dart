@@ -55,11 +55,13 @@ class _LuminousGlassCardState extends State<LuminousGlassCard> {
           },
           child: ValueListenableBuilder<bool>(
             valueListenable: _hovered,
-            child: Material(
-              type: MaterialType.transparency,
-              borderRadius: widget.borderRadius,
-              clipBehavior: Clip.antiAlias,
-              child: widget.child,
+            child: RepaintBoundary(
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: widget.borderRadius,
+                clipBehavior: Clip.antiAlias,
+                child: widget.child,
+              ),
             ),
             builder: (context, hovered, child) {
               return AnimatedSlide(
@@ -90,7 +92,7 @@ class _LuminousGlassCardState extends State<LuminousGlassCard> {
                             : Colors.black.withValues(
                                 alpha: hovered ? 0.09 : 0.045,
                               ),
-                        width: hovered ? 0.9 : 0.7,
+                        width: 0.8,
                       ),
                       boxShadow: [
                         BoxShadow(

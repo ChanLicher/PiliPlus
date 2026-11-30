@@ -343,14 +343,26 @@ class _HistoryItemState extends State<HistoryItem> {
         ),
         child: MouseRegion(
           onHover: (e) {
-            if (e.kind == PointerDeviceKind.mouse && !_hovered) {
+            if (e.kind == PointerDeviceKind.mouse &&
+                e.delta != Offset.zero &&
+                !_hovered) {
               setState(() => _hovered = true);
             }
           },
           onExit: (_) {
             if (_hovered) setState(() => _hovered = false);
           },
-          child: card,
+          child: AnimatedSlide(
+            offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            child: AnimatedScale(
+              scale: _hovered ? 1.016 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              child: card,
+            ),
+          ),
         ),
       ),
     );

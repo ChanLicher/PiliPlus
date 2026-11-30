@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -87,25 +88,12 @@ class _FavTopicPageState extends State<FavTopicPage>
                     onConfirm: () => _controller.onRemove(index, item.id!),
                   );
 
-                  final isDark = theme.brightness == Brightness.dark;
-                  return DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF191A1D).withValues(alpha: 0.94)
-                          : Colors.white.withValues(alpha: 0.95),
-                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
-                        width: 0.7,
-                      ),
-                    ),
-                    child: Material(
-                      type: MaterialType.transparency,
-                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
+                  return LuminousGlassCard(
+                    margin: EdgeInsets.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+                    hoverScale: 1.024,
+                    hoverLiftY: -0.02,
+                    child: InkWell(
                         onTap: () => Get.toNamed(
                           '/dynTopic',
                           parameters: {
@@ -134,7 +122,6 @@ class _FavTopicPageState extends State<FavTopicPage>
                           ),
                         ),
                       ),
-                    ),
                   );
                 },
                 itemCount: response.length,

@@ -128,38 +128,50 @@ class _FavVideoCardHState extends State<FavVideoCardH> {
         ),
         child: MouseRegion(
           onHover: (e) {
-            if (e.kind == PointerDeviceKind.mouse && !_hovered) {
+            if (e.kind == PointerDeviceKind.mouse &&
+                e.delta != Offset.zero &&
+                !_hovered) {
               setState(() => _hovered = true);
             }
           },
           onExit: (_) {
             if (_hovered) setState(() => _hovered = false);
           },
-          child: (_isNormalVideo && !enableMultiSelect)
-              ? VideoCardHero(
-                  key: _cardKey,
-                  tag: _heroTag,
-                  surfaceColor: cardSurface,
-                  cornerRadius: 14,
-                  child: _buildCardBody(
-                    context,
-                    colorScheme,
-                    isDark,
-                    radius,
-                    isOwner,
-                    enableMultiSelect,
-                    onLongPress,
-                  ),
-                )
-              : _buildCardBody(
-                  context,
-                  colorScheme,
-                  isDark,
-                  radius,
-                  isOwner,
-                  enableMultiSelect,
-                  onLongPress,
-                ),
+          child: AnimatedSlide(
+            offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            child: AnimatedScale(
+              scale: _hovered ? 1.016 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              child: (_isNormalVideo && !enableMultiSelect)
+                  ? VideoCardHero(
+                      key: _cardKey,
+                      tag: _heroTag,
+                      surfaceColor: cardSurface,
+                      cornerRadius: 14,
+                      child: _buildCardBody(
+                        context,
+                        colorScheme,
+                        isDark,
+                        radius,
+                        isOwner,
+                        enableMultiSelect,
+                        onLongPress,
+                      ),
+                    )
+                  : _buildCardBody(
+                      context,
+                      colorScheme,
+                      isDark,
+                      radius,
+                      isOwner,
+                      enableMultiSelect,
+                      onLongPress,
+                    ),
+            ),
+          ),
         ),
       ),
     );
