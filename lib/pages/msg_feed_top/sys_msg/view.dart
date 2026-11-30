@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/skeleton/msg_feed_sys_msg_.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -42,8 +43,11 @@ class _SysMsgPageState extends State<SysMsgPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.viewPaddingOf(context).left + 12,
+                8,
+                MediaQuery.viewPaddingOf(context).right + 12,
+                MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(
                 () => _buildBody(theme, _sysMsgController.loadingState.value),
@@ -89,8 +93,19 @@ class _SysMsgPageState extends State<SysMsgPage> {
                     title: const Text('确定删除该通知?'),
                     onConfirm: () => _sysMsgController.onRemove(item.id, index),
                   );
-                  return ListTile(
-                    safeArea: true,
+                  return LuminousGlassCard(
+                    borderRadius: 16,
+                    hoverScale: 1.008,
+                    hoverLift: 1.5,
+                    child: ListTile(
+                    safeArea: false,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     onLongPress: onLongPress,
                     onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
                     title: Text(
@@ -125,9 +140,10 @@ class _SysMsgPageState extends State<SysMsgPage> {
                         ),
                       ],
                     ),
+                    ),
                   );
                 },
-                separatorBuilder: (context, index) => divider,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
               )
             : HttpError(onReload: _sysMsgController.onReload),
       Error(:final errMsg) => HttpError(

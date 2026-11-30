@@ -1,3 +1,6 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
@@ -39,19 +42,16 @@ class _LikeMePageState extends State<LikeMePage> {
       appBar: AppBar(
         title: const Text('收到的赞'),
         actions: [
-          IconButton(
+          GlassAppBarButton(
+            icon: Icons.settings_outlined,
+            iconSize: 19,
             onPressed: () => Get.to(
               const WhisperSettingsPage(
                 imSettingType: IMSettingType.SETTING_TYPE_OLD_RECEIVE_LIKE,
               ),
             ),
-            icon: Icon(
-              size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 6),
         ],
       ),
       body: refreshIndicator(
@@ -60,8 +60,11 @@ class _LikeMePageState extends State<LikeMePage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.viewPaddingOf(context).left + 12,
+                4,
+                MediaQuery.viewPaddingOf(context).right + 12,
+                MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(
                 () => _buildBody(theme, _likeMeController.loadingState.value),
@@ -108,7 +111,8 @@ class _LikeMePageState extends State<LikeMePage> {
                       });
                     },
                     itemCount: latest.length,
-                    separatorBuilder: (context, index) => divider,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
                   ),
                 ],
                 if (total.isNotEmpty) ...[
@@ -123,7 +127,8 @@ class _LikeMePageState extends State<LikeMePage> {
                       });
                     },
                     itemCount: total.length,
-                    separatorBuilder: (context, index) => divider,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
                   ),
                 ],
               ],
@@ -145,7 +150,7 @@ class _LikeMePageState extends State<LikeMePage> {
       bottom: false,
       sliver: SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.only(left: 16),
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
           child: Text(
             title,
             style: theme.textTheme.labelLarge!.copyWith(
@@ -197,74 +202,87 @@ class _LikeMePageState extends State<LikeMePage> {
         ),
       );
     }
-    void onLongPress() => showDialog(
-      context: context,
-      builder: (context) {
-        final isNotice = item.noticeState == 0;
-        return GlassSimpleDialog(
-          clipBehavior: Clip.hardEdge,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          children: [
-            DialogOption(
-              onPressed: () {
-                Get.back();
+    void showItemMenu(BuildContext itemCtx) {
+      final isNotice = item.noticeState == 0;
+      showGlassActionMenu(
+        context: itemCtx,
+        items: [
+          GlassActionMenuItem(
+            label: isNotice ? '不再通知' : '接收通知',
+            icon: Icon(
+              isNotice
+                  ? Icons.notifications_off_outlined
+                  : Icons.notifications_active_outlined,
+            ),
+            onTap: () {
+              if (isNotice) {
                 showConfirmDialog(
                   context: context,
-                  title: const Text('删除'),
-                  content: const Text('该条通知删除后，当有新点赞时会重新出现在列表，是否继续？'),
-                  onConfirm: () => onRemove(item.id),
+                  title: const Text('不再通知'),
+                  content: const Text('这条内容的点赞将不再通知，但仍可在列表内查看，是否继续？'),
+                  onConfirm: () =>
+                      _likeMeController.onSetNotice(item, isNotice),
                 );
-              },
-              child: const Text('删除', style: TextStyle(fontSize: 14)),
-            ),
-            DialogOption(
-              onPressed: () {
-                Get.back();
-                if (isNotice) {
-                  showConfirmDialog(
-                    context: context,
-                    title: const Text('不再通知'),
-                    content: const Text('这条内容的点赞将不再通知，但仍可在列表内查看，是否继续？'),
-                    onConfirm: () =>
-                        _likeMeController.onSetNotice(item, isNotice),
-                  );
-                } else {
-                  _likeMeController.onSetNotice(item, isNotice);
-                }
-              },
-              child: Text(
-                isNotice ? '不再通知' : '接收通知',
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-    return ListTile(
-      safeArea: true,
-      onTap: () {
-        String? nativeUri = item.item?.nativeUri;
-        bool isInvalid =
-            nativeUri == null || nativeUri.isEmpty || nativeUri.startsWith('?');
-        if (item.counts! > 1) {
-          Get.toNamed(
-            'msgLikeDetail',
-            arguments: {
-              'id': item.id!.toString(),
-              if (!isInvalid) 'uri': nativeUri,
-              'counts': item.counts,
+              } else {
+                _likeMeController.onSetNotice(item, isNotice);
+              }
             },
-          );
-          return;
-        }
-        if (isInvalid) {
-          return;
-        }
-        PiliScheme.routePushFromUrl(nativeUri);
-      },
-      onLongPress: onLongPress,
-      onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+          ),
+          GlassActionMenuItem(
+            label: '删除',
+            icon: const Icon(Icons.delete_outline_rounded),
+            color: theme.colorScheme.error,
+            onTap: () => showConfirmDialog(
+              context: context,
+              title: const Text('删除'),
+              content: const Text('该条通知删除后，当有新点赞时会重新出现在列表，是否继续？'),
+              onConfirm: () => onRemove(item.id),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Builder(
+      builder: (itemCtx) => LuminousGlassCard(
+        borderRadius: 16,
+        hoverScale: 1.008,
+        hoverLift: 1.5,
+        child: ListTile(
+          safeArea: false,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 4,
+          ),
+          onTap: () {
+            String? nativeUri = item.item?.nativeUri;
+            bool isInvalid =
+                nativeUri == null ||
+                nativeUri.isEmpty ||
+                nativeUri.startsWith('?');
+            if (item.counts! > 1) {
+              Get.toNamed(
+                'msgLikeDetail',
+                arguments: {
+                  'id': item.id!.toString(),
+                  if (!isInvalid) 'uri': nativeUri,
+                  'counts': item.counts,
+                },
+              );
+              return;
+            }
+            if (isInvalid) {
+              return;
+            }
+            PiliScheme.routePushFromUrl(nativeUri);
+          },
+          onLongPress: () => showItemMenu(itemCtx),
+          onSecondaryTap: PlatformUtils.isMobile
+              ? null
+              : () => showItemMenu(itemCtx),
       leading: avatar,
       title: Text.rich(
         TextSpan(
@@ -340,6 +358,8 @@ class _LikeMePageState extends State<LikeMePage> {
             ),
           ],
         ],
+      ),
+        ),
       ),
     );
   }

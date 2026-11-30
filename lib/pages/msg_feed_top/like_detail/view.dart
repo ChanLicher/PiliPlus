@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -39,8 +40,11 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.viewPaddingOf(context).left + 12,
+                8,
+                MediaQuery.viewPaddingOf(context).right + 12,
+                MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(
                 () => _buildBody(theme, _controller.loadingState.value),
@@ -74,12 +78,7 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
         slivers: [
           if (_controller.card != null) ...[
             _buildCard(_controller.card!),
-            SliverToBoxAdapter(
-              child: Divider(
-                height: 1,
-                color: Colors.grey.withValues(alpha: 0.1),
-              ),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 10)),
           ],
           SliverList.separated(
             itemCount: response!.length,
@@ -89,7 +88,7 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
               }
               return _buildItem(theme, response[index]);
             },
-            separatorBuilder: (context, index) => divider,
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
           ),
         ],
       ),
@@ -102,20 +101,43 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
 
   Widget _buildCard(MsgLikeDetailCard card) {
     return SliverToBoxAdapter(
-      child: ListTile(
-        onTap: () {
-          if (_controller.uri != null) {
-            PiliScheme.routePushFromUrl(_controller.uri!);
-          }
-        },
-        title: Text('${card.business}: ${card.title}'),
+      child: LuminousGlassCard(
+        borderRadius: 16,
+        hoverScale: 1.008,
+        hoverLift: 1.5,
+        child: ListTile(
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 2,
+          ),
+          onTap: () {
+            if (_controller.uri != null) {
+              PiliScheme.routePushFromUrl(_controller.uri!);
+            }
+          },
+          title: Text('${card.business}: ${card.title}'),
+        ),
       ),
     );
   }
 
   Widget _buildItem(ThemeData theme, MsgLikeDetailItem item) {
-    return ListTile(
-      onTap: () => Get.toNamed('/member?mid=${item.user!.mid}'),
+    return LuminousGlassCard(
+      borderRadius: 16,
+      hoverScale: 1.008,
+      hoverLift: 1.5,
+      child: ListTile(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 4,
+        ),
+        onTap: () => Get.toNamed('/member?mid=${item.user!.mid}'),
       leading: NetworkImgLayer(
         width: 45,
         height: 45,
@@ -150,6 +172,7 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
           fontSize: 13,
           color: theme.colorScheme.outline,
         ),
+      ),
       ),
     );
   }

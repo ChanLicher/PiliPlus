@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
@@ -48,17 +49,47 @@ class _WhisperPageState extends State<WhisperPage> {
           Obx(() {
             final outsideItem = _controller.outsideItem.value;
             if (outsideItem != null && outsideItem.isNotEmpty) {
+              final isDark = theme.brightness == Brightness.dark;
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: outsideItem.map((e) {
-                  return IconButton(
-                    tooltip: e.hasTitle() ? e.title : null,
-                    onPressed: () => e.type.action(
-                      context: context,
-                      controller: _controller,
-                      item: e,
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Material(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.05),
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.07),
+                          width: 0.8,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => e.type.action(
+                          context: context,
+                          controller: _controller,
+                          item: e,
+                        ),
+                        child: SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: Center(
+                            child: IconTheme(
+                              data: IconThemeData(
+                                size: 18,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                              child: e.type.icon,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    icon: e.type.icon,
                   );
                 }).toList(),
               );
@@ -103,7 +134,12 @@ class _WhisperPageState extends State<WhisperPage> {
           slivers: [
             _buildTopItems(theme, padding),
             SliverPadding(
-              padding: EdgeInsets.only(bottom: padding.bottom + 100),
+              padding: EdgeInsets.fromLTRB(
+                padding.left + 12,
+                0,
+                padding.right + 12,
+                padding.bottom + 100,
+              ),
               sliver: Obx(() => _buildBody(_controller.loadingState.value)),
             ),
           ],
@@ -124,12 +160,6 @@ class _WhisperPageState extends State<WhisperPage> {
         );
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
-          final divider = Divider(
-            indent: 72,
-            endIndent: 20,
-            height: 0,
-            color: Colors.grey.withValues(alpha: 0.1),
-          );
           return SliverList.separated(
             itemCount: response.length,
             itemBuilder: (context, index) {
@@ -146,7 +176,7 @@ class _WhisperPageState extends State<WhisperPage> {
                 onRemove: (talkerId) => _controller.onRemove(index, talkerId),
               );
             },
-            separatorBuilder: (context, index) => divider,
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
           );
         }
         return HttpError(onReload: _controller.onReload);
@@ -159,61 +189,90 @@ class _WhisperPageState extends State<WhisperPage> {
   }
 
   Widget _buildTopItems(ThemeData theme, EdgeInsets padding) {
+    final isDark = theme.brightness == Brightness.dark;
     return SliverPadding(
-      padding: EdgeInsets.only(left: padding.left, right: padding.right),
+      padding: EdgeInsets.fromLTRB(
+        padding.left + 12,
+        8,
+        padding.right + 12,
+        12,
+      ),
       sliver: SliverToBoxAdapter(
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          spacing: 8,
           children: List.generate(_controller.msgFeedTopItems.length, (index) {
             final item = _controller.msgFeedTopItems[index];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Obx(
-                      () {
-                        final count = _controller.unreadCounts[index];
-                        return Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(" $count "),
-                          alignment: Alignment.topRight,
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              shape: .circle,
-                              color: theme.colorScheme.onInverseSurface,
-                            ),
-                            child: Icon(
-                              item.icon,
-                              size: 20,
-                              color: theme.colorScheme.primary,
-                            ),
+            return Expanded(
+              child: LuminousGlassCard(
+                borderRadius: 16,
+                hoverScale: 1.02,
+                hoverLift: 2.0,
+                child: InkWell(
+                  borderRadius: const BorderRadius.all(Radius.circular(16)),
+                  onTap: () {
+                    if (!item.enabled) {
+                      SmartDialog.showToast('已禁用');
+                      return;
+                    }
+                    _controller.unreadCounts[index] = 0;
+                    Get.toNamed(item.route);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 4,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Obx(
+                          () {
+                            final count = _controller.unreadCounts[index];
+                            return Badge(
+                              isLabelVisible: count > 0,
+                              label: Text(" $count "),
+                              alignment: Alignment.topRight,
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: theme.colorScheme.primary.withValues(
+                                    alpha: isDark ? 0.16 : 0.10,
+                                  ),
+                                  border: Border.all(
+                                    color: theme.colorScheme.primary.withValues(
+                                      alpha: isDark ? 0.24 : 0.16,
+                                    ),
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Icon(
+                                  item.icon,
+                                  size: 20,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.name,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              onTap: () {
-                if (!item.enabled) {
-                  SmartDialog.showToast('已禁用');
-                  return;
-                }
-                _controller.unreadCounts[index] = 0;
-                Get.toNamed(item.route);
-              },
             );
           }),
         ),

@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io' show File;
@@ -102,20 +104,16 @@ class _WhisperDetailPageState
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: '设置',
+          GlassAppBarButton(
+            icon: Icons.settings_outlined,
+            iconSize: 19,
             onPressed: () => Get.to(
               WhisperLinkSettingPage(
                 talkerUid: _whisperDetailController.talkerId,
               ),
             ),
-            icon: Icon(
-              size: 22,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
         ],
       ),
       body: Padding(
@@ -168,15 +166,16 @@ class _WhisperDetailPageState
                   final isOwner =
                       item.senderUid.toInt() ==
                       _whisperDetailController.account.mid;
-                  return ChatItem(
-                    item: item,
-                    eInfos: _whisperDetailController.eInfos,
-                    onLongPress: () => onLongPress(index, item, isOwner),
-                    onSecondaryTapUp: PlatformUtils.isDesktop
-                        ? (e) =>
-                              _showMenu(e.globalPosition, index, item, isOwner)
-                        : null,
-                    isOwner: isOwner,
+                  return Builder(
+                    builder: (itemCtx) => ChatItem(
+                      item: item,
+                      eInfos: _whisperDetailController.eInfos,
+                      onLongPress: () => onLongPress(index, item, isOwner),
+                      onSecondaryTapUp: PlatformUtils.isDesktop
+                          ? (_) => _showMenu(itemCtx, index, item, isOwner)
+                          : null,
+                      isOwner: isOwner,
+                    ),
                   );
                 },
                 separatorBuilder: (context, index) =>
@@ -190,27 +189,27 @@ class _WhisperDetailPageState
     };
   }
 
-  void _showMenu(Offset offset, int index, Msg item, bool isOwner) {
-    showMenu(
-      context: context,
-      position: PageUtils.menuPosition(offset),
+  void _showMenu(BuildContext itemCtx, int index, Msg item, bool isOwner) {
+    showGlassActionMenu(
+      context: itemCtx,
       items: [
         if (isOwner)
-          PopupMenuItem(
-            height: 42,
+          GlassActionMenuItem(
+            label: '撤回',
+            icon: const Icon(Icons.undo_rounded),
             onTap: () => _whisperDetailController.sendMsg(
               message: '${item.msgKey}',
               onClearText: editController.clear,
               msgType: .EN_MSG_TYPE_DRAW_BACK,
               index: index,
             ),
-            child: const Text('撤回', style: TextStyle(fontSize: 14)),
           )
         else
-          PopupMenuItem(
-            height: 42,
+          GlassActionMenuItem(
+            label: '举报',
+            icon: const Icon(Icons.report_outlined),
+            color: theme.colorScheme.error,
             onTap: () => onReport(item),
-            child: const Text('举报', style: TextStyle(fontSize: 14)),
           ),
       ],
     );

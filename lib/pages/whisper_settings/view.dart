@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -63,6 +64,7 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
   }
 
   void onRedirect(
+    BuildContext anchorContext,
     ThemeData theme,
     int key,
     PbMap<int, Setting> response,
@@ -82,8 +84,10 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
       );
     } else if (item.redirect.hasWindowSelect()) {
       String? selected;
-      showDialog(
-        context: context,
+      showAnchoredGlassPopover(
+        context: anchorContext,
+        minWidth: 240,
+        maxWidth: 320,
         builder: (context) => GlassSimpleDialog(
           clipBehavior: Clip.hardEdge,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -154,30 +158,73 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
     ThemeData theme,
     LoadingState<PbMap<int, Setting>> loadingState,
   ) {
+    final isDark = theme.brightness == Brightness.dark;
     late final divider = Divider(
       height: 1,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+      indent: 14,
+      endIndent: 14,
+      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
     );
     return switch (loadingState) {
       Loading() => const SizedBox.shrink(),
       Success<PbMap<int, Setting>>(:final response) => Builder(
         builder: (context) {
           final keys = response.keys.toList()..sort();
-          return ListView.separated(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+          final pad = MediaQuery.viewPaddingOf(context);
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              pad.left + 12,
+              10,
+              pad.right + 12,
+              pad.bottom + 100,
             ),
-            itemCount: keys.length,
-            itemBuilder: (context, index) {
-              final key = keys[index];
-              final item = response[key]!;
-              return ImSettingsItem(
-                item: item,
-                onSet: () => onSet(key, response, item),
-                onRedirect: () => onRedirect(theme, key, response, item),
-              );
-            },
-            separatorBuilder: (context, index) => divider,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1A1B1F).withValues(alpha: 0.72)
+                    : Colors.white.withValues(alpha: 0.86),
+                borderRadius: const BorderRadius.all(Radius.circular(18)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Theme(
+                  data: theme.copyWith(
+                    listTileTheme: theme.listTileTheme.copyWith(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(11)),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int index = 0; index < keys.length; index++) ...[
+                        if (index > 0) divider,
+                        Builder(
+                          builder: (rowCtx) {
+                            final key = keys[index];
+                            final item = response[key]!;
+                            return ImSettingsItem(
+                              item: item,
+                              onSet: () => onSet(key, response, item),
+                              onRedirect: () =>
+                                  onRedirect(rowCtx, theme, key, response, item),
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
           );
         },
       ),

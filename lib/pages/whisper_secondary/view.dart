@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -46,30 +48,32 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
           Obx(() {
             final threeDotItems = _controller.threeDotItems.value;
             if (threeDotItems != null && threeDotItems.isNotEmpty) {
-              return PopupMenuButton(
-                itemBuilder: (context) {
-                  return threeDotItems
-                      .map(
-                        (e) => PopupMenuItem(
-                          onTap: () => e.type.action(
-                            context: context,
-                            controller: _controller,
-                            item: e,
+              return Builder(
+                builder: (btnCtx) => GlassAppBarButton(
+                  icon: Icons.more_vert_rounded,
+                  iconSize: 19,
+                  onPressed: () => showGlassActionMenu(
+                    context: btnCtx,
+                    items: threeDotItems
+                        .map(
+                          (e) => GlassActionMenuItem(
+                            label: e.title,
+                            icon: e.type.icon,
+                            onTap: () => e.type.action(
+                              context: context,
+                              controller: _controller,
+                              item: e,
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              e.type.icon,
-                              Text('  ${e.title}'),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList();
-                },
+                        )
+                        .toList(),
+                  ),
+                ),
               );
             }
             return const SizedBox.shrink();
           }),
+          const SizedBox(width: 5),
         ],
       ),
       body: refreshIndicator(
@@ -78,8 +82,11 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.viewPaddingOf(context).left + 12,
+                8,
+                MediaQuery.viewPaddingOf(context).right + 12,
+                MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(() => _buildBody(_controller.loadingState.value)),
             ),
@@ -101,12 +108,6 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
         );
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
-          final divider = Divider(
-            indent: 72,
-            endIndent: 20,
-            height: 0,
-            color: Colors.grey.withValues(alpha: 0.1),
-          );
           return SliverList.separated(
             itemCount: response.length,
             itemBuilder: (context, index) {
@@ -123,7 +124,7 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
                 onRemove: (talkerId) => _controller.onRemove(index, talkerId),
               );
             },
-            separatorBuilder: (context, index) => divider,
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
           );
         }
         return HttpError(onReload: _controller.onReload);

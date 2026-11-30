@@ -34,27 +34,60 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     );
   }
 
+  Widget _glassGroup(ThemeData theme, Widget child) {
+    final isDark = theme.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF1A1B1F).withValues(alpha: 0.72)
+            : Colors.white.withValues(alpha: 0.86),
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.06),
+          width: 0.8,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Theme(
+          data: theme.copyWith(
+            listTileTheme: theme.listTileTheme.copyWith(
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(11)),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final divider = Divider(
-      height: 12,
-      thickness: 12,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
-    );
+    final isDark = theme.brightness == Brightness.dark;
+    const divider = SizedBox(height: 10);
     final divider2 = Divider(
       height: 1,
-      indent: 16,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+      indent: 14,
+      endIndent: 14,
+      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
     );
+    final pad = MediaQuery.viewPaddingOf(context);
     return SimpleScaffold(
       appBar: AppBar(title: const Text('聊天设置')),
       body: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+        padding: EdgeInsets.fromLTRB(
+          pad.left + 12,
+          10,
+          pad.right + 12,
+          pad.bottom + 100,
         ),
         children: [
-          divider,
           Obx(
             () => _buildUserInfo(theme, divider, _controller.userState.value),
           ),
@@ -66,25 +99,38 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
               _controller.sessionSs.value,
             ),
           ),
-          Obx(
-            () {
-              if (_controller.sessionSs.value case Success(:final response)) {
-                return _buildBlockItem(response.followStatus == 128);
-              }
-              return const SizedBox.shrink();
-            },
-          ),
-          divider2,
-          ListTile(
-            dense: true,
-            onTap: _controller.report,
-            title: const Text('举报', style: TextStyle(fontSize: 14)),
-            trailing: Icon(
-              Icons.keyboard_arrow_right,
-              color: theme.colorScheme.outline,
+          _glassGroup(
+            theme,
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Obx(
+                  () {
+                    if (_controller.sessionSs.value
+                        case Success(:final response)) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildBlockItem(response.followStatus == 128),
+                          divider2,
+                        ],
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+                ListTile(
+                  dense: true,
+                  onTap: _controller.report,
+                  title: const Text('举报', style: TextStyle(fontSize: 14)),
+                  trailing: Icon(
+                    Icons.keyboard_arrow_right,
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+              ],
             ),
           ),
-          divider,
         ],
       ),
     );
@@ -117,12 +163,14 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
         response != null && response.isNotEmpty
             ? Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Builder(
-                    builder: (context) {
-                      final ImUserInfosData item = response.first;
-                      return ListTile(
+                  _glassGroup(
+                    theme,
+                    Builder(
+                      builder: (context) {
+                        final ImUserInfosData item = response.first;
+                        return ListTile(
                         onTap: () => Get.toNamed('/member?mid=${item.mid}'),
                         leading: PendantAvatar(
                           item.face,
@@ -159,7 +207,8 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                           color: theme.colorScheme.outline,
                         ),
                       );
-                    },
+                      },
+                    ),
                   ),
                   divider,
                 ],
@@ -185,10 +234,15 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
           );
           return Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (response.showPushSetting == 1)
-                ListTile(
+              _glassGroup(
+                theme,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (response.showPushSetting == 1) ...[
+                      ListTile(
                   dense: true,
                   onTap: () => _controller.setPush(response.pushSetting == 0),
                   title: const Text('接收消息推送', style: TextStyle(fontSize: 14)),
@@ -206,24 +260,28 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                     ),
                   ),
                 ),
-              divider2,
-              Obx(
-                () => ListTile(
-                  dense: true,
-                  onTap: _controller.setPin,
-                  title: const Text('置顶聊天', style: TextStyle(fontSize: 14)),
-                  trailing: Transform.scale(
-                    alignment: Alignment.centerRight,
-                    scale: 0.8,
-                    child: Switch(
-                      value: _controller.isPinned.value,
-                      onChanged: (value) => _controller.setPin(),
+                      divider2,
+                    ],
+                    Obx(
+                      () => ListTile(
+                        dense: true,
+                        onTap: _controller.setPin,
+                        title: const Text('置顶聊天', style: TextStyle(fontSize: 14)),
+                        trailing: Transform.scale(
+                          alignment: Alignment.centerRight,
+                          scale: 0.8,
+                          child: Switch(
+                            value: _controller.isPinned.value,
+                            onChanged: (value) => _controller.setPin(),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    divider2,
+                    Obx(() => _buildMuteItem(_controller.msgDnd.value)),
+                  ],
                 ),
               ),
-              divider2,
-              Obx(() => _buildMuteItem(_controller.msgDnd.value)),
               divider,
             ],
           );

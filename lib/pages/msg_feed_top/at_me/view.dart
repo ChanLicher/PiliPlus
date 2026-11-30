@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -36,19 +38,16 @@ class _AtMePageState extends State<AtMePage> {
       appBar: AppBar(
         title: const Text('@我的'),
         actions: [
-          IconButton(
+          GlassAppBarButton(
+            icon: Icons.settings_outlined,
+            iconSize: 19,
             onPressed: () => Get.to(
               const WhisperSettingsPage(
                 imSettingType: IMSettingType.SETTING_TYPE_OLD_AT_ME,
               ),
             ),
-            icon: Icon(
-              size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 6),
         ],
       ),
       body: refreshIndicator(
@@ -57,8 +56,11 @@ class _AtMePageState extends State<AtMePage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.viewPaddingOf(context).left + 12,
+                8,
+                MediaQuery.viewPaddingOf(context).right + 12,
+                MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(
                 () => _buildBody(theme, _atMeController.loadingState.value),
@@ -102,8 +104,19 @@ class _AtMePageState extends State<AtMePage> {
                     title: const Text('确定删除该通知?'),
                     onConfirm: () => _atMeController.onRemove(item.id!, index),
                   );
-                  return ListTile(
-                    safeArea: true,
+                  return LuminousGlassCard(
+                    borderRadius: 16,
+                    hoverScale: 1.008,
+                    hoverLift: 1.5,
+                    child: ListTile(
+                    safeArea: false,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
                     onTap: () {
                       String? nativeUri = item.item?.nativeUri;
                       if (nativeUri == null ||
@@ -176,9 +189,10 @@ class _AtMePageState extends State<AtMePage> {
                             ),
                           )
                         : null,
+                    ),
                   );
                 },
-                separatorBuilder: (context, index) => divider,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
               )
             : HttpError(onReload: _atMeController.onReload),
       Error(:final errMsg) => HttpError(

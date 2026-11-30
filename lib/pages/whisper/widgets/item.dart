@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:convert';
 
@@ -74,112 +76,69 @@ class WhisperSessionItem extends StatelessWidget {
         : null;
 
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-    return ListTile(
-      safeArea: true,
-      tileColor: item.isPinned
-          ? theme.colorScheme.onInverseSurface.withValues(
-              alpha: theme.isDark ? 0.4 : 0.8,
-            )
-          : null,
-      onLongPress: () => showDialog(
-        context: context,
-        builder: (_) => GlassSimpleDialog(
-          clipBehavior: .hardEdge,
-          contentPadding: const .symmetric(vertical: 12),
-          children: [
-            DialogOption(
-              onPressed: () {
-                Get.back();
-                onSetTop(item.isPinned, item.id);
-              },
-              child: Text(item.isPinned ? '移除置顶' : '置顶'),
-            ),
-            if (item.id.privateId.hasTalkerUid()) ...[
-              if (kDebugMode || item.hasUnread())
-                DialogOption(
-                  onPressed: () {
-                    Get.back();
-                    _updateAck(context);
-                  },
-                  child: const Text('标为已读'),
-                ),
-              DialogOption(
-                onPressed: () {
-                  Get.back();
-                  onSetMute(item.isMuted, item.id.privateId.talkerUid);
-                },
-                child: Text('${item.isMuted ? '关闭' : '开启'}免打扰'),
-              ),
-              DialogOption(
-                onPressed: () {
-                  Get.back();
-                  showConfirmDialog(
-                    context: context,
-                    title: const Text('确定删除该对话？'),
-                    onConfirm: () =>
-                        onRemove(item.id.privateId.talkerUid.toInt()),
-                  );
-                },
-                child: const Text('删除'),
-              ),
-            ],
-          ],
+    void showItemMenu(BuildContext itemCtx) => showGlassActionMenu(
+      context: itemCtx,
+      items: [
+        GlassActionMenuItem(
+          label: item.isPinned ? '移除置顶' : '置顶',
+          icon: Icon(
+            item.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+          ),
+          onTap: () => onSetTop(item.isPinned, item.id),
         ),
-      ),
-      onSecondaryTapUp: PlatformUtils.isDesktop
-          ? (details) => showMenu(
+        if (item.id.privateId.hasTalkerUid()) ...[
+          if (kDebugMode || item.hasUnread())
+            GlassActionMenuItem(
+              label: '标为已读',
+              icon: const Icon(Icons.mark_chat_read_outlined),
+              onTap: () => _updateAck(context),
+            ),
+          GlassActionMenuItem(
+            label: '${item.isMuted ? '关闭' : '开启'}免打扰',
+            icon: Icon(
+              item.isMuted
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
+            ),
+            onTap: () => onSetMute(item.isMuted, item.id.privateId.talkerUid),
+          ),
+          GlassActionMenuItem(
+            label: '删除',
+            icon: const Icon(Icons.delete_outline_rounded),
+            color: theme.colorScheme.error,
+            onTap: () => showConfirmDialog(
               context: context,
-              position: PageUtils.menuPosition(details.globalPosition),
-              items: <PopupMenuEntry<Never>>[
-                PopupMenuItem(
-                  height: 42,
-                  onTap: () => onSetTop(item.isPinned, item.id),
-                  child: Text(item.isPinned ? '移除置顶' : '置顶'),
-                ),
-                if (item.id.privateId.hasTalkerUid()) ...[
-                  if (kDebugMode || item.hasUnread())
-                    PopupMenuItem(
-                      height: 42,
-                      onTap: () => _updateAck(context),
-                      child: const Text('标为已读'),
-                    ),
-                  // if (kDebugMode)
-                  //   PopupMenuItem(
-                  //     height: 42,
-                  //     onTap: () {
-                  //       item.unread = Unread(
-                  //         style: .UNREAD_STYLE_NUMBER,
-                  //         number: .ONE,
-                  //       );
-                  //       (context as Element).markNeedsBuild();
-                  //     },
-                  //     child: const Text('标为未读'),
-                  //   ),
-                  PopupMenuItem(
-                    height: 42,
-                    onTap: () =>
-                        onSetMute(item.isMuted, item.id.privateId.talkerUid),
-                    child: Text('${item.isMuted ? '关闭' : '开启'}免打扰'),
-                  ),
-                  const PopupMenuDivider(height: 10),
-                  PopupMenuItem(
-                    height: 42,
-                    onTap: () => showConfirmDialog(
-                      context: context,
-                      title: const Text('确定删除该对话？'),
-                      onConfirm: () =>
-                          onRemove(item.id.privateId.talkerUid.toInt()),
-                    ),
-                    child: Text(
-                      '删除',
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ),
-                ],
-              ],
-            )
-          : null,
+              title: const Text('确定删除该对话？'),
+              onConfirm: () => onRemove(item.id.privateId.talkerUid.toInt()),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    return Builder(
+      builder: (itemCtx) => LuminousGlassCard(
+        borderRadius: 16,
+        hoverScale: 1.008,
+        hoverLift: 1.5,
+        backgroundColor: item.isPinned
+            ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.14 : 0.08)
+            : null,
+        child: ListTile(
+          safeArea: false,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 2,
+          ),
+          onLongPress: () => showItemMenu(itemCtx),
+          onSecondaryTapUp: PlatformUtils.isDesktop
+              ? (_) => showItemMenu(itemCtx)
+              : null,
       onTap: () {
         if (item.hasUnread()) {
           item.clearUnread();
@@ -362,6 +321,8 @@ class WhisperSessionItem extends StatelessWidget {
                   : null,
             ),
         ],
+      ),
+        ),
       ),
     );
   }
