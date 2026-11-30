@@ -245,11 +245,15 @@ class _LikeMePageState extends State<LikeMePage> {
 
     return Builder(
       builder: (itemCtx) => LuminousGlassCard(
-        borderRadius: 16,
+        margin: EdgeInsets.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         hoverScale: 1.008,
-        hoverLift: 1.5,
+        hoverLiftY: -0.008,
         child: ListTile(
           safeArea: false,
+          tileColor: item.isPinned
+              ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.14 : 0.08)
+              : null,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),

@@ -100,7 +100,9 @@ class _VideoCardHState extends State<VideoCardH> {
         ),
         child: MouseRegion(
           onHover: (e) {
-            if (e.kind == PointerDeviceKind.mouse && !_hovered.value) {
+            if (e.kind == PointerDeviceKind.mouse &&
+                e.delta != Offset.zero &&
+                !_hovered.value) {
               _hovered.value = true;
             }
           },
@@ -199,8 +201,9 @@ class _VideoCardHState extends State<VideoCardH> {
                   },
                 );
               },
-              child: ClipRRect(
-                borderRadius: radius,
+              child: RepaintBoundary(
+                child: ClipRRect(
+                  borderRadius: radius,
                 child: Material(
                   type: .transparency,
                   child: Stack(
@@ -252,6 +255,7 @@ class _VideoCardHState extends State<VideoCardH> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

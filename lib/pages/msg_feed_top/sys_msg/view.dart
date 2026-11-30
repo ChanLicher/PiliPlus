@@ -94,9 +94,10 @@ class _SysMsgPageState extends State<SysMsgPage> {
                     onConfirm: () => _sysMsgController.onRemove(item.id, index),
                   );
                   return LuminousGlassCard(
-                    borderRadius: 16,
+                    margin: EdgeInsets.zero,
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
                     hoverScale: 1.008,
-                    hoverLift: 1.5,
+                    hoverLiftY: -0.008,
                     child: ListTile(
                     safeArea: false,
                     shape: const RoundedRectangleBorder(

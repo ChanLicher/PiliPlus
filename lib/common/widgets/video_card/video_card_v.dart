@@ -203,6 +203,7 @@ class _VideoCardVState extends State<VideoCardV>
     Widget card = Card(
       clipBehavior: Clip.hardEdge,
       child: InkWell(
+        hoverColor: Colors.transparent,
         onTap: onPushDetail,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -263,23 +264,16 @@ class _VideoCardVState extends State<VideoCardV>
           },
           child: ListenableBuilder(
             listenable: Listenable.merge([_pressed, _hovered]),
-            child: contentStack,
+            child: RepaintBoundary(child: contentStack),
             builder: (_, child) {
               final pressed = _pressed.value;
               final hovered = _hovered.value;
-              final targetScale = pressed ? 0.965 : (hovered ? 1.028 : 1.0);
-              return AnimatedSlide(
-                offset: (!pressed && hovered)
-                    ? const Offset(0, -0.012)
-                    : Offset.zero,
-                duration: const Duration(milliseconds: 180),
+              final targetScale = pressed ? 0.965 : (hovered ? 1.022 : 1.0);
+              return AnimatedScale(
+                scale: targetScale,
+                duration: Duration(milliseconds: pressed ? 110 : 170),
                 curve: Curves.easeOutCubic,
-                child: AnimatedScale(
-                  scale: targetScale,
-                  duration: Duration(milliseconds: pressed ? 110 : 200),
-                  curve: pressed ? Curves.easeOutCubic : Curves.easeOutBack,
-                  child: child,
-                ),
+                child: child,
               );
             },
           ),

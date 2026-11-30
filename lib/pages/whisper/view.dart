@@ -204,9 +204,10 @@ class _WhisperPageState extends State<WhisperPage> {
             final item = _controller.msgFeedTopItems[index];
             return Expanded(
               child: LuminousGlassCard(
-                borderRadius: 16,
+                margin: EdgeInsets.zero,
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
                 hoverScale: 1.02,
-                hoverLift: 2.0,
+                hoverLiftY: -0.014,
                 child: InkWell(
                   borderRadius: const BorderRadius.all(Radius.circular(16)),
                   onTap: () {

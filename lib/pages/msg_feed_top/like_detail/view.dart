@@ -102,9 +102,10 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
   Widget _buildCard(MsgLikeDetailCard card) {
     return SliverToBoxAdapter(
       child: LuminousGlassCard(
-        borderRadius: 16,
+        margin: EdgeInsets.zero,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         hoverScale: 1.008,
-        hoverLift: 1.5,
+        hoverLiftY: -0.008,
         child: ListTile(
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -126,9 +127,10 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
 
   Widget _buildItem(ThemeData theme, MsgLikeDetailItem item) {
     return LuminousGlassCard(
-      borderRadius: 16,
+      margin: EdgeInsets.zero,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
       hoverScale: 1.008,
-      hoverLift: 1.5,
+      hoverLiftY: -0.008,
       child: ListTile(
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),
