@@ -123,8 +123,8 @@ void _releaseSnapshotSlot() {
   if (_activeSnapshots > 0) _activeSnapshots--;
 }
 
-/// 新页面压上来时下层页面（首页）下沉的缩放幅度
-const double _belowPageSinkScale = 0.06;
+/// 打开视频时下层页面以被点击卡片为中心向外径向推开的扩张幅度
+const double _belowPagePushScale = 0.14;
 
 /// 下层页面（首页）的快照持有策略：
 /// - false（默认，保持原行为）：整个播放页驻留期都持有整屏快照，返回时复用
@@ -303,10 +303,19 @@ class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
   final _entryReady = Completer<bool>();
   Object? get _entryTag => (settings.arguments as Map?)?['heroTag'];
 
+  /// 被点击视频卡片在屏幕上的初始矩形，供下层页面做以卡片为原点的径向推开动画
+  Rect? sourceCardRect;
+
   @override
   void install() {
     super.install();
     if (_entryTag case final tag?) {
+      if (hasPendingVideoCardTransition(tag)) {
+        final box = _pendingVideoTransition!.box.target;
+        if (box != null && box.attached && box.hasSize) {
+          sourceCardRect = box.localToGlobal(Offset.zero) & box.size;
+        }
+      }
       // [fix] 同一 tag 若已有上一个等待者（快速返回后立刻重入同一张卡片），
       // 先把它完成，避免其 future 悬空、Completer 无法回收。
       final previous = _enteringVideoPages[tag];
@@ -643,8 +652,26 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
             : (widget.animation.status == AnimationStatus.reverse
                   ? 1 - _closeCurve.transform(1 - value)
                   : _openCurve.transform(value));
+        final viewportSize = MediaQuery.sizeOf(context);
+        Alignment anchor = Alignment.center;
+        final cardRect = widget.route.sourceCardRect;
+        if (cardRect != null && !viewportSize.isEmpty) {
+          anchor = Alignment(
+            ((cardRect.center.dx / viewportSize.width) * 2 - 1).clamp(
+              -0.85,
+              0.85,
+            ),
+            ((cardRect.center.dy / viewportSize.height) * 2 - 1).clamp(
+              -0.85,
+              0.85,
+            ),
+          );
+        }
         return Transform.scale(
-          scale: widget.route.heroDisabled ? 1 : 1 - _belowPageSinkScale * t,
+          alignment: anchor,
+          scale: widget.route.heroDisabled
+              ? 1.0
+              : 1.0 + _belowPagePushScale * t,
           child: _cappedSnapshot(context, _controller, child!),
         );
       },
