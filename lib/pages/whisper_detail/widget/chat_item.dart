@@ -81,6 +81,7 @@ class ChatItem extends StatelessWidget {
         msgType == MsgType.EN_MSG_TYPE_PICTURE_CARD.value ||
         msgType == 16;
 
+    final isDark = theme.brightness == Brightness.dark;
     if (!isSystem) {
       final isPic = msgType == MsgType.EN_MSG_TYPE_PIC.value; // 图片
       child = Row(
@@ -92,21 +93,42 @@ class ChatItem extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 300.0),
             decoration: BoxDecoration(
               color: isOwner
-                  ? theme.colorScheme.secondaryContainer
-                  : theme.colorScheme.onInverseSurface,
+                  ? theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.28 : 0.14,
+                    )
+                  : (isDark
+                        ? const Color(0xFF1E2025).withValues(alpha: 0.90)
+                        : Colors.white.withValues(alpha: 0.92)),
               borderRadius: isOwner
                   ? const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(18),
+                      bottomLeft: Radius.circular(18),
                       bottomRight: Radius.circular(6),
                     )
                   : const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(18),
                       bottomLeft: Radius.circular(6),
-                      bottomRight: Radius.circular(16),
+                      bottomRight: Radius.circular(18),
                     ),
+              border: Border.all(
+                color: isOwner
+                    ? theme.colorScheme.primary.withValues(
+                        alpha: isDark ? 0.36 : 0.22,
+                      )
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.11)
+                          : Colors.black.withValues(alpha: 0.06)),
+                width: 0.8,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             padding: isPic
                 ? const EdgeInsets.only(top: 8, bottom: 6, left: 8, right: 8)
@@ -148,11 +170,25 @@ class ChatItem extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 18),
-          child: Text(
-            DateFormatUtils.chatFormat(item.timestamp.toInt()),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.outline),
+          padding: const EdgeInsets.only(top: 6, bottom: 14),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: (isDark ? Colors.white : Colors.black).withValues(
+                alpha: isDark ? 0.06 : 0.04,
+              ),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              child: Text(
+                DateFormatUtils.chatFormat(item.timestamp.toInt()),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+            ),
           ),
         ),
         GestureDetector(
@@ -304,12 +340,28 @@ class ChatItem extends StatelessWidget {
   }
 
   Widget msgType_16(ThemeData theme, content, Color textColor) {
+    final isDark = theme.brightness == Brightness.dark;
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
         decoration: BoxDecoration(
-          color: theme.colorScheme.onInverseSurface,
+          color: isDark
+              ? const Color(0xFF1E2025).withValues(alpha: 0.90)
+              : Colors.white.withValues(alpha: 0.92),
           borderRadius: const BorderRadius.all(Radius.circular(16)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.black.withValues(alpha: 0.06),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -415,13 +467,29 @@ class ChatItem extends StatelessWidget {
       attachMsg = content['attach_msg']?['content'];
     } catch (_) {}
 
+    final isDark = theme.brightness == Brightness.dark;
     return Center(
       child: Container(
         clipBehavior: Clip.hardEdge,
         constraints: const BoxConstraints(maxWidth: 400.0),
         decoration: BoxDecoration(
-          borderRadius: Style.mdRadius,
-          color: theme.colorScheme.onInverseSurface,
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          color: isDark
+              ? const Color(0xFF1E2025).withValues(alpha: 0.90)
+              : Colors.white.withValues(alpha: 0.92),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.black.withValues(alpha: 0.06),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: LayoutBuilder(
           builder: (_, constrains) {
@@ -751,12 +819,28 @@ class ChatItem extends StatelessWidget {
       return null;
     }
 
+    final isDark = theme.brightness == Brightness.dark;
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
         decoration: BoxDecoration(
-          color: theme.colorScheme.onInverseSurface,
+          color: isDark
+              ? const Color(0xFF1E2025).withValues(alpha: 0.90)
+              : Colors.white.withValues(alpha: 0.92),
           borderRadius: const BorderRadius.all(Radius.circular(16)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.black.withValues(alpha: 0.06),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         padding: const EdgeInsets.all(12),
         child: Column(

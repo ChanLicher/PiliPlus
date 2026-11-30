@@ -186,16 +186,47 @@ Widget _replyItemLayout({
   }
 
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  return Material(
-    type: MaterialType.transparency,
-    child: InkWell(
-      hoverColor: (isDark ? Colors.white : Colors.black).withValues(
-        alpha: 0.035,
+  const threadedRadius = BorderRadius.all(Radius.circular(14));
+  return RepaintBoundary(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(10, 3, 10, 3),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.055)
+              : Colors.white.withValues(alpha: 0.84),
+          borderRadius: threadedRadius,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.92),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: threadedRadius,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: threadedRadius,
+              hoverColor: (isDark ? Colors.white : Colors.black).withValues(
+                alpha: 0.035,
+              ),
+              onTap: onTap,
+              onLongPress: onLongPress,
+              onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+              child: child,
+            ),
+          ),
+        ),
       ),
-      onTap: onTap,
-      onLongPress: onLongPress,
-      onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-      child: child,
     ),
   );
 }

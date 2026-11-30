@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
@@ -170,7 +171,7 @@ class _WhisperDetailPageState
                     builder: (itemCtx) => ChatItem(
                       item: item,
                       eInfos: _whisperDetailController.eInfos,
-                      onLongPress: () => onLongPress(index, item, isOwner),
+                      onLongPress: () => onLongPress(itemCtx, index, item, isOwner),
                       onSecondaryTapUp: PlatformUtils.isDesktop
                           ? (_) => _showMenu(itemCtx, index, item, isOwner)
                           : null,
@@ -227,84 +228,99 @@ class _WhisperDetailPageState
     );
   }
 
-  void onLongPress(int index, Msg item, bool isOwner) {
+  void onLongPress(BuildContext itemCtx, int index, Msg item, bool isOwner) {
     Feedback.forLongPress(context);
-    showDialog(
-      context: context,
-      builder: (context) => GlassAlertDialog(
-        clipBehavior: Clip.hardEdge,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        content: isOwner
-            ? ListTile(
-                onTap: () {
-                  Get.back();
-                  _whisperDetailController.sendMsg(
-                    message: '${item.msgKey}',
-                    onClearText: editController.clear,
-                    msgType: .EN_MSG_TYPE_DRAW_BACK,
-                    index: index,
-                  );
-                },
-                dense: true,
-                title: const Text('撤回', style: TextStyle(fontSize: 14)),
-              )
-            : ListTile(
-                onTap: () {
-                  Get.back();
-                  onReport(item);
-                },
-                dense: true,
-                title: const Text('举报', style: TextStyle(fontSize: 14)),
-              ),
-      ),
-    );
+    _showMenu(itemCtx, index, item, isOwner);
   }
 
   Widget _buildInputView(Color containerColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: containerColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          IconButton(
-            onPressed: () =>
-                updatePanelType(panelType.value == .emoji ? .keyboard : .emoji),
-            icon: const Icon(Icons.emoji_emotions),
-            tooltip: '表情',
-          ),
-          Expanded(
-            child: RichTextField(
-              key: key,
-              focusNode: focusNode,
-              controller: editController,
-              minLines: 1,
-              maxLines: 4,
-              onChanged: onChanged,
-              onSubmitted: onSubmitted,
-              textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(
-                filled: true,
-                hintText: '发个消息聊聊呗~',
-                fillColor: theme.colorScheme.surface,
-                border: const OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.all(Radius.circular(6)),
-                  gapPadding: 0,
-                ),
-                contentPadding: const EdgeInsets.all(10),
+    final isDark = theme.brightness == Brightness.dark;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF1A1B1F).withValues(alpha: 0.84)
+                : Colors.white.withValues(alpha: 0.88),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border: Border(
+              top: BorderSide(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.black.withValues(alpha: 0.06),
+                width: 0.8,
               ),
-              // inputFormatters: [LengthLimitingTextInputFormatter(500)],
             ),
           ),
-          Obx(
-            () {
-              final enablePublish = this.enablePublish.value;
-              return IconButton(
-                onPressed: () async {
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: 8,
+            children: [
+              GlassAppBarButton(
+                icon: Icons.emoji_emotions_outlined,
+                iconSize: 20,
+                onPressed: () => updatePanelType(
+                  panelType.value == .emoji ? .keyboard : .emoji,
+                ),
+              ),
+              Expanded(
+                child: RichTextField(
+                  key: key,
+                  focusNode: focusNode,
+                  controller: editController,
+                  minLines: 1,
+                  maxLines: 4,
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    filled: true,
+                    hintText: '发个消息聊聊呗~',
+                    fillColor: isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : Colors.black.withValues(alpha: 0.045),
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                      gapPadding: 0,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.10)
+                            : Colors.black.withValues(alpha: 0.06),
+                        width: 0.8,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(18)),
+                      gapPadding: 0,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.55),
+                        width: 1.0,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(18)),
+                      gapPadding: 0,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
+                  ),
+                ),
+              ),
+              Obx(
+                () {
+                  final enablePublish = this.enablePublish.value;
+                  return GlassAppBarButton(
+                    icon: enablePublish
+                        ? Icons.send_rounded
+                        : Icons.add_photo_alternate_outlined,
+                    iconSize: 19,
+                    onPressed: () async {
                   if (enablePublish) {
                     _whisperDetailController.sendMsg(
                       message: editController.rawText,
@@ -363,16 +379,12 @@ class _WhisperDetailPageState
                     }
                   }
                 },
-                icon: Icon(
-                  enablePublish
-                      ? Icons.send
-                      : Icons.add_photo_alternate_outlined,
-                ),
-                tooltip: enablePublish ? '发送' : '图片',
-              );
-            },
+                  );
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
