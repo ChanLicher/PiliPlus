@@ -1,4 +1,6 @@
 import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -17,7 +19,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 水平布局
-class VideoCardHMemberVideo extends StatelessWidget {
+class VideoCardHMemberVideo extends StatefulWidget {
   const VideoCardHMemberVideo({
     super.key,
     required this.videoItem,
@@ -31,6 +33,34 @@ class VideoCardHMemberVideo extends StatelessWidget {
   final String? fromViewAid;
 
   @override
+  State<VideoCardHMemberVideo> createState() => _VideoCardHMemberVideoState();
+}
+
+class _VideoCardHMemberVideoState extends State<VideoCardHMemberVideo> {
+  final GlobalKey _cardKey = GlobalKey();
+  bool _pushing = false;
+
+  SpaceArchiveItem get videoItem => widget.videoItem;
+  VoidCallback? get onTap => widget.onTap;
+  dynamic get bvid => widget.bvid;
+  String? get fromViewAid => widget.fromViewAid;
+
+  bool get _isNormalVideo =>
+      onTap == null &&
+      videoItem.isPgc != true &&
+      videoItem.isPugv != true &&
+      Pref.enableHeroCoverAnimation;
+
+  String get _heroTag =>
+      'member_video_h_${identityHashCode(this)}_${videoItem.bvid ?? videoItem.param}';
+
+  @override
+  void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     void onLongPress() => imageSaveDialog(
@@ -39,7 +69,11 @@ class VideoCardHMemberVideo extends StatelessWidget {
       bvid: videoItem.bvid,
     );
     final isDark = theme.brightness == Brightness.dark;
-    return LuminousGlassCard(
+    final cardSurface = isDark
+        ? const Color(0xFF191A1D)
+        : const Color(0xFFFFFFFF);
+    final Widget card = LuminousGlassCard(
+      margin: EdgeInsets.zero,
       child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -49,30 +83,47 @@ class VideoCardHMemberVideo extends StatelessWidget {
                   onTap:
                       onTap ??
                       () {
-                  final isPgc = videoItem.isPgc == true;
-                  final isPugv = videoItem.isPugv == true;
-                  if ((isPgc || isPugv) && videoItem.uri?.isNotEmpty == true) {
-                    if (PageUtils.viewPgcFromUri(
-                      videoItem.uri!,
-                      isPgc: isPgc,
-                    )) {
+                  if (_pushing) return;
+                  _pushing = true;
+                  try {
+                    final isPgc = videoItem.isPgc == true;
+                    final isPugv = videoItem.isPugv == true;
+                    if ((isPgc || isPugv) && videoItem.uri?.isNotEmpty == true) {
+                      if (PageUtils.viewPgcFromUri(
+                        videoItem.uri!,
+                        isPgc: isPgc,
+                      )) {
+                        return;
+                      }
+                    }
+                    if (videoItem.bvid == null || videoItem.cid == null) {
                       return;
                     }
+                    final useHero =
+                        _isNormalVideo && !isVideoPageTransitionActive(_heroTag);
+                    if (useHero) {
+                      prepareVideoCardTransition(
+                        _heroTag,
+                        _cardKey.currentContext ?? context,
+                      );
+                    }
+                    bool isVertical = false;
+                    if (videoItem.uri case final uri?) {
+                      isVertical = uri.isVerticalFromUri;
+                    }
+                    PageUtils.toVideoPage(
+                      bvid: videoItem.bvid,
+                      cid: videoItem.cid!,
+                      cover: videoItem.cover,
+                      title: videoItem.title,
+                      isVertical: isVertical,
+                      heroTag: useHero ? _heroTag : null,
+                    );
+                  } finally {
+                    Future.delayed(const Duration(milliseconds: 500), () {
+                      if (mounted) _pushing = false;
+                    });
                   }
-                  if (videoItem.bvid == null || videoItem.cid == null) {
-                    return;
-                  }
-                  bool isVertical = false;
-                  if (videoItem.uri case final uri?) {
-                    isVertical = uri.isVerticalFromUri;
-                  }
-                  PageUtils.toVideoPage(
-                    bvid: videoItem.bvid,
-                    cid: videoItem.cid!,
-                    cover: videoItem.cover,
-                    title: videoItem.title,
-                    isVertical: isVertical,
-                  );
                 },
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -206,6 +257,18 @@ class VideoCardHMemberVideo extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3.5),
+      child: _isNormalVideo
+          ? VideoCardHero(
+              key: _cardKey,
+              tag: _heroTag,
+              surfaceColor: cardSurface,
+              cornerRadius: 14,
+              child: card,
+            )
+          : card,
     );
   }
 

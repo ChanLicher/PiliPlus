@@ -1,4 +1,7 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/luminous_glass_card.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -14,7 +17,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 收藏视频卡片 - 水平布局
-class SubVideoCardH extends StatelessWidget {
+class SubVideoCardH extends StatefulWidget {
   final SubDetailItemModel videoItem;
   final int? searchType;
 
@@ -25,34 +28,78 @@ class SubVideoCardH extends StatelessWidget {
   });
 
   @override
+  State<SubVideoCardH> createState() => _SubVideoCardHState();
+}
+
+class _SubVideoCardHState extends State<SubVideoCardH> {
+  final GlobalKey _cardKey = GlobalKey();
+  bool _pushing = false;
+
+  SubDetailItemModel get videoItem => widget.videoItem;
+
+  bool get _enableHero => Pref.enableHeroCoverAnimation;
+
+  String get _heroTag =>
+      'sub_video_h_${identityHashCode(this)}_${videoItem.bvid ?? videoItem.id}';
+
+  @override
+  void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardSurface = isDark
+        ? const Color(0xFF191A1D)
+        : const Color(0xFFFFFFFF);
     void onLongPress() => imageSaveDialog(
       title: videoItem.title,
       cover: videoItem.cover,
       bvid: videoItem.bvid,
     );
-    return Material(
-      type: MaterialType.transparency,
+    final Widget card = LuminousGlassCard(
+      margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () async {
-          final res = await SearchHttp.ab2cWithDimension(bvid: videoItem.bvid);
-          final cid = res?.cid;
-          if (cid != null) {
-            PageUtils.toVideoPage(
+          if (_pushing) return;
+          _pushing = true;
+          try {
+            final useHero =
+                _enableHero && !isVideoPageTransitionActive(_heroTag);
+            if (useHero) {
+              prepareVideoCardTransition(
+                _heroTag,
+                _cardKey.currentContext ?? context,
+              );
+            }
+            final res = await SearchHttp.ab2cWithDimension(
               bvid: videoItem.bvid,
-              cid: cid,
-              cover: videoItem.cover,
-              title: videoItem.title,
-              dimension: res!.dimension,
             );
+            final cid = res?.cid;
+            if (cid != null) {
+              PageUtils.toVideoPage(
+                bvid: videoItem.bvid,
+                cid: cid,
+                cover: videoItem.cover,
+                title: videoItem.title,
+                dimension: res!.dimension,
+                heroTag: useHero ? _heroTag : null,
+              );
+            }
+          } finally {
+            Future.delayed(const Duration(milliseconds: 500), () {
+              if (mounted) _pushing = false;
+            });
           }
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Style.safeSpace,
-            vertical: 5,
+            horizontal: 8,
+            vertical: 6,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,6 +137,21 @@ class SubVideoCardH extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Style.safeSpace,
+        vertical: 3.5,
+      ),
+      child: _enableHero
+          ? VideoCardHero(
+              key: _cardKey,
+              tag: _heroTag,
+              surfaceColor: cardSurface,
+              cornerRadius: 14,
+              child: card,
+            )
+          : card,
     );
   }
 
