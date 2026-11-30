@@ -251,9 +251,6 @@ class _LikeMePageState extends State<LikeMePage> {
         hoverLiftY: -0.008,
         child: ListTile(
           safeArea: false,
-          tileColor: item.isPinned
-              ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.14 : 0.08)
-              : null,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
