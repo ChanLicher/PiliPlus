@@ -40,11 +40,8 @@ class _SliderDialogState extends State<SliderDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: AnchoredPopoverScope.isAnchored(context) ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: ConstrainedBox(
+    final anchored = AnchoredPopoverScope.isAnchored(context);
+    final content = ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(22)),
@@ -117,7 +114,18 @@ class _SliderDialogState extends State<SliderDialog> {
             ),
           ),
         ),
-      ),
+      );
+    if (anchored) {
+      return Material(
+        type: MaterialType.transparency,
+        child: content,
+      );
+    }
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: content,
     );
   }
 }

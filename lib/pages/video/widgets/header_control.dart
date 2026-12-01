@@ -510,8 +510,54 @@ class HeaderControlState extends State<HeaderControl>
   /// 设置面板
   void showSettingSheet() {
     showBottomSheet(
+      maxWidth: 284,
       (context, setState) {
         final theme = Theme.of(context);
+
+        final List<Widget> actionChips = [
+          Obx(
+            () => ActionRowLineItem(
+              text: '左右翻转',
+              iconData: Icons.flip,
+              onTap: plPlayerController.flipX.toggle,
+              selectStatus: plPlayerController.flipX.value,
+            ),
+          ),
+          Obx(
+            () => ActionRowLineItem(
+              text: '上下翻转',
+              iconData: CustomIcons.flip_rotate_90,
+              onTap: plPlayerController.flipY.toggle,
+              selectStatus: plPlayerController.flipY.value,
+            ),
+          ),
+          if ((isFileSource &&
+                  !(plPlayerController.dataSource as FileSource).isMp4) ||
+              (!isFileSource && videoDetailCtr.audioUrl?.isNotEmpty == true))
+            Obx(
+              () {
+                final onlyPlayAudio = plPlayerController.onlyPlayAudio.value;
+                return ActionRowLineItem(
+                  iconData: Icons.headphones,
+                  onTap: () {
+                    plPlayerController.onlyPlayAudio.value = !onlyPlayAudio;
+                    widget.videoDetailCtr.playerInit();
+                  },
+                  text: '听视频',
+                  selectStatus: onlyPlayAudio,
+                );
+              },
+            ),
+          if (PlatformUtils.isMobile)
+            Obx(
+              () => ActionRowLineItem(
+                iconData: Icons.play_circle_outline,
+                onTap: plPlayerController.setContinuePlayInBackground,
+                text: '后台播放',
+                selectStatus: plPlayerController.continuePlayInBackground.value,
+              ),
+            ),
+        ];
 
         return Padding(
           padding: const EdgeInsets.all(12),
@@ -530,27 +576,33 @@ class HeaderControlState extends State<HeaderControl>
                   title: const Text('添加至「稍后再看」', style: titleStyle),
                 ),
                 if (videoDetailCtr.epId == null)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.showNoteList(context);
-                    },
-                    leading: const Icon(Icons.note_alt_outlined, size: 20),
-                    title: const Text('查看笔记', style: titleStyle),
+                  Builder(
+                    builder: (itemCtx) => ListTile(
+                      dense: true,
+                      onTap: () => videoDetailCtr.showNoteList(
+                        itemCtx,
+                        anchorContext: itemCtx,
+                        openToLeft: true,
+                      ),
+                      leading: const Icon(Icons.note_alt_outlined, size: 20),
+                      title: const Text('查看笔记', style: titleStyle),
+                    ),
                   ),
                 if (!isFileSource)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.onDownload(this.context);
-                    },
-                    leading: const Icon(
-                      MdiIcons.folderDownloadOutline,
-                      size: 20,
+                  Builder(
+                    builder: (itemCtx) => ListTile(
+                      dense: true,
+                      onTap: () => videoDetailCtr.onDownload(
+                        itemCtx,
+                        anchorContext: itemCtx,
+                        openToLeft: true,
+                      ),
+                      leading: const Icon(
+                        MdiIcons.folderDownloadOutline,
+                        size: 20,
+                      ),
+                      title: const Text('离线缓存', style: titleStyle),
                     ),
-                    title: const Text('离线缓存', style: titleStyle),
                   ),
                 if (widget.videoDetailCtr.cover.value.isNotEmpty)
                   ListTile(
@@ -689,74 +741,46 @@ class HeaderControlState extends State<HeaderControl>
                       },
                     ),
                   ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    spacing: 10,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    spacing: 8,
                     children: [
-                      if (PlatformUtils.isDesktop) ...[
-                        ActionIconItem(
-                          tooltip: '向左旋转',
-                          onTap: () => videoDetailCtr.rotate = videoDetailCtr
-                              .calcRotate(-90),
-                          iconData: Icons.rotate_left,
+                      if (PlatformUtils.isDesktop)
+                        Row(
+                          spacing: 8,
+                          children: [
+                            Expanded(
+                              child: ActionIconItem(
+                                tooltip: '向左旋转',
+                                onTap: () => videoDetailCtr.rotate =
+                                    videoDetailCtr.calcRotate(-90),
+                                iconData: Icons.rotate_left,
+                              ),
+                            ),
+                            Expanded(
+                              child: ActionIconItem(
+                                tooltip: '向右旋转',
+                                onTap: () => videoDetailCtr.rotate =
+                                    videoDetailCtr.calcRotate(90),
+                                iconData: Icons.rotate_right,
+                              ),
+                            ),
+                          ],
                         ),
-                        ActionIconItem(
-                          tooltip: '向右旋转',
-                          onTap: () => videoDetailCtr.rotate = videoDetailCtr
-                              .calcRotate(90),
-                          iconData: Icons.rotate_right,
-                        ),
-                      ],
-                      Obx(
-                        () => ActionRowLineItem(
-                          text: " 左右翻转 ",
-                          iconData: Icons.flip,
-                          onTap: plPlayerController.flipX.toggle,
-                          selectStatus: plPlayerController.flipX.value,
-                        ),
-                      ),
-                      Obx(
-                        () => ActionRowLineItem(
-                          text: " 上下翻转 ",
-                          iconData: CustomIcons.flip_rotate_90,
-                          onTap: plPlayerController.flipY.toggle,
-                          selectStatus: plPlayerController.flipY.value,
-                        ),
-                      ),
-                      if ((isFileSource &&
-                              !(plPlayerController.dataSource as FileSource)
-                                  .isMp4) ||
-                          (!isFileSource &&
-                              videoDetailCtr.audioUrl?.isNotEmpty == true))
-                        Obx(
-                          () {
-                            final onlyPlayAudio =
-                                plPlayerController.onlyPlayAudio.value;
-                            return ActionRowLineItem(
-                              iconData: Icons.headphones,
-                              onTap: () {
-                                plPlayerController.onlyPlayAudio.value =
-                                    !onlyPlayAudio;
-                                widget.videoDetailCtr.playerInit();
-                              },
-                              text: " 听视频 ",
-                              selectStatus: onlyPlayAudio,
-                            );
-                          },
-                        ),
-                      if (PlatformUtils.isMobile)
-                        Obx(
-                          () => ActionRowLineItem(
-                            iconData: Icons.play_circle_outline,
-                            onTap:
-                                plPlayerController.setContinuePlayInBackground,
-                            text: " 后台播放 ",
-                            selectStatus: plPlayerController
-                                .continuePlayInBackground
-                                .value,
-                          ),
+                      for (int i = 0; i < actionChips.length; i += 2)
+                        Row(
+                          spacing: 8,
+                          children: [
+                            Expanded(child: actionChips[i]),
+                            if (i + 1 < actionChips.length)
+                              Expanded(child: actionChips[i + 1])
+                            else
+                              const Spacer(),
+                          ],
                         ),
                     ],
                   ),

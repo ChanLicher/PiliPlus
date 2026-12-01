@@ -1309,27 +1309,63 @@ struct Index {
   }
 
   @Builder
-  hdsMainTabs() {
+  nativeBottomBarCapsule() {
     Row() {
-      if (deviceInfo.sdkApiVersion >= 26) {
-        // API 26+：与首页顶栏同源的 ArkUI systemMaterial 悬浮胶囊，
-        // 外圆角 28 / 内边距 4 / 按钮圆角 24 严格同心，悬停反馈与胶囊完全贴合。
-        Row({ space: 4 }) {
-          ForEach(this.navTabs, (typeIndex: number, index: number) => {
-            this.nativeNavTabItem(typeIndex, index)
-          }, (typeIndex: number, index: number) => index + '_' + typeIndex)
+      // 与首页顶栏同源的 ArkUI systemMaterial 悬浮胶囊，挂在 BarPosition.End 的
+      // Tabs TabBar 内以确保 API 26+ 沉浸式材质生效；外圆角 28 / 内边距 4 / 按钮圆角 24 严格同心。
+      Row({ space: 4 }) {
+        ForEach(this.navTabs, (typeIndex: number, index: number) => {
+          this.nativeNavTabItem(typeIndex, index)
+        }, (typeIndex: number, index: number) => index + '_' + typeIndex)
+      }
+      .height(56)
+      .padding({ left: 4, right: 4 })
+      .borderRadius(28)
+      .clip(true)
+      .systemMaterial(topBarMaterial(true))
+      .hitTestBehavior(HitTestMode.Default)
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: 16, right: 16 })
+    .justifyContent(this.resolveBottomBarAlign())
+    .alignItems(VerticalAlign.Center)
+    .animation({ duration: 260, curve: Curve.EaseInOut })
+    .hitTestBehavior(HitTestMode.None)
+  }
+
+  @Builder
+  hdsMainTabs() {
+    if (deviceInfo.sdkApiVersion >= 26) {
+      Row() {
+        // Tabs 属性链不绑定状态变量，避免重建 tabBar 导致隐式动画退化
+        Tabs({ barPosition: BarPosition.End }) {
+          TabContent() {
+          }
+          .tabBar(this.nativeBottomBarCapsule())
         }
-        .height(56)
-        .padding({ left: 4, right: 4 })
-        .borderRadius(28)
-        .clip(true)
-        .systemMaterial(topBarMaterial(true))
-        .margin({ bottom: this.bottomAvoidAreaHeight })
-        .translate({ y: this.shellBarsScrollHidden ? 80 + this.bottomAvoidAreaHeight : 0 })
-        .opacity(this.shellBarsScrollHidden ? 0 : 1)
-        .animation({ duration: 240, curve: Curve.EaseOut })
-        .hitTestBehavior(HitTestMode.Default)
-      } else {
+        .barMode(BarMode.Fixed)
+        .barHeight(64)
+        .barBackgroundColor(Color.Transparent)
+        .scrollable(false)
+        .barOverlap(true)
+        .width('100%')
+        .height(64)
+        .hitTestBehavior(HitTestMode.Transparent)
+      }
+      .width('100%')
+      .height('100%')
+      .padding({ bottom: this.bottomAvoidAreaHeight })
+      .alignItems(VerticalAlign.Bottom)
+      .translate({ y: this.shellBarsScrollHidden ? 80 + this.bottomAvoidAreaHeight : 0 })
+      .opacity(this.shellBarsScrollHidden ? 0 : 1)
+      .animation({ duration: 240, curve: Curve.EaseOut })
+      .visibility(this.navTabs.length <= 1 || this.shellBarsHidden
+        ? Visibility.None
+        : Visibility.Visible)
+      .hitTestBehavior(HitTestMode.None)
+    } else {
+      Row() {
         HdsTabs({ controller: this.controller }) {
         ForEach(this.navTabs, (typeIndex: number, index: number) => {
           TabContent() { // empty
@@ -1368,19 +1404,19 @@ struct Index {
         .clip(false)
         .hitTestBehavior(HitTestMode.Transparent)
       }
+      .width('100%')
+      .height('100%')
+      .padding(this.enableHoldingHandBottomBar
+        ? { left: 16, right: 16 }
+        : { left: 0, right: 0 })
+      .justifyContent(this.resolveBottomBarAlign())
+      .alignItems(VerticalAlign.Bottom)
+      .animation({ duration: 260, curve: Curve.EaseInOut })
+      .visibility(this.navTabs.length <= 1 || this.shellBarsHidden
+        ? Visibility.None
+        : Visibility.Visible)
+      .hitTestBehavior(HitTestMode.None)
     }
-    .width('100%')
-    .height('100%')
-    .padding(deviceInfo.sdkApiVersion >= 26 || this.enableHoldingHandBottomBar
-      ? { left: 16, right: 16 }
-      : { left: 0, right: 0 })
-    .justifyContent(this.resolveBottomBarAlign())
-    .alignItems(VerticalAlign.Bottom)
-    .animation({ duration: 260, curve: Curve.EaseInOut })
-    .visibility(this.navTabs.length <= 1 || this.shellBarsHidden
-      ? Visibility.None
-      : Visibility.Visible)
-    .hitTestBehavior(HitTestMode.None)
   }
 
 

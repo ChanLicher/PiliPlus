@@ -40,11 +40,7 @@ class GlassAlertDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: anchored ? EdgeInsets.zero : insetPadding,
-      child: ConstrainedBox(
+    final card = ConstrainedBox(
         constraints:
             constraints ?? const BoxConstraints(minWidth: 280, maxWidth: 420),
         child: ClipRRect(
@@ -183,7 +179,18 @@ class GlassAlertDialog extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+    if (anchored) {
+      return Material(
+        type: MaterialType.transparency,
+        child: card,
+      );
+    }
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: insetPadding,
+      child: card,
     );
   }
 }
@@ -212,13 +219,7 @@ class GlassSimpleDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: anchored
-          ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: ConstrainedBox(
+    final card = ConstrainedBox(
         constraints:
             constraints ?? const BoxConstraints(minWidth: 280, maxWidth: 400),
         child: ClipRRect(
@@ -292,7 +293,18 @@ class GlassSimpleDialog extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+    if (anchored) {
+      return Material(
+        type: MaterialType.transparency,
+        child: card,
+      );
+    }
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: card,
     );
   }
 }

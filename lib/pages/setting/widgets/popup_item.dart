@@ -177,13 +177,17 @@ class _PopupListTileGlassOverlayState<T>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 170),
-      reverseDuration: const Duration(milliseconds: 120),
+      duration: widget.openToLeft
+          ? const Duration(milliseconds: 280)
+          : const Duration(milliseconds: 170),
+      reverseDuration: widget.openToLeft
+          ? const Duration(milliseconds: 220)
+          : const Duration(milliseconds: 120),
     );
     _curved = CurvedAnimation(
       parent: _controller,
-      curve: const Cubic(0.2, 0, 0, 1),
-      reverseCurve: Curves.easeIn,
+      curve: widget.openToLeft ? Curves.easeOutCubic : const Cubic(0.2, 0, 0, 1),
+      reverseCurve: widget.openToLeft ? Curves.easeInCubic : Curves.easeIn,
     );
     _controller.forward();
   }
@@ -230,18 +234,24 @@ class _PopupListTileGlassOverlayState<T>
             safePadding: mediaQuery.padding,
             openToLeft: widget.openToLeft,
           ),
-          child: FadeTransition(
-            opacity: _curved,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: widget.openToLeft ? const Offset(0.06, 0) : Offset.zero,
-                end: Offset.zero,
-              ).animate(_curved),
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1.0).animate(_curved),
-                alignment: widget.openToLeft
-                    ? Alignment.topRight
-                    : Alignment.topLeft,
+          child: ClipRect(
+            clipBehavior: widget.openToLeft ? Clip.hardEdge : Clip.none,
+            child: FadeTransition(
+              opacity: _curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: widget.openToLeft
+                      ? const Offset(1.0, 0.0)
+                      : Offset.zero,
+                  end: Offset.zero,
+                ).animate(_curved),
+                child: ScaleTransition(
+                  scale: widget.openToLeft
+                      ? const AlwaysStoppedAnimation<double>(1.0)
+                      : Tween<double>(begin: 0.92, end: 1.0).animate(_curved),
+                  alignment: widget.openToLeft
+                      ? Alignment.topRight
+                      : Alignment.topLeft,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -300,7 +310,11 @@ class _PopupListTileGlassOverlayState<T>
                                             .withValues(alpha: 0.08),
                                     onTap: item.enabled
                                         ? () {
-                                            _dismissImmediately();
+                                            if (widget.openToLeft) {
+                                              _dismiss();
+                                            } else {
+                                              _dismissImmediately();
+                                            }
                                             if (item.value != null) {
                                               widget.onSelected(
                                                 item.value as T,
@@ -374,6 +388,7 @@ class _PopupListTileGlassOverlayState<T>
                 ),
               ),
             ),
+          ),
           ),
           ),
         ),

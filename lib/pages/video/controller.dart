@@ -1570,11 +1570,88 @@ class VideoDetailController extends GetxController
     }
   }
 
-  void showNoteList(BuildContext context) {
+  Widget _buildGlassPopoverPanel(
+    BuildContext context, {
+    required Widget child,
+    double maxHeight = 460,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    const radius = BorderRadius.all(Radius.circular(20));
+    final panel = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.44 : 0.16),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1C1D21).withValues(alpha: 0.86)
+                  : Colors.white.withValues(alpha: 0.90),
+              borderRadius: radius,
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.black.withValues(alpha: 0.06),
+                width: 0.85,
+              ),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return plPlayerController.darkVideoPage
+        ? Theme(data: ThemeUtils.darkTheme, child: panel)
+        : panel;
+  }
+
+  void showNoteList(
+    BuildContext context, {
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) {
     String? title;
     try {
       title = ugcIntroCtr.videoDetail.value.title;
     } catch (_) {}
+    if (anchorContext != null) {
+      showAnchoredGlassPopover<void>(
+        context: anchorContext,
+        openToLeft: openToLeft,
+        minWidth: 320,
+        maxWidth: 400,
+        builder: (ctx) => _buildGlassPopoverPanel(
+          ctx,
+          maxHeight: (MediaQuery.sizeOf(ctx).height * 0.68).clamp(280.0, 520.0),
+          child: NoteListPage(
+            oid: aid,
+            enableSlide: false,
+            heroTag: heroTag,
+            isStein: graphVersion != null,
+            title: title,
+            isGlassPopover: true,
+          ),
+        ),
+      );
+      return;
+    }
     if (plPlayerController.isFullScreen.value || showVideoSheet) {
       final child = NoteListPage(
         oid: aid,
@@ -1648,7 +1725,11 @@ class VideoDetailController extends GetxController
     );
   }
 
-  Future<void> onDownload(BuildContext context) async {
+  Future<void> onDownload(
+    BuildContext context, {
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) async {
     VideoDetailData? videoDetail;
     List<ugc.BaseEpisodeItem>? episodes;
     PgcInfoModel? pgcItem;
@@ -1692,6 +1773,35 @@ class VideoDetailController extends GetxController
           .toSet();
       final targetCid = isUgc ? ugcIntroCtr.seasonCid ?? cid.value : cid.value;
       final index = episodes.indexWhere((e) => e.cid == targetCid);
+
+      if (anchorContext != null && anchorContext.mounted) {
+        final scrollController = ScrollController();
+        showAnchoredGlassPopover<void>(
+          context: anchorContext,
+          openToLeft: openToLeft,
+          minWidth: 340,
+          maxWidth: 420,
+          builder: (ctx) => _buildGlassPopoverPanel(
+            ctx,
+            maxHeight: (MediaQuery.sizeOf(ctx).height * 0.72).clamp(
+              300.0,
+              560.0,
+            ),
+            child: DownloadPanel(
+              index: index,
+              videoDetail: videoDetail,
+              pgcItem: pgcItem,
+              episodes: episodes!,
+              scrollController: scrollController,
+              videoDetailController: this,
+              heroTag: heroTag,
+              ugcIntroController: isUgc ? ugcIntroCtr : null,
+              cidSet: cidSet,
+            ),
+          ),
+        ).whenComplete(scrollController.dispose);
+        return;
+      }
 
       showModalBottomSheet(
         context: context,

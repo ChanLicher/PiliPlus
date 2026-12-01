@@ -26,10 +26,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
   Future<void>? showBottomSheet(
     StatefulWidgetBuilder builder, {
     ValueGetter<EdgeInsets>? padding,
+    double maxWidth = 512,
   }) {
     return PageUtils.showVideoBottomSheet(
       context,
-      maxWidth: 512,
+      maxWidth: maxWidth,
       padding: padding,
       child: StatefulBuilder(
         builder: (context, setState) {

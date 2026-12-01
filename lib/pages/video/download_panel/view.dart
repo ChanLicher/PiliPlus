@@ -132,6 +132,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                       borderRadius: const BorderRadius.all(Radius.circular(10)),
                       onTap: () => showGlassActionMenu(
                         context: btnCtx,
+                        replaceActive: false,
                         items: VideoQuality.values
                             .map(
                               (e) => GlassActionMenuItem(
@@ -164,6 +165,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                       borderRadius: const BorderRadius.all(Radius.circular(10)),
                       onTap: () => showGlassActionMenu(
                         context: btnCtx,
+                        replaceActive: false,
                         items: AudioQuality.values
                             .map(
                               (e) => GlassActionMenuItem(

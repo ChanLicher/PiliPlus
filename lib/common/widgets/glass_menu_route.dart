@@ -6,7 +6,12 @@ import 'package:material_ui/material_ui.dart';
 /// 透明浮层菜单路由：
 /// - 走根导航器路由栈，系统返回/手势返回或页面跳转时自动关闭，绝不残留
 class GlassMenuRoute<T> extends PopupRoute<T> {
-  GlassMenuRoute({required this.pageBuilder});
+  GlassMenuRoute({
+    required this.pageBuilder,
+    Duration transitionDuration = Duration.zero,
+    Duration reverseTransitionDuration = Duration.zero,
+  }) : _transitionDuration = transitionDuration,
+       _reverseTransitionDuration = reverseTransitionDuration;
 
   static final List<GlassMenuRoute<dynamic>> _activeRoutes =
       <GlassMenuRoute<dynamic>>[];
@@ -22,8 +27,13 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
     }
   }
 
-  final Widget Function(BuildContext context, VoidCallback closeRoute)
-      pageBuilder;
+  final Widget Function(
+    BuildContext context,
+    VoidCallback closeRoute,
+    Animation<double> animation,
+  ) pageBuilder;
+  final Duration _transitionDuration;
+  final Duration _reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;
@@ -35,10 +45,10 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => Duration.zero;
+  Duration get transitionDuration => _transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => Duration.zero;
+  Duration get reverseTransitionDuration => _reverseTransitionDuration;
 
   @override
   void dispose() {
@@ -57,13 +67,17 @@ class GlassMenuRoute<T> extends PopupRoute<T> {
     void closeRoute() {
       if (closed) return;
       closed = true;
-      _activeRoutes.remove(this);
-      if (isActive) {
-        navigator?.removeRoute(this);
+      if (_reverseTransitionDuration > Duration.zero && isCurrent) {
+        navigator?.maybePop();
+      } else {
+        _activeRoutes.remove(this);
+        if (isActive) {
+          navigator?.removeRoute(this);
+        }
       }
     }
 
-    return pageBuilder(context, closeRoute);
+    return pageBuilder(context, closeRoute, animation);
   }
 }
 
@@ -76,7 +90,9 @@ Future<T?> showGlassMenuRoute<T>({
   if (replaceActive) {
     GlassMenuRoute.dismissActive();
   }
-  final route = GlassMenuRoute<T>(pageBuilder: builder);
+  final route = GlassMenuRoute<T>(
+    pageBuilder: (ctx, closeRoute, _) => builder(ctx, closeRoute),
+  );
   GlassMenuRoute._activeRoutes.add(route);
   return Navigator.of(context, rootNavigator: true).push<T>(route);
 }
@@ -118,16 +134,54 @@ Future<T?> showAnchoredGlassPopover<T>({
           (rawRect.width - 32).clamp(0.0, rawRect.width),
           rawRect.height,
         );
-  return showGlassMenuRoute<T>(
-    context: context,
-    replaceActive: replaceActive,
-    builder: (ctx, closeRoute) {
+  if (replaceActive) {
+    GlassMenuRoute.dismissActive();
+  }
+  final route = GlassMenuRoute<T>(
+    transitionDuration: openToLeft
+        ? const Duration(milliseconds: 280)
+        : Duration.zero,
+    reverseTransitionDuration: openToLeft
+        ? const Duration(milliseconds: 220)
+        : Duration.zero,
+    pageBuilder: (ctx, closeRoute, animation) {
       final media = MediaQuery.of(ctx);
       final bottomInset = media.viewInsets.bottom;
       final usableHeight = media.size.height - bottomInset;
       final openAbove =
           anchorRect.bottom + 260 > usableHeight - media.padding.bottom &&
           anchorRect.top > usableHeight * 0.38;
+      Widget content = AnchoredPopoverScope(
+        child: MediaQuery.removeViewInsets(
+          removeBottom: true,
+          context: ctx,
+          child: Builder(builder: builder),
+        ),
+      );
+      if (openToLeft) {
+        final slideCurve = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        final fadeCurve = CurvedAnimation(
+          parent: animation,
+          curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+          reverseCurve: const Interval(0.45, 1.0, curve: Curves.easeIn),
+        );
+        content = ClipRect(
+          child: FadeTransition(
+            opacity: fadeCurve,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(slideCurve),
+              child: content,
+            ),
+          ),
+        );
+      }
       return AnimatedPadding(
         padding: EdgeInsets.only(bottom: bottomInset),
         duration: const Duration(milliseconds: 160),
@@ -152,81 +206,15 @@ Future<T?> showAnchoredGlassPopover<T>({
                 minWidth: minWidth,
                 maxWidth: maxWidth,
               ),
-              child: _AnchoredPopoverEntrance(
-                openToLeft: openToLeft,
-                child: AnchoredPopoverScope(
-                  child: MediaQuery.removeViewInsets(
-                    removeBottom: true,
-                    context: ctx,
-                    child: Builder(builder: builder),
-                  ),
-                ),
-              ),
+              child: content,
             ),
           ],
         ),
       );
     },
   );
-}
-
-class _AnchoredPopoverEntrance extends StatefulWidget {
-  const _AnchoredPopoverEntrance({
-    required this.openToLeft,
-    required this.child,
-  });
-
-  final bool openToLeft;
-  final Widget child;
-
-  @override
-  State<_AnchoredPopoverEntrance> createState() =>
-      _AnchoredPopoverEntranceState();
-}
-
-class _AnchoredPopoverEntranceState extends State<_AnchoredPopoverEntrance>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _curved;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 190),
-    );
-    _curved = CurvedAnimation(
-      parent: _controller,
-      curve: const Cubic(0.2, 0, 0, 1),
-    );
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.openToLeft) return widget.child;
-    return FadeTransition(
-      opacity: _curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0.06, 0),
-          end: Offset.zero,
-        ).animate(_curved),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.95, end: 1.0).animate(_curved),
-          alignment: Alignment.topRight,
-          child: widget.child,
-        ),
-      ),
-    );
-  }
+  GlassMenuRoute._activeRoutes.add(route);
+  return Navigator.of(context, rootNavigator: true).push<T>(route);
 }
 
 class GlassActionMenuItem {

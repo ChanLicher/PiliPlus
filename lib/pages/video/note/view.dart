@@ -25,12 +25,14 @@ class NoteListPage extends CommonSlidePage {
     required this.oid,
     required this.isStein,
     required this.title,
+    this.isGlassPopover = false,
   });
 
   final String? heroTag;
   final int oid;
   final bool isStein;
   final String? title;
+  final bool isGlassPopover;
 
   @override
   State<NoteListPage> createState() => _NoteListPageState();
@@ -57,43 +59,52 @@ class _NoteListPageState extends State<NoteListPage>
 
   @override
   Widget buildPage() {
-    return Material(
-      child: MiniScaffold(
-        body: Column(
-          children: [
-            Container(
-              height: 45,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Obx(() {
-                      final count = _controller.count.value;
-                      return Text(
-                        '笔记${count == -1 ? '' : '($count)'}',
-                        style: const TextStyle(fontSize: 16),
-                      );
-                    }),
-                  ),
-                  IconButton(
-                    tooltip: '关闭',
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: Get.back,
-                  ),
-                  const SizedBox(width: 2),
-                ],
+    final content = Column(
+      children: [
+        Container(
+          height: 45,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: theme.colorScheme.outline.withValues(alpha: 0.1),
               ),
             ),
-            Expanded(child: enableSlide ? slideList() : buildList()),
-          ],
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 16),
+              Expanded(
+                child: Obx(() {
+                  final count = _controller.count.value;
+                  return Text(
+                    '笔记${count == -1 ? '' : '($count)'}',
+                    style: const TextStyle(fontSize: 16),
+                  );
+                }),
+              ),
+              IconButton(
+                tooltip: '关闭',
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: widget.isGlassPopover
+                    ? () => Navigator.of(context).maybePop()
+                    : Get.back,
+              ),
+              const SizedBox(width: 2),
+            ],
+          ),
         ),
+        Expanded(child: enableSlide ? slideList() : buildList()),
+      ],
+    );
+    if (widget.isGlassPopover) {
+      return Material(
+        type: MaterialType.transparency,
+        child: content,
+      );
+    }
+    return Material(
+      child: MiniScaffold(
+        body: content,
       ),
     );
   }

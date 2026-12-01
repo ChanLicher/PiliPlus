@@ -38,11 +38,8 @@ class SelectDialog<T> extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final titleMedium = theme.textTheme.titleMedium!;
     const dialogRadius = BorderRadius.all(Radius.circular(22));
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: AnchoredPopoverScope.isAnchored(context) ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: ConstrainedBox(
+    final anchored = AnchoredPopoverScope.isAnchored(context);
+    final card = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: subtitleBuilder != null ? 360 : 320,
           maxHeight: MediaQuery.sizeOf(context).height * 0.72,
@@ -215,7 +212,18 @@ class SelectDialog<T> extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+    if (anchored) {
+      return Material(
+        type: MaterialType.transparency,
+        child: card,
+      );
+    }
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: card,
     );
   }
 }
