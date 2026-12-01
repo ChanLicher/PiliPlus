@@ -994,30 +994,32 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   Widget get childWhenDisabledLandscape => Obx(
     () {
       final isFullScreen = this.isFullScreen;
+      final double normalTopInset = videoDetailController.removeSafeArea
+          ? 0.0
+          : (isPortrait ? (_fixedTopInset ?? padding.top) : padding.top);
       return SimpleScaffold(
-        appBar: removeAppBar(isFullScreen)
-            ? null
-            : AppBar(
-                backgroundColor: Colors.black,
-                automaticallyImplyLeading: false,
-                toolbarHeight: isFullScreen
-                    ? 0
-                    : (isPortrait
-                          ? (_fixedTopInset ?? padding.top)
-                          : padding.top),
-                primary: false,
-              ),
         body: AnimatedBuilder(
           animation: _fsAnim,
           child: childWhenDisabledLandscapeInner(isFullScreen),
-          builder: (context, child) => Padding(
-            padding: EdgeInsets.lerp(
-              padding.copyWith(top: 0, bottom: 0),
-              EdgeInsets.zero,
-              _fsAnim.value.clamp(0.0, 1.0),
-            )!,
-            child: child,
-          ),
+          builder: (context, child) {
+            final clampedT = _fsAnim.value.clamp(0.0, 1.0);
+            return ColoredBox(
+              color: Colors.black,
+              child: Padding(
+                padding: EdgeInsets.lerp(
+                  EdgeInsets.fromLTRB(
+                    padding.left,
+                    normalTopInset,
+                    padding.right,
+                    0,
+                  ),
+                  EdgeInsets.zero,
+                  clampedT,
+                )!,
+                child: child,
+              ),
+            );
+          },
         ),
       );
     },
@@ -1316,26 +1318,32 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   Widget get childWhenDisabledAlmostSquare => Obx(() {
     final isFullScreen = _layoutFullScreen;
+    final double normalTopInset = videoDetailController.removeSafeArea
+        ? 0.0
+        : (_fixedTopInset ?? padding.top);
     return SimpleScaffold(
-      appBar: removeAppBar(isFullScreen)
-          ? null
-          : AppBar(
-              backgroundColor: Colors.black,
-              automaticallyImplyLeading: false,
-              toolbarHeight: isFullScreen ? 0 : (_fixedTopInset ?? padding.top),
-              primary: false,
-            ),
       body: AnimatedBuilder(
         animation: _fsAnim,
         child: childWhenDisabledAlmostSquareInner(isFullScreen),
-        builder: (context, child) => Padding(
-          padding: EdgeInsets.lerp(
-            padding.copyWith(top: 0, bottom: 0),
-            EdgeInsets.zero,
-            _fsAnim.value.clamp(0.0, 1.0),
-          )!,
-          child: child,
-        ),
+        builder: (context, child) {
+          final clampedT = _fsAnim.value.clamp(0.0, 1.0);
+          return ColoredBox(
+            color: Colors.black,
+            child: Padding(
+              padding: EdgeInsets.lerp(
+                EdgeInsets.fromLTRB(
+                  padding.left,
+                  normalTopInset,
+                  padding.right,
+                  0,
+                ),
+                EdgeInsets.zero,
+                clampedT,
+              )!,
+              child: child,
+            ),
+          );
+        },
       ),
     );
   });

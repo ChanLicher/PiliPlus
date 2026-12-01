@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:async' show Completer, scheduleMicrotask;
 import 'dart:math' as math;
 
@@ -483,6 +484,97 @@ class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
       : child;
 }
 
+/// 四向切分推开快照画笔：
+/// 复用单张整屏快照纹理，按被点击卡片的四条边将上方、下方、左侧、右侧区域
+/// 沿各自法线方向无畸变推开，退出时反向精准合拢，零额外 GPU 纹理开销。
+class _CardSplitPushSnapshotPainter extends SnapshotPainter {
+  double _progress = 0.0;
+  Rect? _cardRect;
+
+  void update({required double progress, required Rect? cardRect}) {
+    if (_progress == progress && _cardRect == cardRect) return;
+    _progress = progress;
+    _cardRect = cardRect;
+    notifyListeners();
+  }
+
+  @override
+  void paintSnapshot(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    ui.Image image,
+    Size sourceSize,
+    double pixelRatio,
+  ) {
+    final canvas = context.canvas;
+    final t = _progress.clamp(0.0, 1.05);
+    final rect = _cardRect;
+    final paint = Paint()..filterQuality = FilterQuality.low;
+
+    if (rect == null || t <= 0.001 || size.isEmpty) {
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        offset & size,
+        paint,
+      );
+      return;
+    }
+
+    final double sx = image.width / size.width;
+    final double sy = image.height / size.height;
+
+    final double cl = rect.left.clamp(0.0, size.width);
+    final double ct = rect.top.clamp(0.0, size.height);
+    final double cr = rect.right.clamp(0.0, size.width);
+    final double cb = rect.bottom.clamp(0.0, size.height);
+
+    // 跟随展开视频的四条边把周围元素真正往四面推开（按各方向剩余空间比例平滑位移）
+    final double pushTop = ct * 0.65 * t;
+    final double pushBottom = (size.height - cb) * 0.65 * t;
+    final double pushLeft = cl * 0.65 * t;
+    final double pushRight = (size.width - cr) * 0.65 * t;
+
+    void drawSlice(Rect logicalSrc, double dx, double dy) {
+      if (logicalSrc.width <= 0.5 || logicalSrc.height <= 0.5) return;
+      final src = Rect.fromLTRB(
+        logicalSrc.left * sx,
+        logicalSrc.top * sy,
+        logicalSrc.right * sx,
+        logicalSrc.bottom * sy,
+      );
+      final dst = logicalSrc.shift(offset + Offset(dx, dy));
+      canvas.drawImageRect(image, src, dst, paint);
+    }
+
+    // 上方区域（顶栏与上方卡片）整体向上推开
+    drawSlice(Rect.fromLTRB(0, 0, size.width, ct), 0, -pushTop);
+    // 下方区域（底栏与下方卡片）整体向下推开
+    drawSlice(Rect.fromLTRB(0, cb, size.width, size.height), 0, pushBottom);
+    // 左侧区域整体向左推开
+    drawSlice(Rect.fromLTRB(0, ct, cl, cb), -pushLeft, 0);
+    // 右侧区域整体向右推开
+    drawSlice(Rect.fromLTRB(cr, ct, size.width, cb), pushRight, 0);
+    // 中心被点击卡片原位保留在展开层正下方
+    drawSlice(Rect.fromLTRB(cl, ct, cr, cb), 0, 0);
+  }
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    PaintingContextCallback painter,
+  ) {
+    painter(context, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CardSplitPushSnapshotPainter oldPainter) =>
+      oldPainter._progress != _progress || oldPainter._cardRect != _cardRect;
+}
+
 /// 用受限于 [_snapshotMaxPixelRatio] 的像素比包一层快照。
 ///
 /// 只改快照自身的栅格化 dpr，子树再还原成设备的真实 dpr
@@ -490,8 +582,9 @@ class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
 Widget _cappedSnapshot(
   BuildContext context,
   SnapshotController controller,
-  Widget child,
-) {
+  Widget child, {
+  SnapshotPainter? painter,
+}) {
   final mediaQuery = MediaQuery.of(context);
   final dpr = mediaQuery.devicePixelRatio;
   final ratio = _snapshotMaxPixelRatio > 0 && dpr > _snapshotMaxPixelRatio
@@ -501,6 +594,7 @@ Widget _cappedSnapshot(
     data: mediaQuery.copyWith(devicePixelRatio: ratio),
     child: SnapshotWidget(
       controller: controller,
+      painter: painter ?? const DefaultSnapshotPainter(),
       mode: SnapshotMode.permissive,
       autoresize: true,
       child: MediaQuery(data: mediaQuery, child: child),
@@ -537,6 +631,8 @@ class _BelowPageSink extends StatefulWidget {
 
 class _BelowPageSinkState extends State<_BelowPageSink> {
   final SnapshotController _controller = SnapshotController();
+  final _CardSplitPushSnapshotPainter _splitPainter =
+      _CardSplitPushSnapshotPainter();
   bool _slotHeld = false;
   bool _snapshotOn = false;
 
@@ -611,17 +707,17 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
   void _onAnimationValue() {
     if (_snapshotOn &&
         widget.animation.status == AnimationStatus.reverse &&
-        widget.animation.value <= 0.70) {
+        widget.animation.value <= 0.08) {
       _syncSnapshotting();
     }
   }
 
   /// 依据当前策略决定是否持有快照名额；名额不足时退化为实时绘制。
-  /// 退场后半段（value <= 0.35）提前解除静态快照，保证用户立即滚动瀑布流时画面实时响应不卡顿。
+  /// 退场末段（value <= 0.08）再解除静态快照，保证四向收回动效完整播完同时落地即刻可滚。
   void _syncSnapshotting() {
     final releaseForLiveScroll =
         widget.animation.status == AnimationStatus.reverse &&
-        widget.animation.value <= 0.70;
+        widget.animation.value <= 0.08;
     final want =
         widget.allowSnapshotting &&
         !releaseForLiveScroll &&
@@ -648,6 +744,7 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
     widget.animation.removeStatusListener(_onAnimationStatus);
     widget.animation.removeListener(_onAnimationValue);
     if (_slotHeld) _releaseSnapshotSlot();
+    _splitPainter.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -661,32 +758,20 @@ class _BelowPageSinkState extends State<_BelowPageSink> {
       child: widget.child,
       builder: (context, child) {
         final value = widget.animation.value;
-        final t = value <= 0.001
+        final t = value <= 0.001 || widget.route.heroDisabled
             ? 0.0
             : (widget.animation.status == AnimationStatus.reverse
                   ? 1 - _closeCurve.transform(1 - value)
                   : _openCurve.transform(value));
-        final viewportSize = MediaQuery.sizeOf(context);
-        Alignment anchor = Alignment.center;
-        final cardRect = widget.route.sourceCardRect;
-        if (cardRect != null && !viewportSize.isEmpty) {
-          anchor = Alignment(
-            ((cardRect.center.dx / viewportSize.width) * 2 - 1).clamp(
-              -0.85,
-              0.85,
-            ),
-            ((cardRect.center.dy / viewportSize.height) * 2 - 1).clamp(
-              -0.85,
-              0.85,
-            ),
-          );
-        }
-        return Transform.scale(
-          alignment: anchor,
-          scale: widget.route.heroDisabled
-              ? 1.0
-              : 1.0 + _belowPagePushScale * t,
-          child: _cappedSnapshot(context, _controller, child!),
+        _splitPainter.update(
+          progress: t,
+          cardRect: widget.route.sourceCardRect,
+        );
+        return _cappedSnapshot(
+          context,
+          _controller,
+          child!,
+          painter: _splitPainter,
         );
       },
     );
