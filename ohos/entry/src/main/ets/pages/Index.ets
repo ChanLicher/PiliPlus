@@ -1309,7 +1309,7 @@ struct Index {
 
   private nativeBottomBarWidth(): number {
     const count = Math.max(1, this.navTabs.length);
-    return count * 68 + (count - 1) * 4 + 8 + 8;
+    return count * 68 + (count - 1) * 4 + 8;
   }
 
   @Builder
@@ -1339,22 +1339,24 @@ struct Index {
   hdsMainTabs() {
     if (deviceInfo.sdkApiVersion >= 26) {
       Row() {
-        // Tabs 仅包裹胶囊自身宽度且完全透明无分隔线，拦截胶囊内点击避免穿透到后方视频卡片
+        // Tabs 严格按胶囊尺寸（高 56 / 圆角 28）裁剪并显式透明，彻底消除方形底框与点击穿透
         Tabs({ barPosition: BarPosition.End }) {
           TabContent() {
           }
           .tabBar(this.nativeBottomBarCapsule())
         }
         .barMode(BarMode.Fixed)
-        .barHeight(64)
-        .barBackgroundColor(Color.Transparent)
+        .barHeight(56)
+        .barBackgroundColor('#00000000')
         .barBackgroundBlurStyle(BlurStyle.NONE)
-        .backgroundColor(Color.Transparent)
-        .divider({ strokeWidth: 0, color: Color.Transparent })
+        .backgroundColor('#00000000')
+        .divider({ strokeWidth: 0, color: '#00000000' })
         .scrollable(false)
         .barOverlap(true)
         .width(this.nativeBottomBarWidth())
-        .height(64)
+        .height(56)
+        .borderRadius(28)
+        .clip(true)
         .hitTestBehavior(HitTestMode.Default)
       }
       .width('100%')

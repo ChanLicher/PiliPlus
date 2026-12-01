@@ -1310,7 +1310,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         start: seekTo,
         extras: extras.isEmpty ? null : extras,
       ),
-      play: false,
+      play: _autoPlay,
     );
   }
 
@@ -1376,7 +1376,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     // 自动播放
     if (_autoPlay) {
-      playIfExists();
+      await playIfExists();
     }
   }
 

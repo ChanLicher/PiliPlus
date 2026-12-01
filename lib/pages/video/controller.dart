@@ -1065,10 +1065,12 @@ class VideoDetailController extends GetxController
 
       if (!fromReset) {
         final progress = args.remove('progress');
-        if (progress != null) {
-          defaultST = Duration(milliseconds: progress);
+        final resumeMs = progress is int ? progress : data.lastPlayTime;
+        final totalMs = data.timeLength;
+        if (totalMs != null && totalMs > 0 && resumeMs >= totalMs - 1000) {
+          defaultST = Duration.zero;
         } else {
-          defaultST = Duration(milliseconds: data.lastPlayTime);
+          defaultST = Duration(milliseconds: resumeMs);
         }
       }
 
