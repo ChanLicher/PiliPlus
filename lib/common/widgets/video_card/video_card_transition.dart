@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart' show PaintingContextCallback;
 import 'dart:async' show Completer, scheduleMicrotask;
 import 'dart:math' as math;
 
@@ -590,15 +591,23 @@ Widget _cappedSnapshot(
   final ratio = _snapshotMaxPixelRatio > 0 && dpr > _snapshotMaxPixelRatio
       ? _snapshotMaxPixelRatio
       : dpr;
+  final inner = MediaQuery(data: mediaQuery, child: child);
   return MediaQuery(
     data: mediaQuery.copyWith(devicePixelRatio: ratio),
-    child: SnapshotWidget(
-      controller: controller,
-      painter: painter ?? const DefaultSnapshotPainter(),
-      mode: SnapshotMode.permissive,
-      autoresize: true,
-      child: MediaQuery(data: mediaQuery, child: child),
-    ),
+    child: painter != null
+        ? SnapshotWidget(
+            controller: controller,
+            painter: painter,
+            mode: SnapshotMode.permissive,
+            autoresize: true,
+            child: inner,
+          )
+        : SnapshotWidget(
+            controller: controller,
+            mode: SnapshotMode.permissive,
+            autoresize: true,
+            child: inner,
+          ),
   );
 }
 
