@@ -123,6 +123,7 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
                     ),
                     child: child,
                   ),
+                  ),
                 );
               },
             );
@@ -277,7 +278,6 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
             ),
           ),
         ),
-      ),
       ),
     );
   }

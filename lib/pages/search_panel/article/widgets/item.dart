@@ -111,6 +111,7 @@ class _SearchArticleItemState extends State<SearchArticleItem> {
                     ),
                     child: child,
                   ),
+                  ),
                 );
               },
             );
@@ -200,7 +201,6 @@ class _SearchArticleItemState extends State<SearchArticleItem> {
             ),
           ),
         ),
-      ),
       ),
       ),
     );

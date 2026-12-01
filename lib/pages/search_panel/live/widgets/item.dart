@@ -103,6 +103,7 @@ class _LiveItemState extends State<LiveItem> {
                   ),
                   child: child,
                 ),
+                ),
               );
             },
           );
@@ -160,7 +161,6 @@ class _LiveItemState extends State<LiveItem> {
             ),
           ),
         ),
-      ),
       ),
       ),
     );

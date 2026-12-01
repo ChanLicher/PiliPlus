@@ -116,6 +116,7 @@ class _SearchPgcItemState extends State<SearchPgcItem> {
                     ),
                     child: child,
                   ),
+                  ),
                 );
               },
             );
@@ -230,7 +231,6 @@ class _SearchPgcItemState extends State<SearchPgcItem> {
             ),
           ),
         ),
-      ),
       ),
       ),
     );

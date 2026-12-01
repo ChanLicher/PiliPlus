@@ -113,6 +113,7 @@ class _PgcCardVState extends State<PgcCardV> {
                     ),
                     child: child,
                   ),
+                  ),
                 );
               },
             );
@@ -177,7 +178,6 @@ class _PgcCardVState extends State<PgcCardV> {
             ),
           ),
         ),
-      ),
       ),
     );
   }
