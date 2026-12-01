@@ -38,6 +38,10 @@ class SettingsThirdPaneController extends ChangeNotifier {
     }
     return src == dst;
   }
+
+  /// 二级菜单项当前是否处于三级展开激活态
+  bool isActiveTitle(String? candidate) =>
+      isOpen && matchesSourceTitle(candidate);
   WidgetBuilder? get builder => _builder;
   bool get isFullPage => _isFullPage;
   int get version => _version;
@@ -110,6 +114,7 @@ class SettingsThirdPaneController extends ChangeNotifier {
     _liveResult = null;
     _completePending(resolved);
     _builder = null;
+    _sourceItemTitle = null;
     _routeSettings = null;
     notifyListeners();
   }
@@ -135,10 +140,12 @@ class SettingsThirdPaneScope extends InheritedWidget {
   const SettingsThirdPaneScope({
     super.key,
     required this.controller,
+    this.activeTitle,
     required super.child,
   });
 
   final SettingsThirdPaneController controller;
+  final String? activeTitle;
 
   static SettingsThirdPaneController? maybeOf(BuildContext context) {
     return context
@@ -148,7 +155,8 @@ class SettingsThirdPaneScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SettingsThirdPaneScope oldWidget) =>
-      controller != oldWidget.controller;
+      controller != oldWidget.controller ||
+      activeTitle != oldWidget.activeTitle;
 }
 
 /// 三级面板容器：

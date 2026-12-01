@@ -153,6 +153,9 @@ class _SettingPageState extends State<SettingPage> {
                     ? _buildList(theme)
                     : SettingsThirdPaneScope(
                         controller: _thirdPaneController,
+                        activeTitle: thirdOpen
+                            ? _thirdPaneController.sourceItemTitle
+                            : null,
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             final totalW = constraints.maxWidth;
@@ -162,18 +165,17 @@ class _SettingPageState extends State<SettingPage> {
                                     totalW * 0.28,
                                   )
                                 : totalW * 0.40;
-                            final double secondW = thirdOpen
-                                ? ((totalW - firstW - 2) * 0.43).clamp(
-                                    280.0,
-                                    400.0,
-                                  )
-                                : (totalW - firstW - 1).clamp(0.0, totalW);
                             final double thirdW = thirdOpen
-                                ? (totalW - firstW - secondW - 2).clamp(
-                                    320.0,
+                                ? (totalW >= 860
+                                      ? 372.0
+                                      : (totalW * 0.34).clamp(280.0, 360.0))
+                                : 0.0;
+                            final double secondW = thirdOpen
+                                ? (totalW - firstW - thirdW - 2).clamp(
+                                    280.0,
                                     totalW,
                                   )
-                                : 0.0;
+                                : (totalW - firstW - 1).clamp(0.0, totalW);
                             const animDuration = Duration(milliseconds: 400);
                             return Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,

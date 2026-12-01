@@ -286,7 +286,17 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
       case DescPosType.trailing:
         trailing = desc;
     }
+    final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final String? titleText = widget.title is Text
+        ? (widget.title as Text).data
+        : null;
+    final isDark = theme.brightness == Brightness.dark;
+    final isSelected =
+        thirdPane != null && thirdPane.isActiveTitle(titleText);
     return ListTile(
+      tileColor: isSelected
+          ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11)
+          : null,
       dense: widget.dense,
       safeArea: widget.safeArea,
       enabled: widget.enabled,

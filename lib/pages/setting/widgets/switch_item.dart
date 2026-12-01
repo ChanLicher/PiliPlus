@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -100,10 +101,25 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       ),
     );
 
+    final thirdPane = widget.onTap == null
+        ? null
+        : SettingsThirdPaneScope.maybeOf(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isSelected =
+        thirdPane != null && thirdPane.isActiveTitle(widget.title);
+
     Widget child(Widget? trailing) => ListTile(
+      tileColor: isSelected
+          ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11)
+          : null,
       contentPadding: widget.contentPadding,
       enabled: widget.onTap == null ? true : val,
-      onTap: widget.onTap == null ? switchChange : () => widget.onTap!(context),
+      onTap: widget.onTap == null
+          ? switchChange
+          : () {
+              thirdPane?.setSourceItemTitle(widget.title);
+              widget.onTap!(context);
+            },
       title: Text(widget.title, style: titleStyle),
       subtitle: widget.subtitle != null
           ? Text(widget.subtitle!, style: subTitleStyle)

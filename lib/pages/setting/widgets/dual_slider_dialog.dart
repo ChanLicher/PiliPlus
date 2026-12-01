@@ -1,6 +1,6 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
-import 'dart:ui';
+import 'dart:ui' show FontFeature, ImageFilter;
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,36 +95,90 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
                     widget.description1,
                     Builder(
                       builder: (context) {
-                        return Slider(
-                          value: _tempValue1,
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          label:
-                              '${_tempValue1.toStringAsFixed(widget.precise)}${widget.suffix}',
-                          onChanged: (double value) {
-                            _tempValue1 = value.toPrecision(widget.precise);
-                            thirdPane?.setLiveResult((_tempValue1, _tempValue2));
-                            (context as Element).markNeedsBuild();
-                          },
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Slider(
+                                padding: EdgeInsets.zero,
+                                value: _tempValue1,
+                                min: widget.min,
+                                max: widget.max,
+                                divisions: widget.divisions,
+                                label:
+                                    '${_tempValue1.toStringAsFixed(widget.precise)}${widget.suffix}',
+                                onChanged: (double value) {
+                                  _tempValue1 = value.toPrecision(
+                                    widget.precise,
+                                  );
+                                  thirdPane?.setLiveResult((
+                                    _tempValue1,
+                                    _tempValue2,
+                                  ));
+                                  (context as Element).markNeedsBuild();
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 46),
+                              child: Text(
+                                '${_tempValue1.toStringAsFixed(widget.precise)}${widget.suffix}',
+                                textAlign: TextAlign.end,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.primary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         );
                       },
                     ),
                     widget.description2,
                     Builder(
                       builder: (context) {
-                        return Slider(
-                          value: _tempValue2,
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          label:
-                              '${_tempValue2.toStringAsFixed(widget.precise)}${widget.suffix}',
-                          onChanged: (double value) {
-                            _tempValue2 = value.toPrecision(widget.precise);
-                            thirdPane?.setLiveResult((_tempValue1, _tempValue2));
-                            (context as Element).markNeedsBuild();
-                          },
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Slider(
+                                padding: EdgeInsets.zero,
+                                value: _tempValue2,
+                                min: widget.min,
+                                max: widget.max,
+                                divisions: widget.divisions,
+                                label:
+                                    '${_tempValue2.toStringAsFixed(widget.precise)}${widget.suffix}',
+                                onChanged: (double value) {
+                                  _tempValue2 = value.toPrecision(
+                                    widget.precise,
+                                  );
+                                  thirdPane?.setLiveResult((
+                                    _tempValue1,
+                                    _tempValue2,
+                                  ));
+                                  (context as Element).markNeedsBuild();
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 46),
+                              child: Text(
+                                '${_tempValue2.toStringAsFixed(widget.precise)}${widget.suffix}',
+                                textAlign: TextAlign.end,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.primary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         );
                       },
                     ),

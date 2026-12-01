@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
@@ -117,12 +118,9 @@ class _FullScreenScState extends State<FullScreenSc> {
           ),
         Row(
           children: [
+            const SizedBox(width: 56, child: Text('不透明度')),
+            const SizedBox(width: 8),
             Expanded(
-              flex: 4,
-              child: Text('不透明度: ${_opacity.toStringAsFixed(2)}'),
-            ),
-            Expanded(
-              flex: 6,
               child: Slider(
                 min: 0.1,
                 max: 1.0,
@@ -132,17 +130,27 @@ class _FullScreenScState extends State<FullScreenSc> {
                 onChangeEnd: _onOpacityChangeEnd,
               ),
             ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 38,
+              child: Text(
+                _opacity.toStringAsFixed(2),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: _colorScheme.primary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),
         Row(
           children: [
+            const SizedBox(width: 56, child: Text('缩放')),
+            const SizedBox(width: 8),
             Expanded(
-              flex: 4,
-              child: Text('缩放: ${_scale.toStringAsFixed(2)}'),
-            ),
-            Expanded(
-              flex: 6,
               child: Slider(
                 min: 0.1,
                 max: 1.0,
@@ -150,6 +158,19 @@ class _FullScreenScState extends State<FullScreenSc> {
                 value: _scale,
                 onChanged: _onScaleChanged,
                 onChangeEnd: _onScaleChangeEnd,
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 38,
+              child: Text(
+                _scale.toStringAsFixed(2),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: _colorScheme.primary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ],
@@ -168,12 +189,12 @@ class _FullScreenScState extends State<FullScreenSc> {
               const SizedBox(height: 16),
               Expanded(
                 child: Align(
-                  alignment: Alignment.topLeft,
+                  alignment: Alignment.bottomLeft,
                   child: Opacity(
                     opacity: _opacity,
                     child: Transform.scale(
                       scale: _scale,
-                      alignment: Alignment.topLeft,
+                      alignment: Alignment.bottomLeft,
                       child: _buildSC,
                     ),
                   ),

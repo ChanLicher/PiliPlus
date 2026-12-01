@@ -43,7 +43,15 @@ class _NormalItemState extends State<NormalItem> {
         ),
       );
     }
+    final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final itemTitle = widget.title ?? widget.getTitle!();
+    final isDark = theme.brightness == Brightness.dark;
+    final isSelected =
+        thirdPane != null && thirdPane.isActiveTitle(itemTitle);
     return ListTile(
+      tileColor: isSelected
+          ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11)
+          : null,
       contentPadding: widget.contentPadding,
       onTap: widget.onTap == null
           ? null
