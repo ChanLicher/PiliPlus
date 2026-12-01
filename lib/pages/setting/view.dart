@@ -169,12 +169,12 @@ class _SettingPageState extends State<SettingPage> {
                               0.0,
                               totalW,
                             );
-                            final double thirdW = thirdOpen
-                                ? (remainW * 0.47).clamp(280.0, 480.0)
-                                : 0.0;
                             final double secondW = thirdOpen
-                                ? (remainW - thirdW).clamp(280.0, totalW)
+                                ? (remainW * 0.42).clamp(260.0, 400.0)
                                 : (totalW - firstW - 1).clamp(0.0, totalW);
+                            final double thirdW = thirdOpen
+                                ? (remainW - secondW).clamp(320.0, remainW)
+                                : 0.0;
                             const animDuration = Duration(milliseconds: 400);
                             return Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
