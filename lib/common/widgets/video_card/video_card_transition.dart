@@ -28,8 +28,8 @@ const Curve _veilFadeCurve = Interval(
 /// 基于 Apple WWDC Fluid Interfaces / SwiftUI Spring 公式的真实物理弹簧曲线：
 /// stiffness = (2π / response)², damping = 4π * dampingRatio / response
 /// 起步爆发快、尾段按指数渐近阻尼温柔吸附，避免普通贝塞尔末段“按死刹停”的机械感。
-class _AppleSpringCurve extends Curve {
-  _AppleSpringCurve({
+class AppleSpringCurve extends Curve {
+  AppleSpringCurve({
     required double response,
     required double dampingRatio,
     required double durationSeconds,
@@ -60,37 +60,51 @@ class _AppleSpringCurve extends Curve {
   }
 }
 
-/// 进场弹簧：response=0.38s, dampingRatio=0.95（轻盈起跳 + 柔和指数收尾）
-final Curve _openCurve = _AppleSpringCurve(
-  response: 0.38,
-  dampingRatio: 0.95,
-  durationSeconds: 0.48,
+/// 苹果 iOS/iPadOS SpringBoard 风格进场弹簧：
+/// response=0.43s, dampingRatio=0.86（起步干脆爆发 + 极轻呼吸感微缓收尾）
+final Curve _openCurve = AppleSpringCurve(
+  response: 0.43,
+  dampingRatio: 0.86,
+  durationSeconds: 0.52,
 );
 
-/// 竖屏进场弹簧：略稳重一点，避免大跨度纵向缩放显得飘
-final Curve _openPortraitCurve = _AppleSpringCurve(
-  response: 0.40,
-  dampingRatio: 0.97,
-  durationSeconds: 0.48,
+/// 竖屏进场弹簧：response=0.44s, dampingRatio=0.89（大跨度纵移稳重顺滑）
+final Curve _openPortraitCurve = AppleSpringCurve(
+  response: 0.44,
+  dampingRatio: 0.89,
+  durationSeconds: 0.52,
 );
 
 Curve _openCurveFor(bool horizontal) =>
     horizontal ? _openCurve : _openPortraitCurve;
 
-/// 退场弹簧（非对称设计）：刚度更高（response=0.32s）+ 严格临界阻尼（1.0，零回弹），
-/// 脱手利落、末段平滑磁吸回卡片原位且避免拖尾阻断交互。
-final Curve _closeCurve = _AppleSpringCurve(
-  response: 0.32,
-  dampingRatio: 1.0,
-  durationSeconds: 0.36,
+/// 苹果风格退场弹簧：response=0.35s, dampingRatio=0.90（脱手敏捷、末段丝滑指数磁吸归位）
+final Curve _closeCurve = AppleSpringCurve(
+  response: 0.35,
+  dampingRatio: 0.90,
+  durationSeconds: 0.42,
 );
 
-/// 入场进度到此值即认为页面已就位，播放页据此开始取流（0.38 ≈ 182ms）
-const double _entryContentReadyAt = 0.38;
+/// 播放器全屏进入苹果弹簧曲线（供 video/view.dart 共用）
+final Curve appleFullscreenOpenCurve = AppleSpringCurve(
+  response: 0.42,
+  dampingRatio: 0.88,
+  durationSeconds: 0.50,
+);
 
-const Duration videoPageTransitionDuration = Duration(milliseconds: 480);
+/// 播放器退出全屏苹果弹簧曲线（供 video/view.dart 共用）
+final Curve appleFullscreenCloseCurve = AppleSpringCurve(
+  response: 0.35,
+  dampingRatio: 0.92,
+  durationSeconds: 0.42,
+);
 
-const Duration videoPageReverseTransitionDuration = Duration(milliseconds: 360);
+/// 入场进度到此值即认为页面已就位，播放页据此开始取流（0.35 ≈ 182ms）
+const double _entryContentReadyAt = 0.35;
+
+const Duration videoPageTransitionDuration = Duration(milliseconds: 520);
+
+const Duration videoPageReverseTransitionDuration = Duration(milliseconds: 420);
 
 const double _paintEpsilon = 0.02;
 

@@ -232,14 +232,14 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     // 会滞留在画中画布局（黑边+播控被状态栏遮挡）。
     _fsAnimController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 340),
-      reverseDuration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 500),
+      reverseDuration: const Duration(milliseconds: 420),
       value: isFullScreen ? 1.0 : 0.0,
     );
     _fsAnim = CurvedAnimation(
       parent: _fsAnimController,
-      curve: const Cubic(0.22, 1.0, 0.36, 1.0),
-      reverseCurve: const Cubic(0.22, 1.0, 0.36, 1.0),
+      curve: appleFullscreenOpenCurve,
+      reverseCurve: FlippedCurve(appleFullscreenCloseCurve),
     );
     _fsAnimWorker = ever(
       videoDetailController.plPlayerController.isFullScreen,
@@ -1014,7 +1014,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             padding: EdgeInsets.lerp(
               padding.copyWith(top: 0, bottom: 0),
               EdgeInsets.zero,
-              _fsAnim.value,
+              _fsAnim.value.clamp(0.0, 1.0),
             )!,
             child: child,
           ),
@@ -1332,7 +1332,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           padding: EdgeInsets.lerp(
             padding.copyWith(top: 0, bottom: 0),
             EdgeInsets.zero,
-            _fsAnim.value,
+            _fsAnim.value.clamp(0.0, 1.0),
           )!,
           child: child,
         ),
