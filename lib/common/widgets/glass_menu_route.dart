@@ -124,7 +124,14 @@ Future<T?> showAnchoredGlassPopover<T>({
   if (!openToLeft) {
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
     if (thirdPane != null) {
-      return thirdPane.openPopover<T>(builder: builder);
+      final anchorBox = context.findRenderObject() as RenderBox?;
+      final double? anchorY = anchorBox != null && anchorBox.hasSize
+          ? anchorBox.localToGlobal(Offset.zero).dy
+          : null;
+      return thirdPane.openPopover<T>(
+        builder: builder,
+        anchorGlobalY: anchorY,
+      );
     }
   }
   final box = context.findRenderObject() as RenderBox?;

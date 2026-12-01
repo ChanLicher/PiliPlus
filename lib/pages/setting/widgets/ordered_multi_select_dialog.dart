@@ -36,11 +36,8 @@ class _OrderedMultiSelectDialogState<T>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: AnchoredPopoverScope.isAnchored(context) ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: ConstrainedBox(
+    final anchored = AnchoredPopoverScope.isAnchored(context);
+    final card = ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400, maxHeight: 540),
         child: ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(22)),
@@ -224,7 +221,7 @@ class _OrderedMultiSelectDialogState<T>
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         TextButton(
-                          onPressed: Get.back,
+                          onPressed: () => Navigator.of(context).pop(),
                           child: Text(
                             '取消',
                             style: TextStyle(color: theme.colorScheme.outline),
@@ -236,7 +233,9 @@ class _OrderedMultiSelectDialogState<T>
                             assert(
                               _tempValues.values.isSorted(Comparable.compare),
                             );
-                            Get.back(result: _tempValues.keys.toList());
+                            Navigator.of(context).pop(
+                              _tempValues.keys.toList(),
+                            );
                           },
                           child: const Text('确定'),
                         ),
@@ -248,7 +247,18 @@ class _OrderedMultiSelectDialogState<T>
             ),
           ),
         ),
-      ),
+      );
+    if (anchored) {
+      return Material(
+        type: MaterialType.transparency,
+        child: card,
+      );
+    }
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: card,
     );
   }
 }

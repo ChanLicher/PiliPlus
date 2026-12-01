@@ -157,20 +157,25 @@ class _SettingPageState extends State<SettingPage> {
                           builder: (context, constraints) {
                             final totalW = constraints.maxWidth;
                             final double firstW = thirdOpen
-                                ? 168.0.clamp(144.0, totalW * 0.24)
-                                : totalW * 0.40;
-                            final double secondW = thirdOpen
-                                ? ((totalW - firstW - 2) * 0.43).clamp(
-                                    230.0,
-                                    340.0,
+                                ? (totalW >= 860 ? 240.0 : 216.0).clamp(
+                                    196.0,
+                                    totalW * 0.30,
                                   )
-                                : (totalW - firstW - 1).clamp(0.0, totalW);
+                                : totalW * 0.40;
                             final double thirdW = thirdOpen
-                                ? (totalW - firstW - secondW - 2).clamp(
+                                ? (totalW >= 860
+                                      ? kSettingsThirdPaneWidth
+                                      : (totalW * 0.36).clamp(
+                                          280.0,
+                                          kSettingsThirdPaneWidth,
+                                        ))
+                                : 0.0;
+                            final double secondW = thirdOpen
+                                ? (totalW - firstW - thirdW - 2).clamp(
                                     220.0,
                                     totalW,
                                   )
-                                : 0.0;
+                                : (totalW - firstW - 1).clamp(0.0, totalW);
                             const animDuration = Duration(milliseconds: 400);
                             return Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,6 +232,7 @@ class _SettingPageState extends State<SettingPage> {
                                     child: thirdOpen
                                         ? SettingsThirdPaneHost(
                                             controller: _thirdPaneController,
+                                            paneWidth: thirdW,
                                           )
                                         : const SizedBox.shrink(),
                                   ),

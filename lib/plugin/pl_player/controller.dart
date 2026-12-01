@@ -185,6 +185,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       Pref.continuePlayInBackground.obs;
 
   bool _autoPlay = false;
+  bool _pendingAutoPlay = false;
+  int _autoPlayRetryCount = 0;
 
   // 记录历史记录
   int? _aid;
@@ -988,6 +990,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       this.height = height;
       this.dataSource = dataSource;
       _autoPlay = autoplay;
+      _pendingAutoPlay = autoplay;
+      _autoPlayRetryCount = 0;
       // 初始化数据加载状态
       dataStatus.value = DataStatus.loading;
       // 初始化全屏方向
@@ -1374,9 +1378,21 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
     _initVideoFit();
 
-    // 自动播放
+    // 自动播放：若上一个退出页面的 dispose 清空了 _playCallBack，兜底直接调 play()
     if (_autoPlay) {
-      await playIfExists();
+      await (playIfExists() ?? play());
+      // 带历史进度 start 跳转时，部分网络流在 open() 返回后 mpv 仍处于异步 seek，
+      // 延迟 350ms 复检一次确保不会被中途落回暂停态
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        if (_playerCount == 0 || !_pendingAutoPlay || _pauseRequestedByApp) {
+          return;
+        }
+        final state = _videoPlayerController?.state;
+        if (state != null && !state.playing && !state.completed) {
+          _autoPlayRetryCount++;
+          unawaited(play());
+        }
+      });
     }
   }
 
@@ -1450,6 +1466,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       /// playing
       stream.playing.listen((bool playing) {
         if (playing) {
+          _pendingAutoPlay = false;
+          _autoPlayRetryCount = 0;
           playerStatus = .playing;
           _stopWakeLockTimer();
           _updatePlaybackState();
@@ -1553,6 +1571,17 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         isBuffering.value = buffering;
         if (buffering && playerStatus.isPlaying) {
           _ripperProxy?.autoConcurrency?.stall();
+        }
+        // 带历史进度续播时，若 seek/缓冲结束瞬间 mpv 停在暂停态且用户未主动暂停，自动补拉播放
+        if (!buffering &&
+            _pendingAutoPlay &&
+            !_pauseRequestedByApp &&
+            _autoPlayRetryCount < 3) {
+          final state = _videoPlayerController?.state;
+          if (state != null && !state.playing && !state.completed) {
+            _autoPlayRetryCount++;
+            unawaited(play());
+          }
         }
         if (!playerStatus.isCompleted) {
           _stopWakeLockTimer();
@@ -1813,6 +1842,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Future<void> pause({bool notify = true, bool isInterrupt = false}) async {
     _pauseRequestedByApp = true;
+    if (notify) {
+      _pendingAutoPlay = false;
+    }
     // 播放器可能在异步链路中被销毁（media_kit 会抛 [Player] has been disposed）
     try {
       await _videoPlayerController?.pause();

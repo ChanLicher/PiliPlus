@@ -83,89 +83,147 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     if (!widget.openToLeft) {
       final thirdPane = SettingsThirdPaneScope.maybeOf(context);
       if (thirdPane != null) {
+        final tileBox = context.findRenderObject() as RenderBox?;
+        final double? anchorY = tileBox != null && tileBox.hasSize
+            ? tileBox.localToGlobal(Offset.zero).dy
+            : null;
         final String? titleText = widget.title is Text
             ? (widget.title as Text).data
             : null;
         thirdPane.openPopover<void>(
-          title: titleText,
+          anchorGlobalY: anchorY,
           builder: (paneCtx) {
             final theme = Theme.of(paneCtx);
             final isDark = theme.brightness == Brightness.dark;
             final primary = theme.colorScheme.primary;
+            const cardRadius = BorderRadius.all(Radius.circular(22));
             return DecoratedBox(
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1C1D21).withValues(alpha: 0.90)
-                    : Colors.white.withValues(alpha: 0.94),
-                borderRadius: const BorderRadius.all(Radius.circular(18)),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.black.withValues(alpha: 0.06),
-                  width: 0.85,
-                ),
+                borderRadius: cardRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: isDark ? 0.44 : 0.14,
+                    ),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items.map((item) {
-                    final isSelected = item.value == value;
-                    return Material(
+              child: ClipRRect(
+                borderRadius: cardRadius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1D21).withValues(alpha: 0.88)
+                          : Colors.white.withValues(alpha: 0.90),
+                      borderRadius: cardRadius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.white.withValues(alpha: 0.94),
+                        width: 0.85,
+                      ),
+                    ),
+                    child: Material(
                       type: MaterialType.transparency,
-                      child: InkWell(
-                        borderRadius: const BorderRadius.all(Radius.circular(12)),
-                        onTap: item.enabled
-                            ? () {
-                                Navigator.of(paneCtx).maybePop();
-                                if (item.value != null && item.value != value) {
-                                  widget.onSelected(item.value as T, _refresh);
-                                }
-                                item.onTap?.call();
-                              }
-                            : null,
-                        child: Container(
-                          height: 44,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: isSelected
-                              ? BoxDecoration(
-                                  color: primary.withValues(
-                                    alpha: isDark ? 0.22 : 0.12,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (titleText != null && titleText.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  2,
+                                  10,
+                                  10,
+                                ),
+                                child: Text(
+                                  titleText,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                )
-                              : null,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: DefaultTextStyle.merge(
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: isSelected
-                                        ? (isDark ? Colors.white : primary)
-                                        : theme.colorScheme.onSurface,
-                                  ),
-                                  child: item.child ?? const SizedBox.shrink(),
                                 ),
                               ),
-                              if (isSelected)
-                                Icon(
-                                  Icons.check_rounded,
-                                  size: 18,
-                                  color: primary,
+                            ...items.map((item) {
+                              final isSelected = item.value == value;
+                              return InkWell(
+                                borderRadius: const BorderRadius.all(
+                                  Radius.circular(12),
                                 ),
-                            ],
-                          ),
+                                hoverColor:
+                                    (isDark ? Colors.white : Colors.black)
+                                        .withValues(alpha: 0.06),
+                                onTap: item.enabled
+                                    ? () {
+                                        Navigator.of(paneCtx).maybePop();
+                                        if (item.value != null &&
+                                            item.value != value) {
+                                          widget.onSelected(
+                                            item.value as T,
+                                            _refresh,
+                                          );
+                                        }
+                                        item.onTap?.call();
+                                      }
+                                    : null,
+                                child: Container(
+                                  height: 42,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  decoration: isSelected
+                                      ? BoxDecoration(
+                                          color: primary.withValues(
+                                            alpha: isDark ? 0.22 : 0.12,
+                                          ),
+                                          borderRadius: const BorderRadius.all(
+                                            Radius.circular(12),
+                                          ),
+                                        )
+                                      : null,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: DefaultTextStyle.merge(
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
+                                            color: isSelected
+                                                ? (isDark
+                                                      ? Colors.white
+                                                      : primary)
+                                                : theme.colorScheme.onSurface,
+                                          ),
+                                          child:
+                                              item.child ??
+                                              const SizedBox.shrink(),
+                                        ),
+                                      ),
+                                      if (isSelected)
+                                        Icon(
+                                          Icons.check_rounded,
+                                          size: 18,
+                                          color: primary,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  ),
                 ),
               ),
             );

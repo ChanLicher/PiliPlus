@@ -5,35 +5,39 @@ import 'package:PiliPlus/common/widgets/glass_menu_route.dart'
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// 宽屏设置页统一三级菜单宽度
+const double kSettingsThirdPaneWidth = 340.0;
+
 /// 宽屏设置页三级面板控制器：
-/// - 初始状态关闭（保持原两栏布局）
-/// - 点击二级菜单项时从右侧滑入三级面板，同时挤压推动左侧一、二级菜单
-/// - 内部托管独立嵌套 Navigator，使所有 SelectDialog / SliderDialog / 子页面
-///   内的 Navigator.of(context).pop(result) 自动回传结果并平滑收回三级面板
+/// - 初始状态关闭（保持原双栏布局）
+/// - 点击二级菜单项时从右侧滑入统一宽度的三级面板，同时挤压推动左侧一、二级菜单
+/// - 弹窗类三级菜单保持自身自然高度与沉浸光感毛玻璃卡片，不强行拉满全高、不重复加标题栏
+/// - 子页面类三级菜单直接挂入独立嵌套 Navigator，沿用其自身返回栏与滚动，杜绝界面套界面
 class SettingsThirdPaneController extends ChangeNotifier {
   WidgetBuilder? _builder;
-  String? _title;
   bool _isFullPage = false;
+  double? _anchorGlobalY;
   int _version = 0;
   Completer<dynamic>? _completer;
   RouteSettings? _routeSettings;
 
   bool get isOpen => _builder != null;
   WidgetBuilder? get builder => _builder;
-  String? get title => _title;
   bool get isFullPage => _isFullPage;
+  double? get anchorGlobalY => _anchorGlobalY;
   int get version => _version;
   RouteSettings? get routeSettings => _routeSettings;
 
   Future<T?> openPopover<T>({
     required WidgetBuilder builder,
+    double? anchorGlobalY,
     String? title,
   }) {
     _completePending(null);
     final completer = Completer<T?>();
     _completer = completer;
     _builder = builder;
-    _title = title;
+    _anchorGlobalY = anchorGlobalY;
     _isFullPage = false;
     _routeSettings = const RouteSettings(name: '/settings_third_popover');
     _version++;
@@ -50,9 +54,10 @@ class SettingsThirdPaneController extends ChangeNotifier {
     final completer = Completer<T?>();
     _completer = completer;
     _builder = builder;
-    _title = title;
+    _anchorGlobalY = null;
     _isFullPage = true;
-    _routeSettings = routeSettings ?? const RouteSettings(name: '/settings_third_page');
+    _routeSettings =
+        routeSettings ?? const RouteSettings(name: '/settings_third_page');
     _version++;
     notifyListeners();
     return completer.future;
@@ -79,7 +84,7 @@ class SettingsThirdPaneController extends ChangeNotifier {
     if (!isOpen) return;
     _completePending(result);
     _builder = null;
-    _title = null;
+    _anchorGlobalY = null;
     _routeSettings = null;
     notifyListeners();
   }
@@ -121,101 +126,114 @@ class SettingsThirdPaneScope extends InheritedWidget {
       controller != oldWidget.controller;
 }
 
-/// 三级面板容器：在独立嵌套 Navigator 中承载弹窗或子页面，拦截 pop 并通知外层收回
+/// 三级面板容器：
+/// - 透明承接设置页统一背景，与二级菜单之间使用与一二级一致的细分隔线
+/// - 弹窗类菜单保持原始自然高度与毛玻璃卡片质感（点击上下空白可平滑关闭）
+/// - 子页面类菜单直接渲染在嵌套 Navigator 内，自带返回键即可关闭三级面板
 class SettingsThirdPaneHost extends StatelessWidget {
   const SettingsThirdPaneHost({
     super.key,
     required this.controller,
+    required this.paneWidth,
   });
 
   final SettingsThirdPaneController controller;
+  final double paneWidth;
 
   @override
   Widget build(BuildContext context) {
     final builder = controller.builder;
     if (builder == null) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final pageBg = isDark ? const Color(0xFF121316) : const Color(0xFFF7F8FA);
 
-    return ColoredBox(
-      color: pageBg,
-      child: Navigator(
-        key: ValueKey('settings_third_nav_${controller.version}'),
-        observers: [_ThirdPanePopObserver(controller)],
-        onGenerateRoute: (_) => PageRouteBuilder<dynamic>(
-          settings: controller.routeSettings,
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (navCtx, _, _) {
-            if (controller.isFullPage) {
-              return Column(
+    return Navigator(
+      key: ValueKey('settings_third_nav_${controller.version}'),
+      observers: [_ThirdPanePopObserver(controller)],
+      onGenerateRoute: (_) => PageRouteBuilder<dynamic>(
+        opaque: false,
+        settings: controller.routeSettings,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (navCtx, _, _) {
+          if (controller.isFullPage) {
+            return ClipRect(
+              child: Builder(builder: builder),
+            );
+          }
+          final cardWidth = (paneWidth - 24).clamp(240.0, paneWidth);
+          return LayoutBuilder(
+            builder: (ctx, constraints) {
+              double topOffset = 12.0;
+              final anchorY = controller.anchorGlobalY;
+              if (anchorY != null) {
+                final paneBox = ctx.findRenderObject() as RenderBox?;
+                if (paneBox != null && paneBox.hasSize) {
+                  final paneTop = paneBox.localToGlobal(Offset.zero).dy;
+                  topOffset = (anchorY - paneTop).clamp(
+                    12.0,
+                    (constraints.maxHeight * 0.55).clamp(12.0, constraints.maxHeight),
+                  );
+                }
+              }
+              return Stack(
                 children: [
-                  _buildHeader(navCtx, isDark, controller.title ?? '详情设置'),
-                  Expanded(
-                    child: ClipRect(
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: controller.close,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                  CustomSingleChildLayout(
+                    delegate: _ThirdPanePopoverLayoutDelegate(
+                      preferredTop: topOffset,
+                      cardWidth: cardWidth,
+                    ),
+                    child: AnchoredPopoverScope(
                       child: Builder(builder: builder),
                     ),
                   ),
                 ],
               );
-            }
-            return Column(
-              children: [
-                _buildHeader(navCtx, isDark, controller.title ?? '选项设置'),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: AnchoredPopoverScope(
-                        child: Builder(builder: builder),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+            },
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _buildHeader(BuildContext context, bool isDark, String title) {
-    final theme = Theme.of(context);
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.only(left: 16, right: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: (isDark ? Colors.white : Colors.black).withValues(
-              alpha: 0.07,
-            ),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: '关闭',
-            icon: const Icon(Icons.close_rounded, size: 20),
-            onPressed: controller.close,
-          ),
-        ],
-      ),
+class _ThirdPanePopoverLayoutDelegate extends SingleChildLayoutDelegate {
+  _ThirdPanePopoverLayoutDelegate({
+    required this.preferredTop,
+    required this.cardWidth,
+  });
+
+  final double preferredTop;
+  final double cardWidth;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final maxH = (constraints.maxHeight - 24).clamp(120.0, constraints.maxHeight);
+    return BoxConstraints(
+      minWidth: cardWidth,
+      maxWidth: cardWidth,
+      minHeight: 0,
+      maxHeight: maxH,
     );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final x = ((size.width - childSize.width) / 2).clamp(0.0, size.width);
+    final maxTop = (size.height - childSize.height - 12).clamp(12.0, size.height);
+    final y = preferredTop.clamp(12.0, maxTop);
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_ThirdPanePopoverLayoutDelegate oldDelegate) {
+    return preferredTop != oldDelegate.preferredTop ||
+        cardWidth != oldDelegate.cardWidth;
   }
 }
 
