@@ -1,5 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
@@ -202,7 +202,7 @@ class _VideoCardHLaterState extends State<VideoCardHLater> {
     }
 
     return CardEnterMotion(
-      index: widget.index,
+      itemKey: videoItem.bvid ?? videoItem.aid,
       child: RepaintBoundary(
         child: Padding(
           padding: const EdgeInsets.symmetric(

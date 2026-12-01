@@ -1,5 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -122,7 +122,7 @@ class _FavVideoCardHState extends State<FavVideoCardH> {
           );
 
     return CardEnterMotion(
-      index: widget.index ?? 0,
+      itemKey: item.id,
       child: RepaintBoundary(
         child: Padding(
           padding: const EdgeInsets.symmetric(

@@ -1,4 +1,4 @@
-import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 

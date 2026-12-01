@@ -1,5 +1,5 @@
 import 'package:PiliPlus/common/widgets/avatars.dart';
-import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -253,7 +253,7 @@ class _DynamicPanelState extends State<DynamicPanel> {
       ),
     );
     if (widget.isDetail) return wrapped;
-    return CardEnterMotion(child: wrapped);
+    return CardEnterMotion(itemKey: widget.item.idStr, child: wrapped);
   }
 
   void _imageSaveDialog(

@@ -2,7 +2,7 @@ import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
@@ -337,6 +337,7 @@ class _HistoryItemState extends State<HistoryItem> {
     }
 
     return CardEnterMotion(
+      itemKey: item.history.oid,
       child: RepaintBoundary(
         child: Padding(
           padding: const EdgeInsets.symmetric(
