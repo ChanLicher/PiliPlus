@@ -165,16 +165,15 @@ class _SettingPageState extends State<SettingPage> {
                                     totalW * 0.28,
                                   )
                                 : totalW * 0.40;
+                            final double remainW = (totalW - firstW - 2).clamp(
+                              0.0,
+                              totalW,
+                            );
                             final double thirdW = thirdOpen
-                                ? (totalW >= 860
-                                      ? 372.0
-                                      : (totalW * 0.34).clamp(280.0, 360.0))
+                                ? (remainW * 0.47).clamp(280.0, 480.0)
                                 : 0.0;
                             final double secondW = thirdOpen
-                                ? (totalW - firstW - thirdW - 2).clamp(
-                                    280.0,
-                                    totalW,
-                                  )
+                                ? (remainW - thirdW).clamp(280.0, totalW)
                                 : (totalW - firstW - 1).clamp(0.0, totalW);
                             const animDuration = Duration(milliseconds: 400);
                             return Row(
