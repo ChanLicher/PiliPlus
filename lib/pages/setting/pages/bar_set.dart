@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/glass_icon_button.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/reorder_mixin.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -72,32 +73,26 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SimpleScaffold(
-      appBar: AppBar(
-        title: Text('$title编辑'),
-        actions: [
-          GlassAppBarTextButton(label: '重置', onPressed: onReset),
-          GlassAppBarTextButton(label: '保存', filled: true, onPressed: saveEdit),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: ReorderableListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        onReorderItem: onReorderItem,
-        proxyDecorator: proxyDecorator,
-        footer: Padding(
-          padding: padding,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '*长按拖动排序',
-              style: TextStyle(
-                fontSize: 12.5,
-                color: Theme.of(context).colorScheme.outline,
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
+    final listWidget = ReorderableListView(
+      padding: EdgeInsets.fromLTRB(12, inThirdPane ? 4 : 8, 12, 16),
+      onReorderItem: onReorderItem,
+      proxyDecorator: proxyDecorator,
+      footer: inThirdPane
+          ? null
+          : Padding(
+              padding: padding,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '*长按拖动排序',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
         children: list
             .map(
               (e) => Padding(
@@ -135,7 +130,52 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
               ),
             )
             .toList(),
-      ),
+    );
+    return SimpleScaffold(
+      appBar: inThirdPane
+          ? null
+          : AppBar(
+              title: Text('$title编辑'),
+              actions: [
+                GlassAppBarTextButton(label: '重置', onPressed: onReset),
+                GlassAppBarTextButton(
+                  label: '保存',
+                  filled: true,
+                  onPressed: saveEdit,
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
+      body: inThirdPane
+          ? Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 10, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '*长按拖动排序',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                        ),
+                      ),
+                      GlassAppBarTextButton(label: '重置', onPressed: onReset),
+                      const SizedBox(width: 6),
+                      GlassAppBarTextButton(
+                        label: '保存',
+                        filled: true,
+                        onPressed: saveEdit,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: listWidget),
+              ],
+            )
+          : listWidget,
     );
   }
 }

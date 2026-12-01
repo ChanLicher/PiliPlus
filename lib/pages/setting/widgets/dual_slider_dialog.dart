@@ -51,6 +51,11 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final String? titleStr = widget.title is Text
+        ? (widget.title as Text).data
+        : null;
+    final hideTitle =
+        thirdPane != null && thirdPane.matchesSourceTitle(titleStr);
     final content = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: anchored ? double.infinity : 400,
@@ -78,13 +83,14 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DefaultTextStyle(
-                      style: theme.textTheme.titleMedium!.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                    if (!hideTitle)
+                      DefaultTextStyle(
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        child: widget.title,
                       ),
-                      child: widget.title,
-                    ),
                     const SizedBox(height: 16),
                     widget.description1,
                     Builder(

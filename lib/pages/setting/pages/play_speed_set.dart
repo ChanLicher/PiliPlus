@@ -12,6 +12,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -284,34 +285,50 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
+    Future<void> onResetSpeeds() async {
+      await video.delete(VideoBoxKey.speedsList);
+      speedList = Pref.speedList;
+      setState(() {});
+    }
+
     return SimpleScaffold(
-      appBar: AppBar(
-        title: const Text('倍速设置'),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              await video.delete(VideoBoxKey.speedsList);
-              speedList = Pref.speedList;
-              setState(() {});
-            },
-            child: const Text('重置'),
-          ),
-          const SizedBox(width: 16),
-        ],
-      ),
+      appBar: inThirdPane
+          ? null
+          : AppBar(
+              title: const Text('倍速设置'),
+              actions: [
+                TextButton(onPressed: onResetSpeeds, child: const Text('重置')),
+                const SizedBox(width: 16),
+              ],
+            ),
       body: ViewSafeArea(
         child: ListView(
+          padding: inThirdPane
+              ? const EdgeInsets.fromLTRB(4, 10, 4, 16)
+              : null,
           children: [
             Padding(
               padding: const EdgeInsets.only(
                 left: 14,
-                right: 14,
-                top: 6,
-                bottom: 0,
+                right: 10,
+                top: 4,
+                bottom: 2,
               ),
-              child: Text(
-                '点击下方按钮设置默认（长按）倍速',
-                style: TextStyle(color: theme.colorScheme.outline),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '点击下方按钮设置默认（长按）倍速',
+                      style: TextStyle(color: theme.colorScheme.outline),
+                    ),
+                  ),
+                  if (inThirdPane)
+                    TextButton(
+                      onPressed: onResetSpeeds,
+                      child: const Text('重置'),
+                    ),
+                ],
               ),
             ),
             ListTile(

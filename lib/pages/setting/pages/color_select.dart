@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -83,9 +84,11 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     final padding = MediaQuery.viewPaddingOf(
       context,
     ).copyWith(top: 0, bottom: 0);
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('选择应用主题')),
+      appBar: inThirdPane ? null : AppBar(title: const Text('选择应用主题')),
       body: ListView(
+        padding: inThirdPane ? const EdgeInsets.fromLTRB(4, 8, 4, 16) : null,
         children: [
           ListTile(
             onTap: () async {

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'dart:ui' show ImageFilter;
 import 'dart:async';
 
@@ -39,6 +40,9 @@ class SelectDialog<T> extends StatelessWidget {
     final titleMedium = theme.textTheme.titleMedium!;
     const dialogRadius = BorderRadius.all(Radius.circular(22));
     final anchored = AnchoredPopoverScope.isAnchored(context);
+    final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final hideTitle =
+        thirdPane != null && thirdPane.matchesSourceTitle(title);
     final card = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: anchored
@@ -82,16 +86,19 @@ class SelectDialog<T> extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-                        child: Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                      if (!hideTitle)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                      ),
+                        )
+                      else
+                        const SizedBox(height: 8),
                       Flexible(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),

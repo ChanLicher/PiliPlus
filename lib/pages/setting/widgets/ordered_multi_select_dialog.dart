@@ -39,6 +39,11 @@ class _OrderedMultiSelectDialogState<T>
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final String? titleStr = widget.title is Text
+        ? (widget.title as Text).data
+        : null;
+    final hideTitle =
+        thirdPane != null && thirdPane.matchesSourceTitle(titleStr);
     final card = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: anchored ? double.infinity : 400,
@@ -65,16 +70,19 @@ class _OrderedMultiSelectDialogState<T>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.titleMedium!.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                  if (!hideTitle)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                      child: DefaultTextStyle(
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        child: widget.title,
                       ),
-                      child: widget.title,
-                    ),
-                  ),
+                    )
+                  else
+                    const SizedBox(height: 8),
                   Flexible(
                     child: Material(
                       type: MaterialType.transparency,

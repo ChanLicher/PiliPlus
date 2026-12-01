@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -549,8 +550,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       ),
     );
 
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('空降助手')),
+      appBar: inThirdPane ? null : AppBar(title: const Text('空降助手')),
       body: ListView(
         padding: EdgeInsets.only(
           top: 10,

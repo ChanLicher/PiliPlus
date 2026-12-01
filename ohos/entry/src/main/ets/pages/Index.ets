@@ -1339,22 +1339,41 @@ struct Index {
   hdsMainTabs() {
     if (deviceInfo.sdkApiVersion >= 26) {
       Row() {
-        // Tabs 严格按胶囊尺寸（高 56 / 圆角 28）裁剪并显式透明，彻底消除方形底框与点击穿透
-        Tabs({ barPosition: BarPosition.End }) {
-          TabContent() {
-          }
-          .tabBar(this.nativeBottomBarCapsule())
+        // 与首页顶栏 homeTopBarHost 完全同源的 HdsNavigation 透明宿主：
+        // 既在 API 26+ 官方材质作用域内保持高透光沉浸质感，又彻底避免 Tabs 自带暗色方形 TabBar 背景与点击穿透
+        HdsNavigation() {
+          Column()
+            .width('100%')
+            .height('100%')
+            .hitTestBehavior(HitTestMode.None)
         }
-        .barMode(BarMode.Fixed)
-        .barHeight(56)
-        .barBackgroundColor('#00000000')
-        .backgroundColor('#00000000')
-        .divider({ strokeWidth: 0, color: '#00000000' })
-        .scrollable(false)
-        .barOverlap(true)
+        .mode(NavigationMode.Stack)
+        .hideBackButton(true)
+        .hideToolBar(true)
+        .titleBar({
+          style: {
+            scrollEffectOpts: {
+              enableScrollEffect: false,
+              scrollEffectType: ScrollEffectType.IMMERSIVE_GRADIENT_BLUR
+            },
+            originalStyle: {
+              backgroundStyle: {
+                backgroundColor: '#00000000',
+                blurRadius: 0
+              }
+            },
+            systemMaterialEffect: {
+              materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE,
+              materialType: hdsMaterial.MaterialType.IMMERSIVE
+            }
+          },
+          content: {
+            stackBuilder: (): void => this.nativeBottomBarCapsule(),
+          }
+        })
+        .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
         .width(this.nativeBottomBarWidth())
         .height(56)
-        .borderRadius(28)
         .hitTestBehavior(HitTestMode.Default)
       }
       .width('100%')

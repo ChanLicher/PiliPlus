@@ -306,21 +306,28 @@ List<SettingsModel> get playSettings => [
         .put(SettingBoxKey.superChatType, value.index)
         .whenComplete(setState),
   ),
-  NormalModel(
-    title: '全屏 SuperChat 设置',
-    subtitle: '全屏 SuperChat (醒目留言) 大小、不透明度、缩放设置',
-    leading: const Icon(Icons.open_in_full),
-    onTap: (context, _) {
-      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
-      if (thirdPane != null) {
-        thirdPane.openPage(
-          builder: (_) => const FullScreenSc(),
-          title: '全屏方向设置',
-        );
-      } else {
-        Get.to(const FullScreenSc());
-      }
-    },
+  SplitModel(
+    normalModel: const NormalModel.split(
+      title: '全屏 SuperChat 设置',
+      subtitle: '全屏 SuperChat (醒目留言) 大小、不透明度、缩放设置',
+      leading: Icon(Icons.open_in_full),
+    ),
+    switchModel: SwitchModel.split(
+      defaultVal: false,
+      setKey: SettingBoxKey.enableFullScreenSC,
+      onTap: (context) {
+        final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+        if (thirdPane != null) {
+          thirdPane.setSourceItemTitle('全屏 SuperChat 设置');
+          thirdPane.openPage(
+            builder: (_) => const FullScreenSc(),
+            title: '全屏 SuperChat 设置',
+          );
+        } else {
+          Get.to(const FullScreenSc());
+        }
+      },
+    ),
   ),
   const SwitchModel(
     title: '竖屏扩大展示',

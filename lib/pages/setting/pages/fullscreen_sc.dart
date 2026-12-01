@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/models_new/live/live_superchat/item.dart';
 import 'package:PiliPlus/pages/live_room/superchat/superchat_card.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -42,9 +43,11 @@ class _FullScreenScState extends State<FullScreenSc> {
     }
   }
 
+  bool _inThirdPane = false;
+
   @override
   void dispose() {
-    if (PlatformUtils.isMobile) {
+    if (!_inThirdPane && PlatformUtils.isMobile) {
       if (Pref.horizontalScreen) {
         fullMode();
       } else {
@@ -100,6 +103,88 @@ class _FullScreenScState extends State<FullScreenSc> {
 
   @override
   Widget build(BuildContext context) {
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
+    _inThirdPane = inThirdPane;
+    final controls = Column(
+      mainAxisSize: .min,
+      children: [
+        if (inThirdPane)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(onPressed: _onReset, child: const Text('重置')),
+            ],
+          ),
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text('不透明度: ${_opacity.toStringAsFixed(2)}'),
+            ),
+            Expanded(
+              flex: 6,
+              child: Slider(
+                min: 0.1,
+                max: 1.0,
+                padding: .zero,
+                value: _opacity,
+                onChanged: _onOpacityChanged,
+                onChangeEnd: _onOpacityChangeEnd,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text('缩放: ${_scale.toStringAsFixed(2)}'),
+            ),
+            Expanded(
+              flex: 6,
+              child: Slider(
+                min: 0.1,
+                max: 1.0,
+                padding: .zero,
+                value: _scale,
+                onChanged: _onScaleChanged,
+                onChangeEnd: _onScaleChangeEnd,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (inThirdPane) {
+      return SimpleScaffold(
+        body: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              controls,
+              const SizedBox(height: 16),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Opacity(
+                    opacity: _opacity,
+                    child: Transform.scale(
+                      scale: _scale,
+                      alignment: Alignment.topLeft,
+                      child: _buildSC,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return SimpleScaffold(
       appBar: AppBar(
         title: Row(
@@ -147,51 +232,7 @@ class _FullScreenScState extends State<FullScreenSc> {
                   child: Container(
                     padding: const .symmetric(horizontal: 16),
                     constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: .min,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                '不透明度: ${_opacity.toStringAsFixed(2)}',
-                              ),
-                            ),
-                            Expanded(
-                              flex: 7,
-                              child: Slider(
-                                min: 0.1,
-                                max: 1.0,
-                                padding: .zero,
-                                value: _opacity,
-                                onChanged: _onOpacityChanged,
-                                onChangeEnd: _onOpacityChangeEnd,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Text('缩放: ${_scale.toStringAsFixed(2)}'),
-                            ),
-                            Expanded(
-                              flex: 7,
-                              child: Slider(
-                                min: 0.1,
-                                max: 1.0,
-                                padding: .zero,
-                                value: _scale,
-                                onChanged: _onScaleChanged,
-                                onChangeEnd: _onScaleChangeEnd,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                    child: controls,
                   ),
                 ),
               ),

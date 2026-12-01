@@ -35,6 +35,8 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final hideTitle =
+        thirdPane != null && thirdPane.matchesSourceTitle(widget.title);
     final card = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: anchored ? double.infinity : 400,
@@ -61,16 +63,19 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleMedium!.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                  if (!hideTitle)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                      child: Text(
+                        widget.title,
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ),
+                    )
+                  else
+                    const SizedBox(height: 8),
                   Flexible(
                     child: Material(
                       type: MaterialType.transparency,

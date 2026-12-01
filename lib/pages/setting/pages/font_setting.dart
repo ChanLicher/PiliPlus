@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/utils/extension/box_ext.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -149,34 +150,62 @@ class _FontSettingPageState extends State<FontSettingPage> {
     } else {
       customFonts = null;
     }
+    final inThirdPane = SettingsThirdPaneScope.maybeOf(context) != null;
+    final useVertical = inThirdPane || isPortrait;
+    void onResetFont() => setState(() {
+      _appFont = (fontFamily: null, isCustom: false);
+      _selectedWeight = -1;
+      _selectedScale = 1;
+    });
+
     return SimpleScaffold(
-      appBar: AppBar(
-        title: const Text('App字体设置'),
-        actions: [
-          GlassAppBarTextButton(
-            label: '重置',
-            onPressed: () => setState(() {
-              _appFont = (fontFamily: null, isCustom: false);
-              _selectedWeight = -1;
-              _selectedScale = 1;
-            }),
-          ),
-          GlassAppBarTextButton(
-            label: '确定',
-            filled: true,
-            onPressed: _saveFontSetting,
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: inThirdPane
+          ? null
+          : AppBar(
+              title: const Text('App字体设置'),
+              actions: [
+                GlassAppBarTextButton(label: '重置', onPressed: onResetFont),
+                GlassAppBarTextButton(
+                  label: '确定',
+                  filled: true,
+                  onPressed: _saveFontSetting,
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
       body: SafeArea(
         top: false,
-        child: Flex(
-          direction: isPortrait ? .vertical : .horizontal,
+        child: Column(
           children: [
+            if (inThirdPane)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 10, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'App字体设置',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    GlassAppBarTextButton(label: '重置', onPressed: onResetFont),
+                    const SizedBox(width: 6),
+                    GlassAppBarTextButton(
+                      label: '确定',
+                      filled: true,
+                      onPressed: _saveFontSetting,
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
-              flex: isPortrait ? 1 : 2,
-              child: Center(
+              child: Flex(
+                direction: useVertical ? .vertical : .horizontal,
+                children: [
+                  Expanded(
+                    flex: useVertical ? 1 : 2,
+                    child: Center(
                 child: Text(
                   'abcdefghijklmnopqrstuvwxyz\n'
                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n'
@@ -197,7 +226,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                 ),
               ),
             ),
-            isPortrait
+            useVertical
                 ? Divider(
                     height: 1,
                     color: colorScheme.primary.withValues(alpha: 0.3),
@@ -392,6 +421,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
           ],
         ),
       ),

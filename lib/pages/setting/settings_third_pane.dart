@@ -20,8 +20,24 @@ class SettingsThirdPaneController extends ChangeNotifier {
   RouteSettings? _routeSettings;
   bool _hasLiveResult = false;
   dynamic _liveResult;
+  String? _sourceItemTitle;
 
   bool get isOpen => _builder != null;
+  String? get sourceItemTitle => _sourceItemTitle;
+
+  void setSourceItemTitle(String? title) {
+    _sourceItemTitle = title?.trim();
+  }
+
+  /// 若三级菜单标题与触发它的二级菜单名称一致，则隐藏三级重复标题
+  bool matchesSourceTitle(String? candidate) {
+    final src = _sourceItemTitle?.trim();
+    final dst = candidate?.trim();
+    if (src == null || src.isEmpty || dst == null || dst.isEmpty) {
+      return false;
+    }
+    return src == dst;
+  }
   WidgetBuilder? get builder => _builder;
   bool get isFullPage => _isFullPage;
   int get version => _version;
@@ -152,7 +168,10 @@ class SettingsThirdPaneHost extends StatelessWidget {
     final builder = controller.builder;
     if (builder == null) return const SizedBox.shrink();
 
-    return Navigator(
+    return MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: Navigator(
       key: ValueKey('settings_third_nav_${controller.version}'),
       observers: [_ThirdPanePopObserver(controller)],
       onGenerateRoute: (_) => PageRouteBuilder<dynamic>(
@@ -238,6 +257,7 @@ class SettingsThirdPaneHost extends StatelessWidget {
             ],
           );
         },
+      ),
       ),
     );
   }

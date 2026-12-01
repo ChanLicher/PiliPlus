@@ -43,6 +43,11 @@ class _SliderDialogState extends State<SliderDialog> {
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final String? titleStr = widget.title is Text
+        ? (widget.title as Text).data
+        : null;
+    final hideTitle =
+        thirdPane != null && thirdPane.matchesSourceTitle(titleStr);
     final content = ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: anchored ? double.infinity : 380,
@@ -70,13 +75,14 @@ class _SliderDialogState extends State<SliderDialog> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DefaultTextStyle(
-                      style: theme.textTheme.titleMedium!.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                    if (!hideTitle)
+                      DefaultTextStyle(
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        child: widget.title,
                       ),
-                      child: widget.title,
-                    ),
                     const SizedBox(height: 16),
                     SizedBox(
                       height: 40,

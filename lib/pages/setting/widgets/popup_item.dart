@@ -90,6 +90,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         final String? titleText = widget.title is Text
             ? (widget.title as Text).data
             : null;
+        thirdPane.setSourceItemTitle(titleText);
         thirdPane.openPopover<void>(
           anchorGlobalY: anchorY,
           builder: (paneCtx) {
@@ -135,7 +136,9 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (titleText != null && titleText.isNotEmpty)
+                            if (titleText != null &&
+                                titleText.isNotEmpty &&
+                                !thirdPane.matchesSourceTitle(titleText))
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
                                   10,
