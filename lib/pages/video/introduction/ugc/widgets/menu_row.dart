@@ -99,10 +99,14 @@ class _ActionRowLineItemState extends State<ActionRowLineItem> {
               widget.onTap?.call(),
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(13, 5.5, 13, 4.5),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Center(
+                widthFactor: 1.0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 5,
+                  children: [
                   if (widget.iconData != null)
                     Icon(
                       widget.iconData,
@@ -124,6 +128,7 @@ class _ActionRowLineItemState extends State<ActionRowLineItem> {
                     ),
                   ),
                 ],
+              ),
               ),
             ),
           ),

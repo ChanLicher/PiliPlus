@@ -1287,9 +1287,8 @@ struct Index {
           .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
       }
     }
+    .width(68)
     .height(48)
-    .constraintSize({ minWidth: 64 })
-    .padding({ left: 10, right: 10 })
     .borderRadius(24)
     .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
     .scale(this.hoveredNavIndex === index ? { x: 1.06, y: 1.06 } : { x: 1, y: 1 })
@@ -1308,6 +1307,11 @@ struct Index {
     })
   }
 
+  private nativeBottomBarWidth(): number {
+    const count = Math.max(1, this.navTabs.length);
+    return count * 68 + (count - 1) * 4 + 8 + 8;
+  }
+
   @Builder
   nativeBottomBarCapsule() {
     Row() {
@@ -1323,22 +1327,19 @@ struct Index {
       .borderRadius(28)
       .clip(true)
       .systemMaterial(topBarMaterial(true))
-      .hitTestBehavior(HitTestMode.Default)
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 16, right: 16 })
-    .justifyContent(this.resolveBottomBarAlign())
+    .justifyContent(FlexAlign.Center)
     .alignItems(VerticalAlign.Center)
-    .animation({ duration: 260, curve: Curve.EaseInOut })
-    .hitTestBehavior(HitTestMode.None)
+    .backgroundColor(Color.Transparent)
   }
 
   @Builder
   hdsMainTabs() {
     if (deviceInfo.sdkApiVersion >= 26) {
       Row() {
-        // Tabs 属性链不绑定状态变量，避免重建 tabBar 导致隐式动画退化
+        // Tabs 仅包裹胶囊自身宽度且完全透明无分隔线，拦截胶囊内点击避免穿透到后方视频卡片
         Tabs({ barPosition: BarPosition.End }) {
           TabContent() {
           }
@@ -1347,15 +1348,19 @@ struct Index {
         .barMode(BarMode.Fixed)
         .barHeight(64)
         .barBackgroundColor(Color.Transparent)
+        .barBackgroundBlurStyle(BlurStyle.NONE)
+        .backgroundColor(Color.Transparent)
+        .divider({ strokeWidth: 0, color: Color.Transparent })
         .scrollable(false)
         .barOverlap(true)
-        .width('100%')
+        .width(this.nativeBottomBarWidth())
         .height(64)
-        .hitTestBehavior(HitTestMode.Transparent)
+        .hitTestBehavior(HitTestMode.Default)
       }
       .width('100%')
       .height('100%')
-      .padding({ bottom: this.bottomAvoidAreaHeight })
+      .padding({ left: 16, right: 16, bottom: this.bottomAvoidAreaHeight })
+      .justifyContent(this.resolveBottomBarAlign())
       .alignItems(VerticalAlign.Bottom)
       .translate({ y: this.shellBarsScrollHidden ? 80 + this.bottomAvoidAreaHeight : 0 })
       .opacity(this.shellBarsScrollHidden ? 0 : 1)

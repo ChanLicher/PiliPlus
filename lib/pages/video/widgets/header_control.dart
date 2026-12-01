@@ -1,6 +1,6 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
-import 'dart:ui' show ImageFilter, PointerDeviceKind;
+import 'dart:ui' show FontFeature, ImageFilter, PointerDeviceKind;
 import 'dart:async' show Timer;
 import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
@@ -146,36 +146,95 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
   List<Widget>? get timeBatteryWidgets {
     if (_showCurrTime) {
       return [
-        if (_showBatteryLevel) ...[
+        const SizedBox(width: 10),
+        Obx(
+          () => Text(
+            now.value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        if (_showBatteryLevel)
           Obx(
             () {
               final batteryLevel = _batteryLevel.value;
               if (batteryLevel == null) {
                 return const SizedBox.shrink();
               }
-              return Text(
-                '$batteryLevel%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                ),
+              return Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: _PlayerBatteryIcon(level: batteryLevel),
               );
             },
           ),
-          const SizedBox(width: 10),
-        ],
-        Obx(
-          () => Text(
-            now.value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
-          ),
-        ),
+        const SizedBox(width: 4),
       ];
     }
     return null;
+  }
+}
+
+class _PlayerBatteryIcon extends StatelessWidget {
+  const _PlayerBatteryIcon({required this.level});
+
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = level.clamp(0, 100);
+    final fillFraction = clamped / 100.0;
+    final fillColor = clamped <= 20
+        ? const Color(0xFFFF453A)
+        : Colors.white.withValues(alpha: 0.94);
+
+    return Tooltip(
+      message: '$clamped%',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 22,
+            height: 11.5,
+            padding: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(3.5)),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.78),
+                width: 1.0,
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: fillFraction,
+                heightFactor: 1.0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: fillColor,
+                    borderRadius: const BorderRadius.all(Radius.circular(1.5)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 1),
+          Container(
+            width: 1.8,
+            height: 4.5,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.72),
+              borderRadius: const BorderRadius.horizontal(
+                right: Radius.circular(1.2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

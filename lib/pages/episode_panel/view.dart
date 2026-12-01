@@ -1,4 +1,5 @@
 import 'dart:async' show StreamSubscription;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -460,7 +461,47 @@ class _EpisodePanelState extends State<EpisodePanel>
       ],
     );
     if (!_isSidePanel) {
-      return ColoredBox(color: colorScheme.surface, child: child);
+      final isDark = theme.brightness == Brightness.dark;
+      const radius = BorderRadius.all(Radius.circular(24));
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.44 : 0.16),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1C1D21).withValues(alpha: 0.86)
+                      : Colors.white.withValues(alpha: 0.90),
+                  borderRadius: radius,
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : Colors.black.withValues(alpha: 0.06),
+                    width: 0.85,
+                  ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
     }
     return child;
   }
