@@ -1,19 +1,23 @@
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart'
+    show AppleSpringCurve;
 import 'package:material_ui/material_ui.dart';
 
-/// 轻量卡片入场过渡动画（鸿蒙重减速曲线淡入 + 微缩放弹出），
+/// 苹果流体弹簧卡片入场动效（轻盈上浮 + 微缩弹出 + 独立快速柔和淡入），
 /// 配合 RepaintBoundary 隔离绘制层，供全站各类视频/直播/番剧/专栏卡片复用。
 class CardEnterMotion extends StatefulWidget {
   const CardEnterMotion({
     super.key,
     required this.child,
     this.itemKey,
-    this.beginScale = 0.96,
-    this.duration = const Duration(milliseconds: 220),
+    this.beginScale = 0.95,
+    this.beginOffsetY = 0.045,
+    this.duration = const Duration(milliseconds: 500),
   });
 
   final Widget child;
   final Object? itemKey;
   final double beginScale;
+  final double beginOffsetY;
   final Duration duration;
 
   @override
@@ -22,11 +26,17 @@ class CardEnterMotion extends StatefulWidget {
 
 class _CardEnterMotionState extends State<CardEnterMotion>
     with SingleTickerProviderStateMixin {
-  static const Cubic _enterCurve = Cubic(0.2, 0, 0, 1);
+  static final Curve _springCurve = AppleSpringCurve(
+    response: 0.44,
+    dampingRatio: 0.87,
+    durationSeconds: 0.50,
+  );
+  static const Curve _fadeCurve = Interval(0.0, 0.52, curve: Curves.easeOut);
 
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
+  late final Animation<Offset> _slide;
 
   @override
   void initState() {
@@ -35,12 +45,22 @@ class _CardEnterMotionState extends State<CardEnterMotion>
       vsync: this,
       duration: widget.duration,
     );
-    final curved = CurvedAnimation(
+    final springCurved = CurvedAnimation(
       parent: _controller,
-      curve: _enterCurve,
+      curve: _springCurve,
     );
-    _fade = curved;
-    _scale = Tween<double>(begin: widget.beginScale, end: 1.0).animate(curved);
+    _fade = CurvedAnimation(
+      parent: _controller,
+      curve: _fadeCurve,
+    );
+    _scale = Tween<double>(
+      begin: widget.beginScale,
+      end: 1.0,
+    ).animate(springCurved);
+    _slide = Tween<Offset>(
+      begin: Offset(0, widget.beginOffsetY),
+      end: Offset.zero,
+    ).animate(springCurved);
     _controller.forward();
   }
 
@@ -63,9 +83,12 @@ class _CardEnterMotionState extends State<CardEnterMotion>
     return RepaintBoundary(
       child: FadeTransition(
         opacity: _fade,
-        child: ScaleTransition(
-          scale: _scale,
-          child: widget.child,
+        child: SlideTransition(
+          position: _slide,
+          child: ScaleTransition(
+            scale: _scale,
+            child: widget.child,
+          ),
         ),
       ),
     );

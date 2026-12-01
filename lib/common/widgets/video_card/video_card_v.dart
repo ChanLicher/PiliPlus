@@ -50,11 +50,21 @@ class VideoCardV extends StatefulWidget {
 
 class _VideoCardVState extends State<VideoCardV>
     with SingleTickerProviderStateMixin {
-  static const Cubic _enterCurve = Cubic(0.2, 0, 0, 1);
+  static final Curve _enterSpringCurve = AppleSpringCurve(
+    response: 0.44,
+    dampingRatio: 0.87,
+    durationSeconds: 0.50,
+  );
+  static const Curve _enterFadeCurve = Interval(
+    0.0,
+    0.52,
+    curve: Curves.easeOut,
+  );
 
   late final AnimationController _enterController;
   late final Animation<double> _fadeAnim;
   late final Animation<double> _scaleAnim;
+  late final Animation<Offset> _slideAnim;
   final ValueNotifier<bool> _pressed = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _hovered = ValueNotifier<bool>(false);
 
@@ -83,14 +93,21 @@ class _VideoCardVState extends State<VideoCardV>
     if (_enableHero) _heroTag = _makeHeroTag();
     _enterController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 500),
     );
-    final curved = CurvedAnimation(
+    final springCurved = CurvedAnimation(
       parent: _enterController,
-      curve: _enterCurve,
+      curve: _enterSpringCurve,
     );
-    _fadeAnim = curved;
-    _scaleAnim = Tween<double>(begin: 0.94, end: 1.0).animate(curved);
+    _fadeAnim = CurvedAnimation(
+      parent: _enterController,
+      curve: _enterFadeCurve,
+    );
+    _scaleAnim = Tween<double>(begin: 0.94, end: 1.0).animate(springCurved);
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.045),
+      end: Offset.zero,
+    ).animate(springCurved);
     _enterController.forward();
   }
 
@@ -247,9 +264,11 @@ class _VideoCardVState extends State<VideoCardV>
     );
     return FadeTransition(
       opacity: _fadeAnim,
-      child: ScaleTransition(
-        scale: _scaleAnim,
-        child: MouseRegion(
+      child: SlideTransition(
+        position: _slideAnim,
+        child: ScaleTransition(
+          scale: _scaleAnim,
+          child: MouseRegion(
           onHover: (event) {
             if (event.kind == PointerDeviceKind.mouse &&
                 event.delta != Offset.zero &&
@@ -276,6 +295,7 @@ class _VideoCardVState extends State<VideoCardV>
                 child: child,
               );
             },
+          ),
           ),
         ),
       ),
