@@ -41,8 +41,12 @@ class SelectDialog<T> extends StatelessWidget {
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final card = ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: subtitleBuilder != null ? 360 : 320,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+          maxWidth: anchored
+              ? double.infinity
+              : (subtitleBuilder != null ? 360 : 320),
+          maxHeight: anchored
+              ? double.infinity
+              : MediaQuery.sizeOf(context).height * 0.72,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(

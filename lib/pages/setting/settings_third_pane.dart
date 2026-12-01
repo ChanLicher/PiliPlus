@@ -1,44 +1,50 @@
 import 'dart:async' show Completer;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart'
     show AnchoredPopoverScope;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 宽屏设置页统一三级菜单宽度
-const double kSettingsThirdPaneWidth = 340.0;
-
 /// 宽屏设置页三级面板控制器：
 /// - 初始状态关闭（保持原双栏布局）
 /// - 点击二级菜单项时从右侧滑入统一宽度的三级面板，同时挤压推动左侧一、二级菜单
-/// - 弹窗类三级菜单保持自身自然高度与沉浸光感毛玻璃卡片，不强行拉满全高、不重复加标题栏
-/// - 子页面类三级菜单直接挂入独立嵌套 Navigator，沿用其自身返回栏与滚动，杜绝界面套界面
+/// - 所有三级菜单统一置顶对齐，短内容保持自身自然高度，长内容自动延展填满可用高度
+/// - 非输入框类菜单通过 setLiveResult 实现修改即生效，无需确定/取消按钮
+/// - 子页面类三级菜单自动包裹统一沉浸光感毛玻璃容器与透明顶栏
 class SettingsThirdPaneController extends ChangeNotifier {
   WidgetBuilder? _builder;
   bool _isFullPage = false;
-  double? _anchorGlobalY;
   int _version = 0;
   Completer<dynamic>? _completer;
   RouteSettings? _routeSettings;
+  bool _hasLiveResult = false;
+  dynamic _liveResult;
 
   bool get isOpen => _builder != null;
   WidgetBuilder? get builder => _builder;
   bool get isFullPage => _isFullPage;
-  double? get anchorGlobalY => _anchorGlobalY;
   int get version => _version;
   RouteSettings? get routeSettings => _routeSettings;
+
+  /// 记录非输入框类三级菜单的实时修改值，关闭或切换时自动回传生效
+  void setLiveResult(dynamic value) {
+    _hasLiveResult = true;
+    _liveResult = value;
+  }
 
   Future<T?> openPopover<T>({
     required WidgetBuilder builder,
     double? anchorGlobalY,
     String? title,
   }) {
-    _completePending(null);
+    _completePending(_hasLiveResult ? _liveResult : null);
     final completer = Completer<T?>();
     _completer = completer;
     _builder = builder;
-    _anchorGlobalY = anchorGlobalY;
     _isFullPage = false;
+    _hasLiveResult = false;
+    _liveResult = null;
     _routeSettings = const RouteSettings(name: '/settings_third_popover');
     _version++;
     notifyListeners();
@@ -50,12 +56,13 @@ class SettingsThirdPaneController extends ChangeNotifier {
     String? title,
     RouteSettings? routeSettings,
   }) {
-    _completePending(null);
+    _completePending(_hasLiveResult ? _liveResult : null);
     final completer = Completer<T?>();
     _completer = completer;
     _builder = builder;
-    _anchorGlobalY = null;
     _isFullPage = true;
+    _hasLiveResult = false;
+    _liveResult = null;
     _routeSettings =
         routeSettings ?? const RouteSettings(name: '/settings_third_page');
     _version++;
@@ -82,9 +89,11 @@ class SettingsThirdPaneController extends ChangeNotifier {
 
   void completeAndClose([dynamic result]) {
     if (!isOpen) return;
-    _completePending(result);
+    final resolved = result ?? (_hasLiveResult ? _liveResult : null);
+    _hasLiveResult = false;
+    _liveResult = null;
+    _completePending(resolved);
     _builder = null;
-    _anchorGlobalY = null;
     _routeSettings = null;
     notifyListeners();
   }
@@ -101,7 +110,7 @@ class SettingsThirdPaneController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _completePending(null);
+    _completePending(_hasLiveResult ? _liveResult : null);
     super.dispose();
   }
 }
@@ -127,9 +136,7 @@ class SettingsThirdPaneScope extends InheritedWidget {
 }
 
 /// 三级面板容器：
-/// - 透明承接设置页统一背景，与二级菜单之间使用与一二级一致的细分隔线
-/// - 弹窗类菜单保持原始自然高度与毛玻璃卡片质感（点击上下空白可平滑关闭）
-/// - 子页面类菜单直接渲染在嵌套 Navigator 内，自带返回键即可关闭三级面板
+/// - 统一置顶（top = 12），弹窗类按内容自然高度伸展（最长填满整栏高度），子页面自动套用沉浸光感毛玻璃容器与透明顶栏
 class SettingsThirdPaneHost extends StatelessWidget {
   const SettingsThirdPaneHost({
     super.key,
@@ -155,46 +162,80 @@ class SettingsThirdPaneHost extends StatelessWidget {
         reverseTransitionDuration: Duration.zero,
         pageBuilder: (navCtx, _, _) {
           if (controller.isFullPage) {
-            return ClipRect(
-              child: Builder(builder: builder),
+            final theme = Theme.of(navCtx);
+            final isDark = theme.brightness == Brightness.dark;
+            const radius = BorderRadius.all(Radius.circular(22));
+            return Padding(
+              padding: const EdgeInsets.all(12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.40 : 0.12,
+                      ),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1C1D21).withValues(alpha: 0.86)
+                            : Colors.white.withValues(alpha: 0.88),
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.white.withValues(alpha: 0.94),
+                          width: 0.85,
+                        ),
+                      ),
+                      child: Theme(
+                        data: theme.copyWith(
+                          scaffoldBackgroundColor: Colors.transparent,
+                          canvasColor: Colors.transparent,
+                          appBarTheme: theme.appBarTheme.copyWith(
+                            backgroundColor: Colors.transparent,
+                            surfaceTintColor: Colors.transparent,
+                            elevation: 0,
+                            scrolledUnderElevation: 0,
+                          ),
+                        ),
+                        child: Builder(builder: builder),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             );
           }
+
           final cardWidth = (paneWidth - 24).clamp(240.0, paneWidth);
-          return LayoutBuilder(
-            builder: (ctx, constraints) {
-              double topOffset = 12.0;
-              final anchorY = controller.anchorGlobalY;
-              if (anchorY != null) {
-                final paneBox = ctx.findRenderObject() as RenderBox?;
-                if (paneBox != null && paneBox.hasSize) {
-                  final paneTop = paneBox.localToGlobal(Offset.zero).dy;
-                  topOffset = (anchorY - paneTop).clamp(
-                    12.0,
-                    (constraints.maxHeight * 0.55).clamp(12.0, constraints.maxHeight),
-                  );
-                }
-              }
-              return Stack(
-                children: [
-                  Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: controller.close,
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                  CustomSingleChildLayout(
-                    delegate: _ThirdPanePopoverLayoutDelegate(
-                      preferredTop: topOffset,
-                      cardWidth: cardWidth,
-                    ),
-                    child: AnchoredPopoverScope(
-                      child: Builder(builder: builder),
-                    ),
-                  ),
-                ],
-              );
-            },
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: controller.close,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              CustomSingleChildLayout(
+                delegate: _ThirdPanePopoverLayoutDelegate(
+                  cardWidth: cardWidth,
+                ),
+                child: AnchoredPopoverScope(
+                  child: Builder(builder: builder),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -203,12 +244,8 @@ class SettingsThirdPaneHost extends StatelessWidget {
 }
 
 class _ThirdPanePopoverLayoutDelegate extends SingleChildLayoutDelegate {
-  _ThirdPanePopoverLayoutDelegate({
-    required this.preferredTop,
-    required this.cardWidth,
-  });
+  _ThirdPanePopoverLayoutDelegate({required this.cardWidth});
 
-  final double preferredTop;
   final double cardWidth;
 
   @override
@@ -225,15 +262,12 @@ class _ThirdPanePopoverLayoutDelegate extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final x = ((size.width - childSize.width) / 2).clamp(0.0, size.width);
-    final maxTop = (size.height - childSize.height - 12).clamp(12.0, size.height);
-    final y = preferredTop.clamp(12.0, maxTop);
-    return Offset(x, y);
+    return Offset(x, 12.0);
   }
 
   @override
   bool shouldRelayout(_ThirdPanePopoverLayoutDelegate oldDelegate) {
-    return preferredTop != oldDelegate.preferredTop ||
-        cardWidth != oldDelegate.cardWidth;
+    return cardWidth != oldDelegate.cardWidth;
   }
 }
 

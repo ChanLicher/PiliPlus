@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'dart:ui';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,8 +42,11 @@ class _SliderDialogState extends State<SliderDialog> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
+    final thirdPane = SettingsThirdPaneScope.maybeOf(context);
     final content = ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
+        constraints: BoxConstraints(
+          maxWidth: anchored ? double.infinity : 380,
+        ),
         child: ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(22)),
           child: BackdropFilter(
@@ -84,30 +88,37 @@ class _SliderDialogState extends State<SliderDialog> {
                         label:
                             '${_tempValue.toStringAsFixed(widget.precise)}${widget.suffix}',
                         onChanged: (double value) {
+                          final next = value.toPrecision(widget.precise);
                           setState(() {
-                            _tempValue = value.toPrecision(widget.precise);
+                            _tempValue = next;
                           });
+                          thirdPane?.setLiveResult(next);
                         },
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: Navigator.of(context).pop,
-                          child: Text(
-                            '取消',
-                            style: TextStyle(color: theme.colorScheme.outline),
+                    if (thirdPane == null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: Navigator.of(context).pop,
+                            child: Text(
+                              '取消',
+                              style: TextStyle(
+                                color: theme.colorScheme.outline,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(context, _tempValue),
-                          child: const Text('确定'),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(context, _tempValue),
+                            child: const Text('确定'),
+                          ),
+                        ],
+                      ),
+                    ] else
+                      const SizedBox(height: 4),
                   ],
                 ),
               ),

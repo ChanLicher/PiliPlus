@@ -68,7 +68,9 @@ class _HdrSettingsDialogState extends State<HdrSettingsDialog> {
     final isDark = theme.brightness == Brightness.dark;
     final anchored = AnchoredPopoverScope.isAnchored(context);
     final card = ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
+        constraints: BoxConstraints(
+          maxWidth: anchored ? double.infinity : 400,
+        ),
         child: ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(22)),
           child: BackdropFilter(

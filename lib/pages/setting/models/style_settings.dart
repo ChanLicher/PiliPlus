@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/pages/bar_set.dart';
 import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io';
@@ -448,27 +449,43 @@ List<SettingsModel> get styleSettings => [
     onTap: _showSpringDialog,
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed(
-      '/barSetting',
-      arguments: {
+    onTap: (context, setState) {
+      final args = {
         'key': SettingBoxKey.tabBarSort,
         'defaultBars': HomeTabType.values,
         'title': '首页标签页',
-      },
-    ),
+      };
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openPage(
+          builder: (_) => BarSetPage(args: args),
+          title: '首页标签页',
+        );
+      } else {
+        Get.toNamed('/barSetting', arguments: args);
+      }
+    },
     title: '首页标签页',
     subtitle: '删除或调换首页标签页',
     leading: const Icon(Icons.toc_outlined),
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed(
-      '/barSetting',
-      arguments: {
+    onTap: (context, setState) {
+      final args = {
         'key': SettingBoxKey.navBarSort,
         'defaultBars': NavigationBarType.values,
         'title': 'Navbar',
-      },
-    ),
+      };
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openPage(
+          builder: (_) => BarSetPage(args: args),
+          title: 'Navbar',
+        );
+      } else {
+        Get.toNamed('/barSetting', arguments: args);
+      }
+    },
     title: 'Navbar编辑',
     subtitle: '删除或调换Navbar',
     leading: const Icon(Icons.toc_outlined),
@@ -819,7 +836,7 @@ Future<void> _showMsgUnReadDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<Set<MsgUnReadType>>(
+  final res = await showAnchoredGlassPopover<Set<MsgUnReadType>>(
     context: context,
     builder: (context) => MultiSelectDialog<MsgUnReadType>(
       title: '消息未读类型',
@@ -981,7 +998,7 @@ Future<void> _showMineTabsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<MineTabType>>(
+  final res = await showAnchoredGlassPopover<List<MineTabType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<MineTabType>(
       title: const Text('我的页卡片'),

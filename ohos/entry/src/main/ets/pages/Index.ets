@@ -1348,7 +1348,6 @@ struct Index {
         .barMode(BarMode.Fixed)
         .barHeight(56)
         .barBackgroundColor('#00000000')
-        .barBackgroundBlurStyle(BlurStyle.NONE)
         .backgroundColor('#00000000')
         .divider({ strokeWidth: 0, color: '#00000000' })
         .scrollable(false)
@@ -1356,7 +1355,6 @@ struct Index {
         .width(this.nativeBottomBarWidth())
         .height(56)
         .borderRadius(28)
-        .clip(true)
         .hitTestBehavior(HitTestMode.Default)
       }
       .width('100%')
