@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -24,9 +25,13 @@ class SearchPgcItem extends StatefulWidget {
 class _SearchPgcItemState extends State<SearchPgcItem> {
   final ValueNotifier<bool> _hovered = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _pressed = ValueNotifier<bool>(false);
+  final GlobalKey _cardKey = GlobalKey();
+  String get _heroTag =>
+      'search_pgc_${identityHashCode(this)}_${widget.item.seasonId}';
 
   @override
   void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
     _hovered.dispose();
     _pressed.dispose();
     super.dispose();
@@ -70,7 +75,14 @@ class _SearchPgcItemState extends State<SearchPgcItem> {
                   scale: scale,
                   duration: const Duration(milliseconds: 160),
                   curve: const Cubic(0.2, 0, 0, 1),
-                  child: DecoratedBox(
+                  child: VideoCardHero(
+                    key: _cardKey,
+                    tag: _heroTag,
+                    surfaceColor: isDark
+                        ? const Color(0xFF1A1B1F)
+                        : const Color(0xFFFFFFFF),
+                    cornerRadius: 16,
+                    child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(
@@ -116,7 +128,11 @@ class _SearchPgcItemState extends State<SearchPgcItem> {
                 borderRadius: radius,
                 hoverColor: Colors.transparent,
                 onHighlightChanged: (v) => _pressed.value = v,
-                onTap: () => PageUtils.viewPgc(seasonId: item.seasonId),
+                onTap: () => PageUtils.viewPgc(
+                  seasonId: item.seasonId,
+                  heroTag: _heroTag,
+                  context: _cardKey.currentContext ?? context,
+                ),
                 onLongPress: onLongPress,
                 onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
                 child: Padding(
@@ -214,6 +230,7 @@ class _SearchPgcItemState extends State<SearchPgcItem> {
             ),
           ),
         ),
+      ),
       ),
       ),
     );

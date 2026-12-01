@@ -8,7 +8,10 @@ import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/about/view.dart';
 import 'package:PiliPlus/pages/experimental/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart'
+    show AppleSpringCurve;
 import 'package:PiliPlus/pages/setting/common_setting.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -43,6 +46,13 @@ class SettingPage extends StatefulWidget {
 class _SettingPageState extends State<SettingPage> {
   late SettingType _type = .privacySetting;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
+  final SettingsThirdPaneController _thirdPaneController =
+      SettingsThirdPaneController();
+  static final Curve _paneCurve = AppleSpringCurve(
+    response: 0.40,
+    dampingRatio: 0.90,
+    durationSeconds: 0.40,
+  );
   late bool _isPortrait;
   late ThemeData theme;
 
@@ -118,53 +128,125 @@ class _SettingPageState extends State<SettingPage> {
   Widget build(BuildContext context) {
     final isDark = theme.brightness == Brightness.dark;
     final pageBg = isDark ? const Color(0xFF0E0E10) : const Color(0xFFF5F6F8);
-    return SimpleScaffold(
-      appBar: AppBar(
-        title: _isPortrait ? const Text('设置') : Text(_type.title),
-      ),
-      body: ColoredBox(
-        color: pageBg,
-        child: ViewSafeArea(
-          child: _isPortrait
-              ? _buildList(theme)
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: _buildList(theme),
-                    ),
-                    VerticalDivider(
-                      width: 1,
-                      color: (isDark ? Colors.white : Colors.black).withValues(
-                        alpha: 0.08,
+    final dividerColor = (isDark ? Colors.white : Colors.black).withValues(
+      alpha: 0.08,
+    );
+    return ListenableBuilder(
+      listenable: _thirdPaneController,
+      builder: (context, _) {
+        final bool thirdOpen = !_isPortrait && _thirdPaneController.isOpen;
+        return PopScope(
+          canPop: !thirdOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && thirdOpen) {
+              _thirdPaneController.close();
+            }
+          },
+          child: SimpleScaffold(
+            appBar: AppBar(
+              title: _isPortrait ? const Text('设置') : Text(_type.title),
+            ),
+            body: ColoredBox(
+              color: pageBg,
+              child: ViewSafeArea(
+                child: _isPortrait
+                    ? _buildList(theme)
+                    : SettingsThirdPaneScope(
+                        controller: _thirdPaneController,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final totalW = constraints.maxWidth;
+                            final double firstW = thirdOpen
+                                ? 168.0.clamp(144.0, totalW * 0.24)
+                                : totalW * 0.40;
+                            final double secondW = thirdOpen
+                                ? ((totalW - firstW - 2) * 0.43).clamp(
+                                    230.0,
+                                    340.0,
+                                  )
+                                : (totalW - firstW - 1).clamp(0.0, totalW);
+                            final double thirdW = thirdOpen
+                                ? (totalW - firstW - secondW - 2).clamp(
+                                    220.0,
+                                    totalW,
+                                  )
+                                : 0.0;
+                            const animDuration = Duration(milliseconds: 400);
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                AnimatedContainer(
+                                  duration: animDuration,
+                                  curve: _paneCurve,
+                                  width: firstW,
+                                  child: ClipRect(
+                                    child: _buildList(
+                                      theme,
+                                      compact: thirdOpen,
+                                    ),
+                                  ),
+                                ),
+                                VerticalDivider(
+                                  width: 1,
+                                  color: dividerColor,
+                                ),
+                                AnimatedContainer(
+                                  duration: animDuration,
+                                  curve: _paneCurve,
+                                  width: secondW,
+                                  child: ClipRect(
+                                    child: switch (_type) {
+                                      .webdavSetting =>
+                                        const WebDavSettingPage(
+                                          showAppBar: false,
+                                        ),
+                                      .experimentalSetting =>
+                                        const ExperimentalPage(
+                                          showAppBar: false,
+                                        ),
+                                      .about => const AboutPage(
+                                        showAppBar: false,
+                                      ),
+                                      _ => CommonSetting(
+                                        settingType: _type,
+                                        showAppBar: false,
+                                      ),
+                                    },
+                                  ),
+                                ),
+                                if (thirdOpen)
+                                  VerticalDivider(
+                                    width: 1,
+                                    color: dividerColor,
+                                  ),
+                                AnimatedContainer(
+                                  duration: animDuration,
+                                  curve: _paneCurve,
+                                  width: thirdW,
+                                  child: ClipRect(
+                                    child: thirdOpen
+                                        ? SettingsThirdPaneHost(
+                                            controller: _thirdPaneController,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      flex: 6,
-                      child: switch (_type) {
-                        .webdavSetting => const WebDavSettingPage(
-                          showAppBar: false,
-                        ),
-                        .experimentalSetting => const ExperimentalPage(
-                          showAppBar: false,
-                        ),
-                        .about => const AboutPage(showAppBar: false),
-                        _ => CommonSetting(
-                          settingType: _type,
-                          showAppBar: false,
-                        ),
-                      },
-                    ),
-                  ],
-                ),
-        ),
-      ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
   @override
   void dispose() {
+    _thirdPaneController.dispose();
     _noAccount.close();
     super.dispose();
   }
@@ -180,18 +262,25 @@ class _SettingPageState extends State<SettingPage> {
         },
       );
     } else {
+      if (_thirdPaneController.isOpen) {
+        _thirdPaneController.close();
+      }
       _type = type;
       setState(() {});
     }
   }
 
-  Widget _buildGlassGroup(bool isDark, List<Widget> children) {
+  Widget _buildGlassGroup(
+    bool isDark,
+    List<Widget> children, {
+    bool compact = false,
+  }) {
     const radius = BorderRadius.all(Radius.circular(20));
     final dividerColor = (isDark ? Colors.white : Colors.black).withValues(
       alpha: 0.06,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      padding: EdgeInsets.fromLTRB(compact ? 8 : 14, 0, compact ? 8 : 14, 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: isDark
@@ -266,13 +355,18 @@ class _SettingPageState extends State<SettingPage> {
     return theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11);
   }
 
-  Widget _buildList(ThemeData theme) {
+  Widget _buildList(ThemeData theme, {bool compact = false}) {
     final isDark = theme.brightness == Brightness.dark;
     final padding = MediaQuery.viewPaddingOf(context);
-    TextStyle titleStyle = theme.textTheme.titleMedium!;
+    TextStyle titleStyle = compact
+        ? theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w500)
+        : theme.textTheme.titleMedium!;
     TextStyle subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
+    final tilePadding = compact
+        ? const EdgeInsets.symmetric(horizontal: 10, vertical: 2)
+        : null;
     return ListView(
       padding: EdgeInsets.only(top: 8, bottom: padding.bottom + 100),
       children: [
@@ -283,41 +377,75 @@ class _SettingPageState extends State<SettingPage> {
               .take(_items.length - 1)
               .map(
                 (item) => ListTile(
+                  dense: compact,
+                  contentPadding: tilePadding,
+                  horizontalTitleGap: compact ? 8 : null,
                   tileColor: _getTileColor(theme, item.type),
                   onTap: () => _toPage(item.type),
                   leading: item.icon,
-                  title: Text(item.type.title, style: titleStyle),
-                  subtitle: item.subtitle == null
+                  title: Text(
+                    item.type.title,
+                    style: titleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: (compact || item.subtitle == null)
                       ? null
                       : Text(item.subtitle!, style: subTitleStyle),
                 ),
               )
               .toList(),
+          compact: compact,
         ),
         _buildGlassGroup(
           isDark,
           [
             ListTile(
+              dense: compact,
+              contentPadding: tilePadding,
+              horizontalTitleGap: compact ? 8 : null,
               onTap: () => LoginPageController.switchAccountDialog(context),
               leading: const Icon(Icons.switch_account_outlined),
-              title: Text('切换账号', style: titleStyle),
+              title: Text(
+                '切换账号',
+                style: titleStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             Obx(
               () => _noAccount.value
                   ? const SizedBox.shrink()
                   : ListTile(
+                      dense: compact,
+                      contentPadding: tilePadding,
+                      horizontalTitleGap: compact ? 8 : null,
                       leading: const Icon(Icons.logout_outlined),
                       onTap: () => _logoutDialog(context),
-                      title: Text('退出登录', style: titleStyle),
+                      title: Text(
+                        '退出登录',
+                        style: titleStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
             ),
             ListTile(
+              dense: compact,
+              contentPadding: tilePadding,
+              horizontalTitleGap: compact ? 8 : null,
               tileColor: _getTileColor(theme, _items.last.type),
               onTap: () => _toPage(_items.last.type),
               leading: _items.last.icon,
-              title: Text(_items.last.type.title, style: titleStyle),
+              title: Text(
+                _items.last.type.title,
+                style: titleStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
+          compact: compact,
         ),
       ],
     );

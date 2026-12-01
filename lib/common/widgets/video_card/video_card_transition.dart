@@ -261,20 +261,35 @@ void prepareVideoCardTransition(Object tag, BuildContext context) {
 }
 
 /// 用自定义转场推入 `/videoV`；页面构造器取路由表，避免 utils 反向依赖 pages
-Future<void>? pushVideoPageTransition({
-  required Map arguments,
+Future<void>? pushCardTransitionRoute({
+  required String routeName,
+  Object? arguments,
+  required Object heroTag,
   bool off = false,
 }) {
   final navigator = Get.key.currentState;
-  final builder = Get.routeTree.matchRoute('/videoV').route?.page;
+  final builder = Get.routeTree.matchRoute(routeName).route?.page;
   if (navigator == null || builder == null) return null;
   final route = VideoPageTransitionRoute<void>(
-    settings: RouteSettings(name: '/videoV', arguments: arguments),
+    settings: RouteSettings(name: routeName, arguments: arguments),
+    heroTag: heroTag,
     builder: (_) => builder(),
   );
   return off
       ? navigator.pushReplacement<void, void>(route)
       : navigator.push<void>(route);
+}
+
+Future<void>? pushVideoPageTransition({
+  required Map arguments,
+  bool off = false,
+}) {
+  return pushCardTransitionRoute(
+    routeName: '/videoV',
+    arguments: arguments,
+    heroTag: arguments['heroTag'],
+    off: off,
+  );
 }
 
 /// 播放页封面的首帧占位：命中本 tag 的卡片缩略图时先画它，
@@ -311,13 +326,17 @@ class VideoCardCoverPlaceholder extends StatelessWidget {
 }
 
 class VideoPageTransitionRoute<T> extends GetPageRoute<T> {
-  VideoPageTransitionRoute({required WidgetBuilder builder, super.settings})
-    : super(page: () => Builder(builder: builder));
+  VideoPageTransitionRoute({
+    required WidgetBuilder builder,
+    super.settings,
+    this.heroTag,
+  }) : super(page: () => Builder(builder: builder));
 
+  final Object? heroTag;
   bool _gestureCommitted = false;
   AnimationStatusListener? _gestureCompletion;
   final _entryReady = Completer<bool>();
-  Object? get _entryTag => (settings.arguments as Map?)?['heroTag'];
+  Object? get _entryTag => heroTag ?? (settings.arguments as Map?)?['heroTag'];
 
   /// 被点击视频卡片在屏幕上的初始矩形，供下层页面做以卡片为原点的径向推开动画
   Rect? sourceCardRect;

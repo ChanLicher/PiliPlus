@@ -472,20 +472,14 @@ Future<void> pushVideoH(
     prepareVideoCardTransition(heroTag, context);
   }
 
-  int? cid = videoItem.cid;
-  Dimension? dimension = videoItem.dimension;
-  if (cid == null) {
-    if (await SearchHttp.ab2cWithDimension(
-          aid: videoItem.aid,
-          bvid: videoItem.bvid,
-        )
-        case final res?) {
-      cid = res.cid;
-      dimension = res.dimension;
-    }
-  }
-  if (cid != null) {
+  // 搜索结果等接口不含 cid 时不再阻塞等待网络 RTT：
+  // 立即带 cid: 0 推进视频页并触发一镜到底动画，由 VideoDetailController._queryVideoUrl
+  // 在入场动画期间异步补齐 cid 与分辨率信息，实现与首页一致的零延迟响应。
+  final int cid = videoItem.cid ?? 0;
+  final Dimension? dimension = videoItem.dimension;
+  if (videoItem.bvid != null || videoItem.aid != null) {
     PageUtils.toVideoPage(
+      aid: videoItem.aid,
       bvid: videoItem.bvid,
       cid: cid,
       cover: videoItem.cover,

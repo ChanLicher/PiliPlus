@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -34,9 +35,12 @@ class LiveCardVApp extends StatefulWidget {
 class _LiveCardVAppState extends State<LiveCardVApp> {
   final ValueNotifier<bool> _hovered = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _pressed = ValueNotifier<bool>(false);
+  final GlobalKey _cardKey = GlobalKey();
+  String get _heroTag => 'live_app_${identityHashCode(this)}_${widget.item.roomid}';
 
   @override
   void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
     _hovered.dispose();
     _pressed.dispose();
     super.dispose();
@@ -78,7 +82,14 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
                   scale: scale,
                   duration: const Duration(milliseconds: 150),
                   curve: const Cubic(0.2, 0, 0, 1),
-                  child: DecoratedBox(
+                  child: VideoCardHero(
+                    key: _cardKey,
+                    tag: _heroTag,
+                    surfaceColor: isDark
+                        ? const Color(0xFF1A1B1F)
+                        : const Color(0xFFFFFFFF),
+                    cornerRadius: 14,
+                    child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(
@@ -126,7 +137,11 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
                     borderRadius: radius,
                     hoverColor: Colors.transparent,
                     onHighlightChanged: (v) => _pressed.value = v,
-                    onTap: () => PageUtils.toLiveRoom(item.roomid),
+                    onTap: () => PageUtils.toLiveRoom(
+                      item.roomid,
+                      heroTag: _heroTag,
+                      context: _cardKey.currentContext ?? context,
+                    ),
                     onLongPress: onLongPress,
                     onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
                     child: Column(
@@ -262,6 +277,7 @@ class _LiveCardVAppState extends State<LiveCardVApp> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

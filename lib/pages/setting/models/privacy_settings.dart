@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/stateful_builder.dart';
@@ -14,7 +15,14 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> get privacySettings => [
   NormalModel(
-    onTap: (context, setState) => Get.toNamed('/blackListPage'),
+    onTap: (context, setState) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openNamedRoute('/blackListPage', title: '黑名单管理');
+      } else {
+        Get.toNamed('/blackListPage');
+      }
+    },
     title: '黑名单管理',
     subtitle: '已拉黑用户',
     leading: const Icon(Icons.block),

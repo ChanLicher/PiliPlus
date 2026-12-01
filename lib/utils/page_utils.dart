@@ -527,9 +527,23 @@ abstract final class PageUtils {
   static void toLiveRoom(
     int? roomId, {
     bool off = false,
+    Object? heroTag,
+    BuildContext? context,
   }) {
     if (roomId == null) {
       return;
+    }
+    if (heroTag != null &&
+        context != null &&
+        !isVideoPageTransitionActive(heroTag)) {
+      prepareVideoCardTransition(heroTag, context);
+      final pushed = pushCardTransitionRoute(
+        routeName: '/liveRoom',
+        arguments: roomId,
+        heroTag: heroTag,
+        off: off,
+      );
+      if (pushed != null) return;
     }
     if (off) {
       Get.offNamed('/liveRoom', arguments: roomId);
@@ -658,8 +672,17 @@ abstract final class PageUtils {
     int? progress, // milliseconds
     bool off = false,
     bool viewLater = false,
+    Object? heroTag,
+    BuildContext? context,
   }) async {
     try {
+      final useHero =
+          heroTag != null &&
+          context != null &&
+          !isVideoPageTransitionActive(heroTag);
+      if (useHero) {
+        prepareVideoCardTransition(heroTag, context);
+      }
       SmartDialog.showLoading(msg: '资源获取中');
       final res = await SearchHttp.pgcInfo(seasonId: seasonId, epId: epId);
       SmartDialog.dismiss();
@@ -678,6 +701,7 @@ abstract final class PageUtils {
             cover: episode.cover,
             title: episode.title,
             progress: progress,
+            heroTag: useHero ? heroTag : null,
             extraArguments: {
               'pgcItem': response,
               if (viewLater) 'viewLater': true,

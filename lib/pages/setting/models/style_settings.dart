@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io';
 import 'dart:math' as math;
@@ -130,7 +131,14 @@ List<SettingsModel> get styleSettings => [
     title: 'App字体设置',
     subtitle: '点击设置',
     leading: const Icon(Icons.text_fields),
-    onTap: (context, setState) => Get.toNamed('/fontSetting'),
+    onTap: (context, setState) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openNamedRoute('/fontSetting', title: '字体大小');
+      } else {
+        Get.toNamed('/fontSetting');
+      }
+    },
   ),
   NormalModel(
     title: '界面缩放',
@@ -402,7 +410,14 @@ List<SettingsModel> get styleSettings => [
     },
   ),
   NormalModel(
-    onTap: (context, setState) => Get.toNamed('/colorSetting'),
+    onTap: (context, setState) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openNamedRoute('/colorSetting', title: '应用主题');
+      } else {
+        Get.toNamed('/colorSetting');
+      }
+    },
     leading: const Icon(Icons.color_lens_outlined),
     title: '应用主题',
     getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
@@ -468,7 +483,14 @@ List<SettingsModel> get styleSettings => [
   ),
   if (Platform.isAndroid)
     NormalModel(
-      onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
+      onTap: (context, setState) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openNamedRoute('/displayModeSetting', title: '屏幕帧率');
+      } else {
+        Get.toNamed('/displayModeSetting');
+      }
+    },
       title: '屏幕帧率',
       leading: const Icon(Icons.autofps_select_outlined),
     ),

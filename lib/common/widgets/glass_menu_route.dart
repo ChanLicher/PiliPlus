@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:PiliPlus/common/widgets/hover_guard.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 透明浮层菜单路由：
@@ -120,6 +121,12 @@ Future<T?> showAnchoredGlassPopover<T>({
   double minWidth = 260,
   double maxWidth = 360,
 }) {
+  if (!openToLeft) {
+    final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    if (thirdPane != null) {
+      return thirdPane.openPopover<T>(builder: builder);
+    }
+  }
   final box = context.findRenderObject() as RenderBox?;
   if (box == null || !box.hasSize) {
     return showDialog<T>(context: context, builder: builder);

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform;
 
@@ -32,7 +33,14 @@ import 'package:os_type/os_type.dart';
 
 List<SettingsModel> get playSettings => [
   NormalModel(
-    onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
+    onTap: (context, setState) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openNamedRoute('/playSpeedSet', title: '倍速设置');
+      } else {
+        Get.toNamed('/playSpeedSet');
+      }
+    },
     leading: const Icon(Icons.speed_outlined),
     title: '倍速设置',
     subtitle: '设置视频播放速度',
@@ -302,7 +310,17 @@ List<SettingsModel> get playSettings => [
     title: '全屏 SuperChat 设置',
     subtitle: '全屏 SuperChat (醒目留言) 大小、不透明度、缩放设置',
     leading: const Icon(Icons.open_in_full),
-    onTap: (_, _) => Get.to(const FullScreenSc()),
+    onTap: (context, _) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        thirdPane.openPage(
+          builder: (_) => const FullScreenSc(),
+          title: '全屏方向设置',
+        );
+      } else {
+        Get.to(const FullScreenSc());
+      }
+    },
   ),
   const SwitchModel(
     title: '竖屏扩大展示',

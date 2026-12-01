@@ -128,7 +128,7 @@ List<SettingsModel> get videoSettings => [
     onTap: (context, setState) async {
       var input = Pref.threadRipperCustomHosts.join('\n');
       final form = GlobalKey<FormState>();
-      final result = await showDialog<List<String>>(
+      final result = await showAnchoredGlassPopover<List<String>>(
         context: context,
         builder: (context) => GlassAlertDialog(
           title: const Text('线程撕裂者：自定义节点'),
@@ -529,7 +529,7 @@ Future<void> _showCodecsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<VideoDecodeFormatType>>(
+  final res = await showAnchoredGlassPopover<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
       title: const Text('首选解码格式'),
@@ -550,7 +550,7 @@ Future<void> _showCellularCodecsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<VideoDecodeFormatType>>(
+  final res = await showAnchoredGlassPopover<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
       title: const Text('蜂窝网络首选解码格式'),
@@ -571,7 +571,7 @@ Future<void> _showAudioOutputDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<String>>(
+  final res = await showAnchoredGlassPopover<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
       title: const Text('音频输出设备'),
@@ -622,7 +622,7 @@ Future<void> _showHwDecDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<String>>(
+  final res = await showAnchoredGlassPopover<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
       title: const Text('硬解模式'),

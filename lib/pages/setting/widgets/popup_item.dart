@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -78,6 +79,101 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     final rawItems = widget.itemBuilder(context);
     final items = rawItems.whereType<PopupMenuItem<T>>().toList();
     if (items.isEmpty) return;
+
+    if (!widget.openToLeft) {
+      final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+      if (thirdPane != null) {
+        final String? titleText = widget.title is Text
+            ? (widget.title as Text).data
+            : null;
+        thirdPane.openPopover<void>(
+          title: titleText,
+          builder: (paneCtx) {
+            final theme = Theme.of(paneCtx);
+            final isDark = theme.brightness == Brightness.dark;
+            final primary = theme.colorScheme.primary;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1C1D21).withValues(alpha: 0.90)
+                    : Colors.white.withValues(alpha: 0.94),
+                borderRadius: const BorderRadius.all(Radius.circular(18)),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.85,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items.map((item) {
+                    final isSelected = item.value == value;
+                    return Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: const BorderRadius.all(Radius.circular(12)),
+                        onTap: item.enabled
+                            ? () {
+                                Navigator.of(paneCtx).maybePop();
+                                if (item.value != null && item.value != value) {
+                                  widget.onSelected(item.value as T, _refresh);
+                                }
+                                item.onTap?.call();
+                              }
+                            : null,
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: isSelected
+                              ? BoxDecoration(
+                                  color: primary.withValues(
+                                    alpha: isDark ? 0.22 : 0.12,
+                                  ),
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
+                                )
+                              : null,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: DefaultTextStyle.merge(
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: isSelected
+                                        ? (isDark ? Colors.white : primary)
+                                        : theme.colorScheme.onSurface,
+                                  ),
+                                  child: item.child ?? const SizedBox.shrink(),
+                                ),
+                              ),
+                              if (isSelected)
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: primary,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            );
+          },
+        );
+        return;
+      }
+    }
 
     showGlassMenuRoute<void>(
       context: context,

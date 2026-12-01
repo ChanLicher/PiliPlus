@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:io' show Platform, Directory;
 
@@ -72,7 +73,14 @@ List<SettingsModel> get extraSettings => [
     switchModel: SwitchModel.split(
       defaultVal: false,
       setKey: SettingBoxKey.enableSponsorBlock,
-      onTap: (context) => Get.toNamed('/sponsorBlock'),
+      onTap: (context) {
+        final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+        if (thirdPane != null) {
+          thirdPane.openNamedRoute('/sponsorBlock', title: '空降助手');
+        } else {
+          Get.toNamed('/sponsorBlock');
+        }
+      },
     ),
   ),
   PopupModel<SkipType>(

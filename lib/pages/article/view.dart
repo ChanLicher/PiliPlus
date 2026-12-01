@@ -32,6 +32,7 @@ import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -51,16 +52,32 @@ class ArticlePage extends StatefulWidget {
     int? secondRpId,
     bool viewComment = false,
     bool off = false,
+    Object? heroTag,
+    BuildContext? context,
   }) {
+    final arguments = {
+      'id': id,
+      'type': type,
+      rootRpIdKey: ?rootRpId,
+      secondRpIdKey: ?secondRpId,
+      if (viewComment) 'viewComment': true,
+      if (heroTag != null) 'heroTag': heroTag,
+    };
+    if (heroTag != null &&
+        context != null &&
+        !isVideoPageTransitionActive(heroTag)) {
+      prepareVideoCardTransition(heroTag, context);
+      final pushed = pushCardTransitionRoute(
+        routeName: '/articlePage',
+        arguments: arguments,
+        heroTag: heroTag,
+        off: off,
+      );
+      if (pushed != null) return pushed;
+    }
     return Get.offOrToNamed(
       '/articlePage',
-      arguments: {
-        'id': id,
-        'type': type,
-        rootRpIdKey: ?rootRpId,
-        secondRpIdKey: ?secondRpId,
-        if (viewComment) 'viewComment': true,
-      },
+      arguments: arguments,
       off: off,
       preventDuplicates: false,
     );

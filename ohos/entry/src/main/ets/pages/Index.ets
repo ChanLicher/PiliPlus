@@ -22,8 +22,8 @@ const EVENT_HOME_TAB_CHANGE = 'EVENT_HOME_TAB_CHANGE';
 const NAV_UNSELECTED = $r('sys.color.comp_focused_primary');
 const BOTTOM_NORMAL_AVOID_AREA_VALUE = 1;
 const BOTTOM_SPECIAL_AVOID_AREA_VALUE = 12;
-const TOP_BAR_BLUR_RADIUS = 25;
-const TOP_BAR_FRACTION_STOPS: [number, number][] = [[0, 0], [0.92, 0.1], [1, 1]];
+const TOP_BAR_BLUR_RADIUS = 18;
+const TOP_BAR_FRACTION_STOPS: [number, number][] = [[0, 0], [0.76, 0.12], [1, 1]];
 const BOTTOM_BAR_BLUR_RADIUS = 25;
 const BOTTOM_BAR_FRACTION_STOPS: [number, number][] = [[0, 0], [0.55, 0.35], [1, 1]];
 const BOTTOM_BAR_MASK_EXTRA_HEIGHT = 48;
@@ -33,7 +33,7 @@ const TOP_BAR_WIDE_EXPANDED_HEIGHT = 116;
 const WIDE_TOP_BAR_MIN_WIDTH = 600;
 const WIDE_SEARCH_BAR_WIDTH = 220;
 const WIDE_TOP_ITEM_HEIGHT = 56;
-const TOP_BAR_MASK_EXTRA_HEIGHT = 36;
+const TOP_BAR_MASK_EXTRA_HEIGHT = 4;
 const HOVER_BG_COLOR = '#24888888';
 /// 顶栏收缩曲线：重减速的三次贝塞尔，起步轻、尾段长距离滑停，
 /// 比对称的 EaseInOut 柔和。裁剪容器/内容容器/搜索行三处高度共用同一条

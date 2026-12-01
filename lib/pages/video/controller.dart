@@ -22,6 +22,7 @@ import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/user.dart';
+import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/action_type.dart';
@@ -1035,6 +1036,23 @@ class VideoDetailController extends GetxController
 
   @pragma('vm:prefer-inline')
   Future<void> _queryVideoUrl(bool fromReset, bool autoFullScreenFlag) async {
+    if (cid.value <= 0) {
+      final res = await SearchHttp.ab2cWithDimension(aid: aid, bvid: bvid);
+      if (isClosed) return;
+      if (res == null) {
+        _autoPlay.value = false;
+        videoState.value = false;
+        SmartDialog.showToast('视频信息获取失败');
+        return;
+      }
+      cid.value = res.cid;
+      if (res.dimension != null) {
+        isVertical.value = res.dimension!.isVertical;
+        if (OS.isHarmony) {
+          OrientationPolicy.setVideoVertical(isVertical.value);
+        }
+      }
+    }
     if (plPlayerController.enableSponsorBlock && isBlock && !fromReset) {
       querySponsorBlock(bvid: bvid, cid: cid.value);
     }

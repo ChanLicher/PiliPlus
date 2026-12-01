@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -20,9 +21,13 @@ class LiveItem extends StatefulWidget {
 class _LiveItemState extends State<LiveItem> {
   final ValueNotifier<bool> _hovered = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _pressed = ValueNotifier<bool>(false);
+  final GlobalKey _cardKey = GlobalKey();
+  String get _heroTag =>
+      'search_live_${identityHashCode(this)}_${widget.liveItem.roomid}';
 
   @override
   void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
     _hovered.dispose();
     _pressed.dispose();
     super.dispose();
@@ -57,7 +62,14 @@ class _LiveItemState extends State<LiveItem> {
                 scale: scale,
                 duration: const Duration(milliseconds: 160),
                 curve: const Cubic(0.2, 0, 0, 1),
-                child: DecoratedBox(
+                child: VideoCardHero(
+                  key: _cardKey,
+                  tag: _heroTag,
+                  surfaceColor: isDark
+                      ? const Color(0xFF1A1B1F)
+                      : const Color(0xFFFFFFFF),
+                  cornerRadius: 14,
+                  child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: isDark
                         ? Colors.white.withValues(
@@ -103,7 +115,11 @@ class _LiveItemState extends State<LiveItem> {
               borderRadius: radius,
               hoverColor: Colors.transparent,
               onHighlightChanged: (v) => _pressed.value = v,
-              onTap: () => PageUtils.toLiveRoom(liveItem.roomid),
+              onTap: () => PageUtils.toLiveRoom(
+                liveItem.roomid,
+                heroTag: _heroTag,
+                context: _cardKey.currentContext ?? context,
+              ),
               onLongPress: onLongPress,
               onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
               child: Column(
@@ -144,6 +160,7 @@ class _LiveItemState extends State<LiveItem> {
             ),
           ),
         ),
+      ),
       ),
       ),
     );

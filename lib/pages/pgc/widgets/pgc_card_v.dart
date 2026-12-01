@@ -1,6 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:PiliPlus/common/widgets/video_card/card_enter_motion.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -27,9 +28,12 @@ class PgcCardV extends StatefulWidget {
 class _PgcCardVState extends State<PgcCardV> {
   final ValueNotifier<bool> _hovered = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _pressed = ValueNotifier<bool>(false);
+  final GlobalKey _cardKey = GlobalKey();
+  String get _heroTag => 'pgc_v_${identityHashCode(this)}_${widget.item.seasonId}';
 
   @override
   void dispose() {
+    clearPendingVideoCardTransition(_heroTag);
     _hovered.dispose();
     _pressed.dispose();
     super.dispose();
@@ -68,7 +72,14 @@ class _PgcCardVState extends State<PgcCardV> {
                   scale: scale,
                   duration: const Duration(milliseconds: 150),
                   curve: const Cubic(0.2, 0, 0, 1),
-                  child: DecoratedBox(
+                  child: VideoCardHero(
+                    key: _cardKey,
+                    tag: _heroTag,
+                    surfaceColor: isDark
+                        ? const Color(0xFF1A1B1F)
+                        : const Color(0xFFFFFFFF),
+                    cornerRadius: 14,
+                    child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(
@@ -116,7 +127,11 @@ class _PgcCardVState extends State<PgcCardV> {
                 onHighlightChanged: (v) => _pressed.value = v,
                 onLongPress: onLongPress,
                 onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-                onTap: () => PageUtils.viewPgc(seasonId: item.seasonId),
+                onTap: () => PageUtils.viewPgc(
+                  seasonId: item.seasonId,
+                  heroTag: _heroTag,
+                  context: _cardKey.currentContext ?? context,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -162,6 +177,7 @@ class _PgcCardVState extends State<PgcCardV> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
