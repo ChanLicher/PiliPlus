@@ -100,6 +100,7 @@ Future<T?> showAnchoredGlassPopover<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   bool replaceActive = true,
+  bool openToLeft = false,
   double minWidth = 260,
   double maxWidth = 360,
 }) {
@@ -109,12 +110,14 @@ Future<T?> showAnchoredGlassPopover<T>({
   }
   final topLeft = box.localToGlobal(Offset.zero);
   final rawRect = topLeft & box.size;
-  final anchorRect = Rect.fromLTWH(
-    rawRect.left + 16,
-    rawRect.top,
-    (rawRect.width - 32).clamp(0.0, rawRect.width),
-    rawRect.height,
-  );
+  final anchorRect = openToLeft
+      ? rawRect
+      : Rect.fromLTWH(
+          rawRect.left + 16,
+          rawRect.top,
+          (rawRect.width - 32).clamp(0.0, rawRect.width),
+          rawRect.height,
+        );
   return showGlassMenuRoute<T>(
     context: context,
     replaceActive: replaceActive,
@@ -145,14 +148,18 @@ Future<T?> showAnchoredGlassPopover<T>({
                 safePadding: media.padding,
                 openAbove: openAbove,
                 alignRight: false,
+                openToLeft: openToLeft,
                 minWidth: minWidth,
                 maxWidth: maxWidth,
               ),
-              child: AnchoredPopoverScope(
-                child: MediaQuery.removeViewInsets(
-                  removeBottom: true,
-                  context: ctx,
-                  child: Builder(builder: builder),
+              child: _AnchoredPopoverEntrance(
+                openToLeft: openToLeft,
+                child: AnchoredPopoverScope(
+                  child: MediaQuery.removeViewInsets(
+                    removeBottom: true,
+                    context: ctx,
+                    child: Builder(builder: builder),
+                  ),
                 ),
               ),
             ),
@@ -161,6 +168,65 @@ Future<T?> showAnchoredGlassPopover<T>({
       );
     },
   );
+}
+
+class _AnchoredPopoverEntrance extends StatefulWidget {
+  const _AnchoredPopoverEntrance({
+    required this.openToLeft,
+    required this.child,
+  });
+
+  final bool openToLeft;
+  final Widget child;
+
+  @override
+  State<_AnchoredPopoverEntrance> createState() =>
+      _AnchoredPopoverEntranceState();
+}
+
+class _AnchoredPopoverEntranceState extends State<_AnchoredPopoverEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _curved;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 190),
+    );
+    _curved = CurvedAnimation(
+      parent: _controller,
+      curve: const Cubic(0.2, 0, 0, 1),
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.openToLeft) return widget.child;
+    return FadeTransition(
+      opacity: _curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.06, 0),
+          end: Offset.zero,
+        ).animate(_curved),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.95, end: 1.0).animate(_curved),
+          alignment: Alignment.topRight,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }
 
 class GlassActionMenuItem {
@@ -387,6 +453,7 @@ class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
     required this.safePadding,
     required this.openAbove,
     required this.alignRight,
+    this.openToLeft = false,
     required this.minWidth,
     required this.maxWidth,
   });
@@ -395,6 +462,7 @@ class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
   final EdgeInsets safePadding;
   final bool openAbove;
   final bool alignRight;
+  final bool openToLeft;
   final double minWidth;
   final double maxWidth;
 
@@ -410,9 +478,11 @@ class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     const double edgeMargin = 10.0;
-    double x = alignRight
-        ? anchorRect.right - childSize.width
-        : anchorRect.left;
+    double x = openToLeft
+        ? anchorRect.left - childSize.width - 10.0
+        : (alignRight
+              ? anchorRect.right - childSize.width
+              : anchorRect.left);
     x = x.clamp(
       safePadding.left + edgeMargin,
       (size.width - safePadding.right - childSize.width - edgeMargin).clamp(
@@ -420,9 +490,11 @@ class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
         size.width,
       ),
     );
-    double y = openAbove
-        ? anchorRect.top - childSize.height - 6
-        : anchorRect.bottom + 6;
+    double y = openToLeft
+        ? anchorRect.top
+        : (openAbove
+              ? anchorRect.top - childSize.height - 6
+              : anchorRect.bottom + 6);
     y = y.clamp(
       safePadding.top + edgeMargin,
       (size.height - safePadding.bottom - childSize.height - edgeMargin).clamp(
@@ -438,6 +510,7 @@ class _GlassActionMenuPositionDelegate extends SingleChildLayoutDelegate {
     return anchorRect != oldDelegate.anchorRect ||
         safePadding != oldDelegate.safePadding ||
         openAbove != oldDelegate.openAbove ||
-        alignRight != oldDelegate.alignRight;
+        alignRight != oldDelegate.alignRight ||
+        openToLeft != oldDelegate.openToLeft;
   }
 }

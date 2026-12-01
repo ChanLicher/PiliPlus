@@ -58,7 +58,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// 弹幕功能
-  void showSetDanmaku({bool isLive = false, BuildContext? anchorContext}) {
+  void showSetDanmaku({
+    bool isLive = false,
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) {
     // 屏蔽类型
     const blockTypesList = [
       (value: 2, label: '滚动'),
@@ -567,6 +571,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
     final Future<void>? future = anchorContext != null
         ? showAnchoredGlassPopover<void>(
             context: anchorContext,
+            openToLeft: openToLeft,
             minWidth: 300,
             maxWidth: 380,
             builder: (_) => StatefulBuilder(

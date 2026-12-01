@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart';
@@ -335,32 +336,34 @@ class _HistoryItemState extends State<HistoryItem> {
       );
     }
 
-    return RepaintBoundary(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Style.safeSpace,
-          vertical: 4,
-        ),
-        child: MouseRegion(
-          onHover: (e) {
-            if (e.kind == PointerDeviceKind.mouse &&
-                e.delta != Offset.zero &&
-                !_hovered) {
-              setState(() => _hovered = true);
-            }
-          },
-          onExit: (_) {
-            if (_hovered) setState(() => _hovered = false);
-          },
-          child: AnimatedSlide(
-            offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            child: AnimatedScale(
-              scale: _hovered ? 1.016 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutBack,
-              child: card,
+    return CardEnterMotion(
+      child: RepaintBoundary(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Style.safeSpace,
+            vertical: 4,
+          ),
+          child: MouseRegion(
+            onHover: (e) {
+              if (e.kind == PointerDeviceKind.mouse &&
+                  e.delta != Offset.zero &&
+                  !_hovered) {
+                setState(() => _hovered = true);
+              }
+            },
+            onExit: (_) {
+              if (_hovered) setState(() => _hovered = false);
+            },
+            child: AnimatedSlide(
+              offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: AnimatedScale(
+                scale: _hovered ? 1.016 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutBack,
+                child: card,
+              ),
             ),
           ),
         ),

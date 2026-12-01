@@ -572,6 +572,7 @@ class HeaderControlState extends State<HeaderControl>
                         itemCtx,
                         isFullScreen: isFullScreen,
                         onUpdated: () => setState(() {}),
+                        openToLeft: true,
                       );
                     },
                     leading: const Icon(Icons.hourglass_top_outlined, size: 20),
@@ -595,7 +596,10 @@ class HeaderControlState extends State<HeaderControl>
                     builder: (itemCtx) => ListTile(
                       dense: true,
                       onTap: () {
-                        videoDetailCtr.editPlayUrl(anchorContext: itemCtx);
+                        videoDetailCtr.editPlayUrl(
+                          anchorContext: itemCtx,
+                          openToLeft: true,
+                        );
                       },
                       leading: const Icon(
                         Icons.link,
@@ -616,6 +620,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
                 PopupListTile<SuperResolutionType>(
                   dense: true,
+                  openToLeft: true,
                   leading: const Icon(
                     Icons.stay_current_landscape_outlined,
                     size: 20,
@@ -651,6 +656,7 @@ class HeaderControlState extends State<HeaderControl>
                           context,
                           () => (context as Element).markNeedsBuild(),
                           onChanged: player.setVolume,
+                          openToLeft: true,
                         ),
                       ),
                     ),
@@ -668,6 +674,7 @@ class HeaderControlState extends State<HeaderControl>
                         final result =
                             await showAnchoredGlassPopover<CDNService>(
                               context: itemCtx,
+                              openToLeft: true,
                               builder: (context) => CdnSelectDialog(
                                 sample: videoInfo.dash?.video?.firstOrNull,
                               ),
@@ -761,6 +768,7 @@ class HeaderControlState extends State<HeaderControl>
                       onTap: () => showSetVideoQa(
                         anchorContext: itemCtx,
                         onUpdated: () => setState(() {}),
+                        openToLeft: true,
                       ),
                       leading: const Icon(Icons.play_circle_outline, size: 20),
                       title: const Text('选择画质', style: titleStyle),
@@ -777,6 +785,7 @@ class HeaderControlState extends State<HeaderControl>
                         onTap: () => showSetAudioQa(
                           anchorContext: itemCtx,
                           onUpdated: () => setState(() {}),
+                          openToLeft: true,
                         ),
                         leading: const Icon(Icons.album_outlined, size: 20),
                         title: const Text('选择音质', style: titleStyle),
@@ -792,6 +801,7 @@ class HeaderControlState extends State<HeaderControl>
                       onTap: () => showSetDecodeFormats(
                         anchorContext: itemCtx,
                         onUpdated: () => setState(() {}),
+                        openToLeft: true,
                       ),
                       leading: const Icon(Icons.av_timer_outlined, size: 20),
                       title: const Text('解码格式', style: titleStyle),
@@ -804,6 +814,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
                 PopupListTile(
                   dense: true,
+                  openToLeft: true,
                   leading: const Icon(Icons.repeat, size: 20),
                   title: const Text('播放顺序', style: titleStyle),
                   titleStyle: theme.textTheme.bodyLarge,
@@ -822,7 +833,10 @@ class HeaderControlState extends State<HeaderControl>
                 Builder(
                   builder: (itemCtx) => ListTile(
                     dense: true,
-                    onTap: () => showDanmakuPool(anchorContext: itemCtx),
+                    onTap: () => showDanmakuPool(
+                      anchorContext: itemCtx,
+                      openToLeft: true,
+                    ),
                     leading: const Icon(CustomIcons.dm_on, size: 20),
                     title: const Text('弹幕列表', style: titleStyle),
                   ),
@@ -830,7 +844,10 @@ class HeaderControlState extends State<HeaderControl>
                 Builder(
                   builder: (itemCtx) => ListTile(
                     dense: true,
-                    onTap: () => showSetDanmaku(anchorContext: itemCtx),
+                    onTap: () => showSetDanmaku(
+                      anchorContext: itemCtx,
+                      openToLeft: true,
+                    ),
                     leading: const Icon(CustomIcons.dm_settings, size: 20),
                     title: const Text('弹幕设置', style: titleStyle),
                   ),
@@ -838,7 +855,10 @@ class HeaderControlState extends State<HeaderControl>
                 Builder(
                   builder: (itemCtx) => ListTile(
                     dense: true,
-                    onTap: () => showSetSubtitle(anchorContext: itemCtx),
+                    onTap: () => showSetSubtitle(
+                      anchorContext: itemCtx,
+                      openToLeft: true,
+                    ),
                     leading: const Icon(Icons.subtitles_outlined, size: 20),
                     title: const Text('字幕设置', style: titleStyle),
                   ),
@@ -882,7 +902,10 @@ class HeaderControlState extends State<HeaderControl>
                   Builder(
                     builder: (itemCtx) => ListTile(
                       dense: true,
-                      onTap: () => onExportSubtitle(anchorContext: itemCtx),
+                      onTap: () => onExportSubtitle(
+                        anchorContext: itemCtx,
+                        openToLeft: true,
+                      ),
                       leading: const Icon(Icons.download_outlined, size: 20),
                       title: const Text('保存字幕', style: titleStyle),
                     ),
@@ -893,7 +916,11 @@ class HeaderControlState extends State<HeaderControl>
                       dense: true,
                       title: const Text('播放信息', style: titleStyle),
                       leading: const Icon(Icons.info_outline, size: 20),
-                      onTap: () => showPlayerInfo(itemCtx, player: player),
+                      onTap: () => showPlayerInfo(
+                        itemCtx,
+                        player: player,
+                        openToLeft: true,
+                      ),
                     ),
                   ),
                 ListTile(
@@ -920,12 +947,14 @@ class HeaderControlState extends State<HeaderControl>
   static Future<void> showPlayerInfo(
     BuildContext context, {
     required Player player,
+    bool openToLeft = false,
   }) async {
     // 鸿蒙 media_kit fork 的 getProperty 为异步
     final hwdec = await player.getProperty('hwdec-current');
     final volume = (await player.getProperty('volume')).subLength(3);
     showAnchoredGlassPopover(
       context: context,
+      openToLeft: openToLeft,
       minWidth: 300,
       maxWidth: 380,
       builder: (context) {
@@ -1024,7 +1053,11 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   /// 选择画质
-  void showSetVideoQa({BuildContext? anchorContext, VoidCallback? onUpdated}) {
+  void showSetVideoQa({
+    BuildContext? anchorContext,
+    VoidCallback? onUpdated,
+    bool openToLeft = false,
+  }) {
     if (videoInfo.dash == null) {
       SmartDialog.showToast('当前视频不支持选择画质');
       return;
@@ -1129,6 +1162,7 @@ class HeaderControlState extends State<HeaderControl>
     if (anchorContext != null) {
       showAnchoredGlassPopover<void>(
         context: anchorContext,
+        openToLeft: openToLeft,
         minWidth: 260,
         maxWidth: 340,
         builder: (ctx) {
@@ -1153,7 +1187,11 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   /// 选择音质
-  void showSetAudioQa({BuildContext? anchorContext, VoidCallback? onUpdated}) {
+  void showSetAudioQa({
+    BuildContext? anchorContext,
+    VoidCallback? onUpdated,
+    bool openToLeft = false,
+  }) {
     final AudioQuality currentAudioQa = videoDetailCtr.currentAudioQa!;
     final List<AudioItem> audio = videoInfo.dash!.audio!;
 
@@ -1236,6 +1274,7 @@ class HeaderControlState extends State<HeaderControl>
     if (anchorContext != null) {
       showAnchoredGlassPopover<void>(
         context: anchorContext,
+        openToLeft: openToLeft,
         minWidth: 260,
         maxWidth: 340,
         builder: (ctx) {
@@ -1263,6 +1302,7 @@ class HeaderControlState extends State<HeaderControl>
   void showSetDecodeFormats({
     BuildContext? anchorContext,
     VoidCallback? onUpdated,
+    bool openToLeft = false,
   }) {
     final firstCode = videoDetailCtr.firstVideo.quality.code;
     // 当前视频可用的解码格式
@@ -1339,6 +1379,7 @@ class HeaderControlState extends State<HeaderControl>
     if (anchorContext != null) {
       showAnchoredGlassPopover<void>(
         context: anchorContext,
+        openToLeft: openToLeft,
         minWidth: 260,
         maxWidth: 340,
         builder: (ctx) {
@@ -1362,9 +1403,13 @@ class HeaderControlState extends State<HeaderControl>
     }
   }
 
-  void onExportSubtitle({BuildContext? anchorContext}) {
+  void onExportSubtitle({
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) {
     showAnchoredGlassPopover(
       context: anchorContext ?? context,
+      openToLeft: openToLeft,
       minWidth: 260,
       maxWidth: 340,
       builder: (context) {
@@ -1495,7 +1540,10 @@ class HeaderControlState extends State<HeaderControl>
   int get subtitleFontWeight => plPlayerController.subtitleFontWeight;
 
   /// 字幕设置
-  void showSetSubtitle({BuildContext? anchorContext}) {
+  void showSetSubtitle({
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) {
     Widget buildBody(
       BuildContext context,
       StateSetter setState, {
@@ -1765,6 +1813,7 @@ class HeaderControlState extends State<HeaderControl>
     final Future<void>? future = anchorContext != null
         ? showAnchoredGlassPopover<void>(
             context: anchorContext,
+            openToLeft: openToLeft,
             minWidth: 300,
             maxWidth: 380,
             builder: (_) => StatefulBuilder(
@@ -1792,7 +1841,10 @@ class HeaderControlState extends State<HeaderControl>
     future?.whenComplete(plPlayerController.putSubtitleSettings);
   }
 
-  void showDanmakuPool({BuildContext? anchorContext}) {
+  void showDanmakuPool({
+    BuildContext? anchorContext,
+    bool openToLeft = false,
+  }) {
     final ctr = plPlayerController.danmakuController;
     if (ctr == null) return;
 
@@ -1864,6 +1916,7 @@ class HeaderControlState extends State<HeaderControl>
     if (anchorContext != null) {
       showAnchoredGlassPopover<void>(
         context: anchorContext,
+        openToLeft: openToLeft,
         minWidth: 300,
         maxWidth: 380,
         builder: (_) => StatefulBuilder(

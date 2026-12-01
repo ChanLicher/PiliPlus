@@ -497,11 +497,13 @@ Future<void> showPlayerVolumeDialog(
   BuildContext context,
   VoidCallback setState, {
   ValueChanged<double>? onChanged,
+  bool openToLeft = false,
 }) {
   return showVolumeDialog(
     context,
     title: const Text('播放器音量'),
     value: Pref.playerVolume,
+    openToLeft: openToLeft,
     onChanged: (value) => GStorage.setting
         .put(SettingBoxKey.playerVolume, value)
         .whenComplete(() {
@@ -539,9 +541,11 @@ Future<void> showVolumeDialog(
   required Widget title,
   required double value,
   required ValueChanged<double> onChanged,
+  bool openToLeft = false,
 }) async {
   final res = await showAnchoredGlassPopover<double>(
     context: context,
+    openToLeft: openToLeft,
     builder: (context) => SliderDialog(
       title: title,
       min: kMinVolume,

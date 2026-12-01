@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ class LuminousGlassCard extends StatefulWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(14)),
     this.hoverScale = 1.016,
     this.hoverLiftY = -0.014,
+    this.enableEnterMotion = true,
   });
 
   final Widget child;
@@ -20,6 +22,7 @@ class LuminousGlassCard extends StatefulWidget {
   final BorderRadius borderRadius;
   final double hoverScale;
   final double hoverLiftY;
+  final bool enableEnterMotion;
 
   @override
   State<LuminousGlassCard> createState() => _LuminousGlassCardState();
@@ -37,7 +40,7 @@ class _LuminousGlassCardState extends State<LuminousGlassCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return RepaintBoundary(
+    final Widget card = RepaintBoundary(
       child: Padding(
         padding: widget.margin,
         child: MouseRegion(
@@ -115,5 +118,7 @@ class _LuminousGlassCardState extends State<LuminousGlassCard> {
         ),
       ),
     );
+    if (!widget.enableEnterMotion) return card;
+    return CardEnterMotion(child: card);
   }
 }

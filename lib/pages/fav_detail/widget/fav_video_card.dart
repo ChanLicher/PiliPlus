@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/card_enter_motion.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -120,38 +121,50 @@ class _FavVideoCardHState extends State<FavVideoCardH> {
             bvid: item.bvid,
           );
 
-    return RepaintBoundary(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Style.safeSpace,
-          vertical: 4,
-        ),
-        child: MouseRegion(
-          onHover: (e) {
-            if (e.kind == PointerDeviceKind.mouse &&
-                e.delta != Offset.zero &&
-                !_hovered) {
-              setState(() => _hovered = true);
-            }
-          },
-          onExit: (_) {
-            if (_hovered) setState(() => _hovered = false);
-          },
-          child: AnimatedSlide(
-            offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            child: AnimatedScale(
-              scale: _hovered ? 1.016 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutBack,
-              child: (_isNormalVideo && !enableMultiSelect)
-                  ? VideoCardHero(
-                      key: _cardKey,
-                      tag: _heroTag,
-                      surfaceColor: cardSurface,
-                      cornerRadius: 14,
-                      child: _buildCardBody(
+    return CardEnterMotion(
+      index: widget.index ?? 0,
+      child: RepaintBoundary(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Style.safeSpace,
+            vertical: 4,
+          ),
+          child: MouseRegion(
+            onHover: (e) {
+              if (e.kind == PointerDeviceKind.mouse &&
+                  e.delta != Offset.zero &&
+                  !_hovered) {
+                setState(() => _hovered = true);
+              }
+            },
+            onExit: (_) {
+              if (_hovered) setState(() => _hovered = false);
+            },
+            child: AnimatedSlide(
+              offset: _hovered ? const Offset(0, -0.012) : Offset.zero,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: AnimatedScale(
+                scale: _hovered ? 1.016 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutBack,
+                child: (_isNormalVideo && !enableMultiSelect)
+                    ? VideoCardHero(
+                        key: _cardKey,
+                        tag: _heroTag,
+                        surfaceColor: cardSurface,
+                        cornerRadius: 14,
+                        child: _buildCardBody(
+                          context,
+                          colorScheme,
+                          isDark,
+                          radius,
+                          isOwner,
+                          enableMultiSelect,
+                          onLongPress,
+                        ),
+                      )
+                    : _buildCardBody(
                         context,
                         colorScheme,
                         isDark,
@@ -160,16 +173,7 @@ class _FavVideoCardHState extends State<FavVideoCardH> {
                         enableMultiSelect,
                         onLongPress,
                       ),
-                    )
-                  : _buildCardBody(
-                      context,
-                      colorScheme,
-                      isDark,
-                      radius,
-                      isOwner,
-                      enableMultiSelect,
-                      onLongPress,
-                    ),
+              ),
             ),
           ),
         ),

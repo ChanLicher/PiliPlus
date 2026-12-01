@@ -255,6 +255,7 @@ class ShutdownTimerService {
     required bool isFullScreen,
     bool isLive = false,
     VoidCallback? onUpdated,
+    bool openToLeft = false,
   }) {
     const Set<int> scheduleTimeMinutes = {0, 15, 30, 45, 60};
     const TextStyle titleStyle = TextStyle(fontSize: 14);
@@ -472,6 +473,7 @@ class ShutdownTimerService {
 
     showAnchoredGlassPopover(
       context: context,
+      openToLeft: openToLeft,
       minWidth: 280,
       maxWidth: 340,
       builder: (_) => isLive

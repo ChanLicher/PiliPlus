@@ -1729,7 +1729,7 @@ class VideoDetailController extends GetxController
     }
   }
 
-  void editPlayUrl({BuildContext? anchorContext}) {
+  void editPlayUrl({BuildContext? anchorContext, bool openToLeft = false}) {
     String videoUrl = this.videoUrl ?? '';
     String audioUrl = this.audioUrl ?? '';
     Widget textField({
@@ -1781,6 +1781,7 @@ class VideoDetailController extends GetxController
     if (anchorContext != null) {
       showAnchoredGlassPopover(
         context: anchorContext,
+        openToLeft: openToLeft,
         minWidth: 300,
         maxWidth: 380,
         builder: buildDialog,

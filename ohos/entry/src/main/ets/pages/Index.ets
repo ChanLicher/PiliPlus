@@ -215,10 +215,12 @@ struct Index {
     if (!this.useNativeTabs || this.shellBarsHidden) {
       return;
     }
-    if (this.shellBarsScrollHidden) {
-      this.controller.applyHideAnimation(HdsAnimationMode.SCROLL_ANIMATION);
-    } else {
-      this.controller.applyShowAnimation(HdsAnimationMode.SCROLL_ANIMATION);
+    if (deviceInfo.sdkApiVersion < 26) {
+      if (this.shellBarsScrollHidden) {
+        this.controller.applyHideAnimation(HdsAnimationMode.SCROLL_ANIMATION);
+      } else {
+        this.controller.applyShowAnimation(HdsAnimationMode.SCROLL_ANIMATION);
+      }
     }
   }
 
@@ -310,7 +312,9 @@ struct Index {
   aboutToAppear(): void {
     this.context.eventHub.on(EVENT_CHANGE_TAB, (index: number) => {
       this.currentNavIndex = index;
-      this.controller.changeIndex(index);
+      if (deviceInfo.sdkApiVersion < 26) {
+        this.controller.changeIndex(index);
+      }
     });
 
     window.getLastWindow(this.context).then((w: window.Window) => {
@@ -656,9 +660,7 @@ struct Index {
     .constraintSize({ minWidth: large ? 54 : 42 })
     .borderRadius(large ? 22 : 17)
     .backgroundColor(
-      this.categoryCurrentIndex === index
-        ? this.navSelectedSub
-        : (this.hoveredCatIndex === index ? HOVER_BG_COLOR : Color.Transparent)
+      this.hoveredCatIndex === index ? HOVER_BG_COLOR : Color.Transparent
     )
     .scale(this.hoveredCatIndex === index ? { x: 1.06, y: 1.06 } : { x: 1, y: 1 })
     .animation({ duration: 150, curve: Curve.EaseOut })
@@ -1236,9 +1238,99 @@ struct Index {
   }
 
   @Builder
+  nativeNavTabItem(typeIndex: number, index: number) {
+    Stack({ alignContent: Alignment.Center }) {
+      if (typeIndex === 1 && this.dynBadgeCount > 0 && this.dynBadgeMode !== 0) {
+        if (this.dynBadgeMode === 1) {
+          Badge({
+            value: '',
+            position: BadgePosition.RightTop,
+            style: { badgeSize: 8, badgeColor: this.navSelected, borderColor: $r('sys.color.comp_common_contrary') }
+          }) {
+            SymbolGlyph(navTabSymbol(typeIndex))
+              .fontSize(28)
+              .fontColor(
+                [this.currentNavIndex === index ? this.navSelected : NAV_UNSELECTED,
+                  this.currentNavIndex === index ? this.navSelectedSub : $r('sys.color.icon_tertiary')])
+              .renderingStrategy(SymbolRenderingStrategy.MULTIPLE_COLOR)
+              .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
+          }
+        } else {
+          Badge({
+            count: this.dynBadgeCount,
+            position: BadgePosition.RightTop,
+            style: {
+              badgeSize: 13,
+              fontSize: 8,
+              fontWeight: FontWeight.Medium,
+              badgeColor: this.navSelected,
+              borderColor: $r('sys.color.comp_common_contrary'),
+              color: $r('sys.color.comp_common_contrary')
+            }
+          }) {
+            SymbolGlyph(navTabSymbol(typeIndex))
+              .fontSize(28)
+              .fontColor(
+                [this.currentNavIndex === index ? this.navSelected : NAV_UNSELECTED,
+                  this.currentNavIndex === index ? this.navSelectedSub : $r('sys.color.icon_tertiary')])
+              .renderingStrategy(SymbolRenderingStrategy.MULTIPLE_COLOR)
+              .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
+          }
+        }
+      } else {
+        SymbolGlyph(navTabSymbol(typeIndex))
+          .fontSize(28)
+          .fontColor(
+            [this.currentNavIndex === index ? this.navSelected : NAV_UNSELECTED,
+              this.currentNavIndex === index ? this.navSelectedSub : $r('sys.color.icon_tertiary')])
+          .renderingStrategy(SymbolRenderingStrategy.MULTIPLE_COLOR)
+          .symbolEffect(new BounceSymbolEffect(), this.currentNavIndex === index)
+      }
+    }
+    .height(48)
+    .constraintSize({ minWidth: 64 })
+    .padding({ left: 10, right: 10 })
+    .borderRadius(24)
+    .backgroundColor(this.hoveredNavIndex === index ? HOVER_BG_COLOR : Color.Transparent)
+    .scale(this.hoveredNavIndex === index ? { x: 1.06, y: 1.06 } : { x: 1, y: 1 })
+    .animation({ duration: 150, curve: Curve.EaseOut })
+    .hoverEffect(HoverEffect.Highlight)
+    .onHover((isHover: boolean) => {
+      if (isHover) {
+        this.hoveredNavIndex = index;
+      } else if (this.hoveredNavIndex === index) {
+        this.hoveredNavIndex = -1;
+      }
+    })
+    .onClick(() => {
+      this.currentNavIndex = index;
+      this.context.eventHub.emit(EVENT_TAB_SWITCH, index);
+    })
+  }
+
+  @Builder
   hdsMainTabs() {
     Row() {
-      HdsTabs({ controller: this.controller }) {
+      if (deviceInfo.sdkApiVersion >= 26) {
+        // API 26+：与首页顶栏同源的 ArkUI systemMaterial 悬浮胶囊，
+        // 外圆角 28 / 内边距 4 / 按钮圆角 24 严格同心，悬停反馈与胶囊完全贴合。
+        Row({ space: 4 }) {
+          ForEach(this.navTabs, (typeIndex: number, index: number) => {
+            this.nativeNavTabItem(typeIndex, index)
+          }, (typeIndex: number, index: number) => index + '_' + typeIndex)
+        }
+        .height(56)
+        .padding({ left: 4, right: 4 })
+        .borderRadius(28)
+        .clip(true)
+        .systemMaterial(topBarMaterial(true))
+        .margin({ bottom: this.bottomAvoidAreaHeight })
+        .translate({ y: this.shellBarsScrollHidden ? 80 + this.bottomAvoidAreaHeight : 0 })
+        .opacity(this.shellBarsScrollHidden ? 0 : 1)
+        .animation({ duration: 240, curve: Curve.EaseOut })
+        .hitTestBehavior(HitTestMode.Default)
+      } else {
+        HdsTabs({ controller: this.controller }) {
         ForEach(this.navTabs, (typeIndex: number, index: number) => {
           TabContent() { // empty
           }
@@ -1271,14 +1363,17 @@ struct Index {
           materialLevel: this.resolveMaterialLevel()
         }
       })
-      .width(this.enableHoldingHandBottomBar ? this.bottomBarCapsuleWidth() : '100%')
-      .height(56 + this.bottomAvoidAreaHeight + 24)
-      .clip(false)
-      .hitTestBehavior(HitTestMode.Transparent)
+        .width(this.enableHoldingHandBottomBar ? this.bottomBarCapsuleWidth() : '100%')
+        .height(56 + this.bottomAvoidAreaHeight + 24)
+        .clip(false)
+        .hitTestBehavior(HitTestMode.Transparent)
+      }
     }
     .width('100%')
     .height('100%')
-    .padding(this.enableHoldingHandBottomBar ? { left: 16, right: 16 } : { left: 0, right: 0 })
+    .padding(deviceInfo.sdkApiVersion >= 26 || this.enableHoldingHandBottomBar
+      ? { left: 16, right: 16 }
+      : { left: 0, right: 0 })
     .justifyContent(this.resolveBottomBarAlign())
     .alignItems(VerticalAlign.Bottom)
     .animation({ duration: 260, curve: Curve.EaseInOut })

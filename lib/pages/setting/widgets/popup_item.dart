@@ -31,6 +31,7 @@ class PopupListTile<T> extends StatefulWidget {
     required this.onSelected,
     this.titleStyle,
     this.descStyle,
+    this.openToLeft = false,
   });
 
   final bool? dense;
@@ -45,6 +46,7 @@ class PopupListTile<T> extends StatefulWidget {
   final PopupMenuItemSelected<T> onSelected;
   final TextStyle? titleStyle;
   final TextStyle? descStyle;
+  final bool openToLeft;
 
   @override
   State<PopupListTile<T>> createState() => _PopupListTileState<T>();
@@ -54,15 +56,24 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
   final _key = PlatformUtils.isDesktop ? null : GlobalKey();
 
   void _showButtonMenu(TapUpDetails details, T value) {
-    final thisOffset = details.globalPosition - details.localPosition;
-    final double dx;
-    if (PlatformUtils.isDesktop) {
-      dx = details.globalPosition.dx + 1;
+    final Offset anchorOffset;
+    if (widget.openToLeft) {
+      final tileBox = context.findRenderObject() as RenderBox?;
+      anchorOffset = tileBox != null && tileBox.hasSize
+          ? tileBox.localToGlobal(Offset.zero)
+          : details.globalPosition - details.localPosition;
     } else {
-      final thisBox = context.findRenderObject();
-      final titleBox = _key!.currentContext!.findRenderObject() as RenderBox;
-      final titleOffset = titleBox.localToGlobal(.zero, ancestor: thisBox);
-      dx = thisOffset.dx + titleOffset.dx;
+      final thisOffset = details.globalPosition - details.localPosition;
+      final double dx;
+      if (PlatformUtils.isDesktop) {
+        dx = details.globalPosition.dx + 1;
+      } else {
+        final thisBox = context.findRenderObject();
+        final titleBox = _key!.currentContext!.findRenderObject() as RenderBox;
+        final titleOffset = titleBox.localToGlobal(.zero, ancestor: thisBox);
+        dx = thisOffset.dx + titleOffset.dx;
+      }
+      anchorOffset = Offset(dx, thisOffset.dy + 5);
     }
     final rawItems = widget.itemBuilder(context);
     final items = rawItems.whereType<PopupMenuItem<T>>().toList();
@@ -71,7 +82,8 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     showGlassMenuRoute<void>(
       context: context,
       builder: (_, closeRoute) => _PopupListTileGlassOverlay<T>(
-        anchorOffset: Offset(dx, thisOffset.dy + 5),
+        anchorOffset: anchorOffset,
+        openToLeft: widget.openToLeft,
         selectedValue: value,
         items: items,
         onSelected: (newValue) {
@@ -134,6 +146,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
 class _PopupListTileGlassOverlay<T> extends StatefulWidget {
   const _PopupListTileGlassOverlay({
     required this.anchorOffset,
+    this.openToLeft = false,
     required this.selectedValue,
     required this.items,
     required this.onSelected,
@@ -141,6 +154,7 @@ class _PopupListTileGlassOverlay<T> extends StatefulWidget {
   });
 
   final Offset anchorOffset;
+  final bool openToLeft;
   final T selectedValue;
   final List<PopupMenuItem<T>> items;
   final ValueChanged<T> onSelected;
@@ -214,12 +228,20 @@ class _PopupListTileGlassOverlayState<T>
           delegate: _PopupListTileDelegate(
             anchorOffset: widget.anchorOffset,
             safePadding: mediaQuery.padding,
+            openToLeft: widget.openToLeft,
           ),
           child: FadeTransition(
             opacity: _curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.92, end: 1.0).animate(_curved),
-              alignment: Alignment.topLeft,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: widget.openToLeft ? const Offset(0.06, 0) : Offset.zero,
+                end: Offset.zero,
+              ).animate(_curved),
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.92, end: 1.0).animate(_curved),
+                alignment: widget.openToLeft
+                    ? Alignment.topRight
+                    : Alignment.topLeft,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -353,6 +375,7 @@ class _PopupListTileGlassOverlayState<T>
               ),
             ),
           ),
+          ),
         ),
       ],
     );
@@ -363,10 +386,12 @@ class _PopupListTileDelegate extends SingleChildLayoutDelegate {
   _PopupListTileDelegate({
     required this.anchorOffset,
     required this.safePadding,
+    this.openToLeft = false,
   });
 
   final Offset anchorOffset;
   final EdgeInsets safePadding;
+  final bool openToLeft;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
@@ -380,7 +405,10 @@ class _PopupListTileDelegate extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     const double edgeMargin = 10.0;
-    double x = anchorOffset.dx.clamp(
+    final double rawX = openToLeft
+        ? anchorOffset.dx - childSize.width - 10.0
+        : anchorOffset.dx;
+    double x = rawX.clamp(
       safePadding.left + edgeMargin,
       (size.width - safePadding.right - childSize.width - edgeMargin).clamp(
         safePadding.left + edgeMargin,
@@ -388,7 +416,8 @@ class _PopupListTileDelegate extends SingleChildLayoutDelegate {
       ),
     );
     double y = anchorOffset.dy;
-    if (y + childSize.height > size.height - safePadding.bottom - edgeMargin) {
+    if (!openToLeft &&
+        y + childSize.height > size.height - safePadding.bottom - edgeMargin) {
       y = anchorOffset.dy - childSize.height - 10;
     }
     y = y.clamp(
@@ -404,6 +433,7 @@ class _PopupListTileDelegate extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_PopupListTileDelegate oldDelegate) {
     return anchorOffset != oldDelegate.anchorOffset ||
-        safePadding != oldDelegate.safePadding;
+        safePadding != oldDelegate.safePadding ||
+        openToLeft != oldDelegate.openToLeft;
   }
 }
