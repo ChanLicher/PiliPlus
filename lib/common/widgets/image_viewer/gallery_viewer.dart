@@ -18,6 +18,7 @@
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform;
+import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/widgets/colored_box_transition.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
@@ -177,7 +178,7 @@ class _GalleryViewerState extends State<GalleryViewer>
 
     _opacityAnimation = _animateController.drive(
       ColorTween(
-        begin: Colors.black,
+        begin: Colors.black.withValues(alpha: 0.58),
         end: Colors.transparent,
       ),
     );
@@ -328,7 +329,18 @@ class _GalleryViewerState extends State<GalleryViewer>
         alignment: .center,
         clipBehavior: .none,
         children: [
-          ColoredBoxTransition(color: _opacityAnimation),
+          AnimatedBuilder(
+            animation: _animateController,
+            builder: (context, child) {
+              final sigma = (1.0 - _animateController.value).clamp(0.0, 1.0) * 18.0;
+              if (sigma <= 0.1) return child!;
+              return BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                child: child,
+              );
+            },
+            child: ColoredBoxTransition(color: _opacityAnimation),
+          ),
           LayoutBuilder(
             builder: (context, constraints) {
               _containerSize = constraints.biggest;

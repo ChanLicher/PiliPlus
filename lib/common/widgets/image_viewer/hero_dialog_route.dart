@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/widgets/video_card/video_card_transition.dart'
+    show AppleSpringCurve;
 import 'package:material_ui/material_ui.dart';
 
 /// https://github.com/qq326646683/interactiveviewer_gallery
@@ -22,8 +24,22 @@ class HeroDialogRoute<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
 
+  static final Curve _openSpring = AppleSpringCurve(
+    response: 0.42,
+    dampingRatio: 0.88,
+    durationSeconds: 0.46,
+  );
+  static final Curve _closeSpring = AppleSpringCurve(
+    response: 0.34,
+    dampingRatio: 0.90,
+    durationSeconds: 0.38,
+  );
+
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => const Duration(milliseconds: 460);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 380);
 
   @override
   bool get maintainState => true;
@@ -38,9 +54,22 @@ class HeroDialogRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    final springCurved = CurvedAnimation(
+      parent: animation,
+      curve: _openSpring,
+      reverseCurve: FlippedCurve(_closeSpring),
+    );
+    final fadeCurved = CurvedAnimation(
+      parent: animation,
+      curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
+      reverseCurve: const Interval(0.40, 1.0, curve: Curves.easeIn),
+    );
     return FadeTransition(
-      opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
-      child: child,
+      opacity: fadeCurved,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.92, end: 1.0).animate(springCurved),
+        child: child,
+      ),
     );
   }
 

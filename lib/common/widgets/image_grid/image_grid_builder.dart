@@ -128,17 +128,27 @@ class RenderImageGrid extends RenderBox
   }
 
   int? _index;
+  int? _downIndex;
 
   void _handleOnTap() {
-    _onTap(_index!);
+    final idx = _downIndex ?? _index;
+    if (idx != null) {
+      _onTap(idx);
+    }
   }
 
   void _handleSecondaryTapUp(TapUpDetails details) {
-    _onSecondaryTapUp!(_index!, details.globalPosition);
+    final idx = _downIndex ?? _index;
+    if (idx != null) {
+      _onSecondaryTapUp?.call(idx, details.globalPosition);
+    }
   }
 
   void _handleLongPressStart(LongPressStartDetails details) {
-    _onLongPressStart!(_index!, details.globalPosition);
+    final idx = _downIndex ?? _index;
+    if (idx != null) {
+      _onLongPressStart?.call(idx, details.globalPosition);
+    }
   }
 
   @override
@@ -230,6 +240,8 @@ class RenderImageGrid extends RenderBox
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
     if (event is PointerDownEvent) {
+      // 锁存按下时的图片索引，防止鼠标悬停/轻微移动触发的 hitTestChildren 覆盖 _index
+      _downIndex = _index;
       _tapGestureRecognizer.addPointer(event);
       _longPressGestureRecognizer?.addPointer(event);
     }

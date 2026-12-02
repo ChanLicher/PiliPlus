@@ -255,11 +255,14 @@ class ImageGridView extends StatelessWidget {
             if (!item.isLongPic) {
               child = Hero(tag: '${item.url}$hashCode', child: child);
             }
-            child = Semantics(
-              label: '图片，第 ${index + 1} 张，共 ${picArr.length} 张',
-              button: true,
-              onTap: onTap,
-              child: child,
+            child = MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Semantics(
+                label: '图片，第 ${index + 1} 张，共 ${picArr.length} 张',
+                button: true,
+                onTap: onTap,
+                child: child,
+              ),
             );
             return LayoutId(id: index, child: child);
           });

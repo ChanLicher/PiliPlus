@@ -187,6 +187,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   bool _autoPlay = false;
   bool _pendingAutoPlay = false;
   int _autoPlayRetryCount = 0;
+  bool _hasProgressedSinceOpen = false;
+  DateTime? _openStartTime;
 
   // 记录历史记录
   int? _aid;
@@ -992,6 +994,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _autoPlay = autoplay;
       _pendingAutoPlay = autoplay;
       _autoPlayRetryCount = 0;
+      _hasProgressedSinceOpen = false;
+      _openStartTime = DateTime.now();
       // 初始化数据加载状态
       dataStatus.value = DataStatus.loading;
       // 初始化全屏方向
@@ -1541,6 +1545,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         final posInSeconds = position.inSeconds;
 
         if (posInSeconds != this.position.value) {
+          if (playerStatus.isPlaying &&
+              _openStartTime != null &&
+              DateTime.now().difference(_openStartTime!) >
+                  const Duration(milliseconds: 500)) {
+            _hasProgressedSinceOpen = true;
+          }
           if (posInSeconds == 0 && playerStatus.isPlaying) {
             _updatePlaybackState(position: position);
           }
@@ -1698,8 +1708,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _stallLastPosition = null;
     _stallTicks = 0;
     _stallWatchdog = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+      // 起播/带历史进度 seek 首帧阶段或尚未推进过进度前，绝不误判为系统音频打断
       if (!playerStatus.isPlaying ||
           isBuffering.value ||
+          _pendingAutoPlay ||
+          !_hasProgressedSinceOpen ||
           positionInMilliseconds == 0) {
         _stallTicks = 0;
         _stallLastPosition = null;
