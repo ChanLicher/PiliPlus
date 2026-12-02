@@ -10,11 +10,10 @@ https://github.com/user-attachments/assets/8dd8fd6c-ac7b-4eb0-8071-40d6fbf17f9f
 
 ## Differences from Upstream
 
-- **Native HarmonyOS Immersive Navigation**: Retains the floating native bottom bar in tablet landscape mode with one-handed reachability; minimalist icon-only top/bottom bars with symmetric progressive blur and auto-dismissing overlay menus
-- **App-Wide Immersive Light UI & Anchored Popovers**: Unified frosted-glass styling across all pages, cards, comments (linear & threaded), direct messages, and player controls; row-anchored glass popovers with HarmonyOS capsule sliders for Settings & Player sub-menus, plus global hover/focus hygiene
-- **Apple-Style Spring Transitions & Fluid Motion**: Physics-based Apple spring one-shot transitions across video cards app-wide with 4-way edge-split push-out and pull-back; matching smooth push-out fullscreen transitions for the player, paired with flicker-free mouse hover lift and inertial wheel scrolling
-- **Thread Ripper Acceleration**: Ports [Bilibili-thread-ripper](https://github.com/MrTangLuyao/Bilibili-thread-ripper) (MIT License) for multi-threaded chunked downloading and multi-CDN racing with automatic direct fallback
-- **Repository & Update Integration**: Points About links and Releases update checks to this repository
+- **Native HarmonyOS Immersive Navigation**: Concentric floating capsule bottom bar in tablet landscape mode with one-handed reachability; minimalist icon-only top/bottom bars with transparent selected state, tightened progressive blur, and auto-dismissing overlay menus
+- **App-Wide Immersive Light UI & Adaptive Multi-Pane Settings**: Unified frosted-glass styling across all pages, cards, comments (linear & threaded), episode/note/download sheets, direct messages, and player controls; adaptive 1:2:2 three-pane push layout in landscape and cascading icon-rail compression in portrait (instant-apply non-input options and trailing slider value readouts), left-opening player 3-dot sub-menus, plus global hover and comment-image mouse-click hygiene
+- **Apple-Style Spring Transitions & Fluid Motion**: Physics-based Apple spring 4-way split push-out transitions and upward card entrance animations across video, Bangumi, live, and article cards; frosted semi-transparent floating spring viewer for comment/dynamic images, matching smooth push-out player fullscreen transitions, flicker-free mouse hover lift, and inertial wheel scrolling
+- **Thread Ripper Acceleration & Playback Polish**: Ports [Bilibili-thread-ripper](https://github.com/MrTangLuyao/Bilibili-thread-ripper) (MIT License) for multi-threaded chunked downloading and multi-CDN racing with automatic direct fallback, plus instant search-card opening and reliable resume autoplay
 
 ## Download
 
