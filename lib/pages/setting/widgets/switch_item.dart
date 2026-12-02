@@ -104,9 +104,54 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     final thirdPane = widget.onTap == null
         ? null
         : SettingsThirdPaneScope.maybeOf(context);
+    final iconOnly = SettingsThirdPaneScope.isSecondIconOnly(context);
     final isDark = theme.brightness == Brightness.dark;
     final isSelected =
         thirdPane != null && thirdPane.isActiveTitle(widget.title);
+
+    if (iconOnly) {
+      return Tooltip(
+        message: widget.title,
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          onTap: () {
+            if (widget.onTap != null && val) {
+              if (isSelected) {
+                thirdPane?.close();
+              } else {
+                thirdPane?.setSourceItemTitle(widget.title);
+                widget.onTap!(context);
+              }
+            } else {
+              switchChange();
+            }
+          },
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: isSelected
+                ? BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.18 : 0.11,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
+                  )
+                : null,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: isSelected || (widget.onTap == null && val)
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+              child: widget.leading ??
+                  Icon(
+                    val ? Icons.toggle_on_rounded : Icons.toggle_off_rounded,
+                  ),
+            ),
+          ),
+        ),
+      );
+    }
 
     Widget child(Widget? trailing) => ListTile(
       tileColor: isSelected

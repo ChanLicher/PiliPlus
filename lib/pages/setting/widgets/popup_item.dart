@@ -287,12 +287,52 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         trailing = desc;
     }
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final iconOnly = SettingsThirdPaneScope.isSecondIconOnly(context);
     final String? titleText = widget.title is Text
         ? (widget.title as Text).data
         : null;
     final isDark = theme.brightness == Brightness.dark;
     final isSelected =
         thirdPane != null && thirdPane.isActiveTitle(titleText);
+    if (iconOnly) {
+      return Tooltip(
+        message: titleText ?? '',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: widget.enabled
+              ? (details) {
+                  if (isSelected) {
+                    thirdPane.close();
+                  } else {
+                    _showButtonMenu(details, value);
+                  }
+                }
+              : null,
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: isSelected
+                ? BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.18 : 0.11,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
+                  )
+                : null,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: !widget.enabled
+                    ? theme.disabledColor
+                    : (isSelected
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant),
+              ),
+              child: widget.leading ?? const Icon(Icons.tune_rounded),
+            ),
+          ),
+        ),
+      );
+    }
     return ListTile(
       tileColor: isSelected
           ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11)

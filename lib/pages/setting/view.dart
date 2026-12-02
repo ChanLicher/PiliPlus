@@ -45,6 +45,7 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   late SettingType _type = .privacySetting;
+  bool _portraitCategorySelected = false;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   final SettingsThirdPaneController _thirdPaneController =
       SettingsThirdPaneController();
@@ -134,76 +135,110 @@ class _SettingPageState extends State<SettingPage> {
     return ListenableBuilder(
       listenable: _thirdPaneController,
       builder: (context, _) {
-        final bool thirdOpen = !_isPortrait && _thirdPaneController.isOpen;
+        final bool thirdOpen = _thirdPaneController.isOpen;
+        final bool portraitStage1 =
+            _isPortrait && _portraitCategorySelected && !thirdOpen;
+        final bool portraitStage2 = _isPortrait && thirdOpen;
+        final bool canPopRoot = !thirdOpen && !(_isPortrait && _portraitCategorySelected);
         return PopScope(
-          canPop: !thirdOpen,
+          canPop: canPopRoot,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && thirdOpen) {
+            if (didPop) return;
+            if (thirdOpen) {
               _thirdPaneController.close();
+            } else if (_isPortrait && _portraitCategorySelected) {
+              setState(() {
+                _portraitCategorySelected = false;
+              });
             }
           },
           child: SimpleScaffold(
             appBar: AppBar(
-              title: _isPortrait ? const Text('设置') : Text(_type.title),
+              title: Text(
+                (_isPortrait && !_portraitCategorySelected && !thirdOpen)
+                    ? '设置'
+                    : _type.title,
+              ),
             ),
             body: ColoredBox(
               color: pageBg,
               child: ViewSafeArea(
-                child: _isPortrait
-                    ? _buildList(theme)
-                    : SettingsThirdPaneScope(
-                        controller: _thirdPaneController,
-                        activeTitle: thirdOpen
-                            ? _thirdPaneController.sourceItemTitle
-                            : null,
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final totalW = constraints.maxWidth;
-                            final double firstW = thirdOpen
-                                ? (totalW >= 860 ? 240.0 : 216.0).clamp(
-                                    196.0,
-                                    totalW * 0.28,
-                                  )
-                                : totalW * 0.40;
-                            final double remainW = (totalW - firstW - 2).clamp(
-                              0.0,
-                              totalW,
-                            );
-                            final double secondW = thirdOpen
-                                ? (remainW * 0.42).clamp(260.0, 400.0)
-                                : (totalW - firstW - 1).clamp(0.0, totalW);
-                            final double thirdW = thirdOpen
-                                ? (remainW - secondW).clamp(320.0, remainW)
-                                : 0.0;
-                            const animDuration = Duration(milliseconds: 400);
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                AnimatedContainer(
-                                  duration: animDuration,
-                                  curve: _paneCurve,
-                                  width: firstW,
-                                  child: ClipRect(
-                                    child: _buildList(
+                child: SettingsThirdPaneScope(
+                  controller: _thirdPaneController,
+                  activeTitle: thirdOpen
+                      ? _thirdPaneController.sourceItemTitle
+                      : null,
+                  portraitSecondIconOnly: portraitStage2,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final totalW = constraints.maxWidth;
+                      const double railW = 62.0;
+                      final double firstW;
+                      final double secondW;
+                      final double thirdW;
+                      if (_isPortrait) {
+                        if (portraitStage2) {
+                          firstW = 0.0;
+                          secondW = railW;
+                          thirdW = (totalW - railW - 1).clamp(0.0, totalW);
+                        } else if (portraitStage1) {
+                          firstW = railW;
+                          secondW = (totalW - railW - 1).clamp(0.0, totalW);
+                          thirdW = 0.0;
+                        } else {
+                          firstW = totalW;
+                          secondW = 0.0;
+                          thirdW = 0.0;
+                        }
+                      } else {
+                        firstW = thirdOpen
+                            ? (totalW * 0.20).clamp(210.0, 260.0)
+                            : totalW * 0.40;
+                        final double remainW = (totalW - firstW - 2).clamp(
+                          0.0,
+                          totalW,
+                        );
+                        secondW = thirdOpen
+                            ? (remainW * 0.50).clamp(260.0, remainW)
+                            : (totalW - firstW - 1).clamp(0.0, totalW);
+                        thirdW = thirdOpen
+                            ? (remainW - secondW).clamp(260.0, remainW)
+                            : 0.0;
+                      }
+                      const animDuration = Duration(milliseconds: 400);
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AnimatedContainer(
+                            duration: animDuration,
+                            curve: _paneCurve,
+                            width: firstW,
+                            child: ClipRect(
+                              child: firstW <= 1
+                                  ? const SizedBox.shrink()
+                                  : _buildList(
                                       theme,
-                                      compact: thirdOpen,
+                                      compact: !_isPortrait && thirdOpen,
+                                      iconOnly: portraitStage1,
                                     ),
-                                  ),
-                                ),
-                                VerticalDivider(
-                                  width: 1,
-                                  color: dividerColor,
-                                ),
-                                AnimatedContainer(
-                                  duration: animDuration,
-                                  curve: _paneCurve,
-                                  width: secondW,
-                                  child: ClipRect(
-                                    child: switch (_type) {
-                                      .webdavSetting =>
-                                        const WebDavSettingPage(
-                                          showAppBar: false,
-                                        ),
+                            ),
+                          ),
+                          if (firstW > 1 && secondW > 1)
+                            VerticalDivider(
+                              width: 1,
+                              color: dividerColor,
+                            ),
+                          AnimatedContainer(
+                            duration: animDuration,
+                            curve: _paneCurve,
+                            width: secondW,
+                            child: ClipRect(
+                              child: secondW <= 1
+                                  ? const SizedBox.shrink()
+                                  : switch (_type) {
+                                      .webdavSetting => const WebDavSettingPage(
+                                        showAppBar: false,
+                                      ),
                                       .experimentalSetting =>
                                         const ExperimentalPage(
                                           showAppBar: false,
@@ -216,31 +251,31 @@ class _SettingPageState extends State<SettingPage> {
                                         showAppBar: false,
                                       ),
                                     },
-                                  ),
-                                ),
-                                if (thirdOpen)
-                                  VerticalDivider(
-                                    width: 1,
-                                    color: dividerColor,
-                                  ),
-                                AnimatedContainer(
-                                  duration: animDuration,
-                                  curve: _paneCurve,
-                                  width: thirdW,
-                                  child: ClipRect(
-                                    child: thirdOpen
-                                        ? SettingsThirdPaneHost(
-                                            controller: _thirdPaneController,
-                                            paneWidth: thirdW,
-                                          )
-                                        : const SizedBox.shrink(),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
+                            ),
+                          ),
+                          if (thirdOpen && secondW > 1)
+                            VerticalDivider(
+                              width: 1,
+                              color: dividerColor,
+                            ),
+                          AnimatedContainer(
+                            duration: animDuration,
+                            curve: _paneCurve,
+                            width: thirdW,
+                            child: ClipRect(
+                              child: thirdOpen
+                                  ? SettingsThirdPaneHost(
+                                      controller: _thirdPaneController,
+                                      paneWidth: thirdW,
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ),
@@ -257,22 +292,14 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   void _toPage(SettingType type) {
-    if (_isPortrait) {
-      Get.to(
-        () => switch (type) {
-          .webdavSetting => const WebDavSettingPage(),
-          .experimentalSetting => const ExperimentalPage(),
-          .about => const AboutPage(),
-          _ => CommonSetting(settingType: type),
-        },
-      );
-    } else {
-      if (_thirdPaneController.isOpen) {
-        _thirdPaneController.close();
-      }
-      _type = type;
-      setState(() {});
+    if (_thirdPaneController.isOpen) {
+      _thirdPaneController.close();
     }
+    _type = type;
+    if (_isPortrait) {
+      _portraitCategorySelected = true;
+    }
+    setState(() {});
   }
 
   Widget _buildGlassGroup(
@@ -353,16 +380,125 @@ class _SettingPageState extends State<SettingPage> {
   }
 
   Color? _getTileColor(ThemeData theme, SettingType type) {
-    if (_isPortrait || type != _type) {
+    if ((_isPortrait && !_portraitCategorySelected) || type != _type) {
       return null;
     }
     final isDark = theme.brightness == Brightness.dark;
     return theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11);
   }
 
-  Widget _buildList(ThemeData theme, {bool compact = false}) {
+  Widget _buildIconOnlyTile({
+    required ThemeData theme,
+    required bool isDark,
+    required String tooltip,
+    required Widget icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: selected
+              ? BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(
+                    alpha: isDark ? 0.18 : 0.11,
+                  ),
+                  borderRadius: const BorderRadius.all(Radius.circular(14)),
+                )
+              : null,
+          child: IconTheme.merge(
+            data: IconThemeData(
+              color: selected
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            child: icon,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildList(
+    ThemeData theme, {
+    bool compact = false,
+    bool iconOnly = false,
+  }) {
     final isDark = theme.brightness == Brightness.dark;
     final padding = MediaQuery.viewPaddingOf(context);
+    if (iconOnly) {
+      return ListView(
+        padding: EdgeInsets.only(top: 8, bottom: padding.bottom + 100),
+        children: [
+          _buildGlassGroup(
+            isDark,
+            [
+              _buildIconOnlyTile(
+                theme: theme,
+                isDark: isDark,
+                tooltip: '搜索设置',
+                icon: const Icon(Icons.search, size: 20),
+                selected: false,
+                onTap: () => Get.toNamed('/settingsSearch'),
+              ),
+              ..._items
+                  .take(_items.length - 1)
+                  .map(
+                    (item) => _buildIconOnlyTile(
+                      theme: theme,
+                      isDark: isDark,
+                      tooltip: item.type.title,
+                      icon: item.icon,
+                      selected: item.type == _type,
+                      onTap: () => _toPage(item.type),
+                    ),
+                  ),
+            ],
+            compact: true,
+          ),
+          _buildGlassGroup(
+            isDark,
+            [
+              _buildIconOnlyTile(
+                theme: theme,
+                isDark: isDark,
+                tooltip: '切换账号',
+                icon: const Icon(Icons.switch_account_outlined),
+                selected: false,
+                onTap: () => LoginPageController.switchAccountDialog(context),
+              ),
+              Obx(
+                () => _noAccount.value
+                    ? const SizedBox.shrink()
+                    : _buildIconOnlyTile(
+                        theme: theme,
+                        isDark: isDark,
+                        tooltip: '退出登录',
+                        icon: const Icon(Icons.logout_outlined),
+                        selected: false,
+                        onTap: () => _logoutDialog(context),
+                      ),
+              ),
+              _buildIconOnlyTile(
+                theme: theme,
+                isDark: isDark,
+                tooltip: _items.last.type.title,
+                icon: _items.last.icon,
+                selected: _items.last.type == _type,
+                onTap: () => _toPage(_items.last.type),
+              ),
+            ],
+            compact: true,
+          ),
+        ],
+      );
+    }
+
     TextStyle titleStyle = compact
         ? theme.textTheme.titleSmall!.copyWith(fontWeight: FontWeight.w500)
         : theme.textTheme.titleMedium!;

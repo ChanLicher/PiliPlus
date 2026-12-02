@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
+import 'package:PiliPlus/pages/setting/settings_third_pane.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommonSetting extends StatefulWidget {
@@ -49,14 +50,16 @@ class _CommonSettingState extends State<CommonSetting> {
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconOnly = SettingsThirdPaneScope.isSecondIconOnly(context);
+    final double hPad = iconOnly ? 6 : 12;
     return SimpleScaffold(
       appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,
       body: ListView.builder(
         key: ValueKey(widget.settingType),
         padding: EdgeInsets.only(
           top: 8,
-          left: (showAppBar ? padding.left : 0) + 12,
-          right: (showAppBar ? padding.right : 0) + 12,
+          left: (showAppBar ? padding.left : 0) + hPad,
+          right: (showAppBar ? padding.right : 0) + hPad,
           bottom: padding.bottom + 100,
         ),
         itemCount: settings.length,

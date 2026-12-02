@@ -44,10 +44,49 @@ class _NormalItemState extends State<NormalItem> {
       );
     }
     final thirdPane = SettingsThirdPaneScope.maybeOf(context);
+    final iconOnly = SettingsThirdPaneScope.isSecondIconOnly(context);
     final itemTitle = widget.title ?? widget.getTitle!();
     final isDark = theme.brightness == Brightness.dark;
     final isSelected =
         thirdPane != null && thirdPane.isActiveTitle(itemTitle);
+    if (iconOnly) {
+      return Tooltip(
+        message: itemTitle,
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          onTap: widget.onTap == null
+              ? null
+              : () {
+                  if (isSelected) {
+                    thirdPane.close();
+                  } else {
+                    thirdPane?.setSourceItemTitle(itemTitle);
+                    widget.onTap!(context, refresh);
+                  }
+                },
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: isSelected
+                ? BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(
+                      alpha: isDark ? 0.18 : 0.11,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
+                  )
+                : null,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+              child: widget.leading ?? const Icon(Icons.tune_rounded),
+            ),
+          ),
+        ),
+      );
+    }
     return ListTile(
       tileColor: isSelected
           ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.11)

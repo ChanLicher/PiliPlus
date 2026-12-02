@@ -141,11 +141,13 @@ class SettingsThirdPaneScope extends InheritedWidget {
     super.key,
     required this.controller,
     this.activeTitle,
+    this.portraitSecondIconOnly = false,
     required super.child,
   });
 
   final SettingsThirdPaneController controller;
   final String? activeTitle;
+  final bool portraitSecondIconOnly;
 
   static SettingsThirdPaneController? maybeOf(BuildContext context) {
     return context
@@ -153,10 +155,18 @@ class SettingsThirdPaneScope extends InheritedWidget {
         ?.controller;
   }
 
+  static bool isSecondIconOnly(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<SettingsThirdPaneScope>()
+            ?.portraitSecondIconOnly ??
+        false;
+  }
+
   @override
   bool updateShouldNotify(SettingsThirdPaneScope oldWidget) =>
       controller != oldWidget.controller ||
-      activeTitle != oldWidget.activeTitle;
+      activeTitle != oldWidget.activeTitle ||
+      portraitSecondIconOnly != oldWidget.portraitSecondIconOnly;
 }
 
 /// 三级面板容器：

@@ -1,5 +1,3 @@
 {
-  "editor.codeActionsOnSave": {
-    "source.organizeImports": "explicit"
-  },
+    "cmake.sourceDirectory": "C:/Users/14312/Desktop/Python_Projects/PiliPlus/linux"
 }
