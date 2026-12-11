@@ -498,7 +498,7 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => Get.find<MainController>().directExitOnBack = value,
   ),
-  if (Platform.isAndroid)
+  if (Platform.isAndroid || OS.isHarmony)
     NormalModel(
       onTap: (context, setState) {
       final thirdPane = SettingsThirdPaneScope.maybeOf(context);

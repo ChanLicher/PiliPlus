@@ -140,6 +140,12 @@ abstract final class OrientationPolicy {
     return _windowIsLandscape ? .systemDecided : .userLandscape;
   }
 
+  /// 播放页是否完全跟随系统、不主动转屏——等价旧「不改变当前方向」。
+  ///
+  /// 横屏适配启用（自适应判定开启或强制启用）时成立：此时进入/退出全屏都不
+  /// 等待视口旋转，避免竖屏窗口白等超时才渲染全屏布局。
+  static bool get keepCurrentOrientation => !_effectivePortraitPlayerForm;
+
   /// 当前非全屏播放页是否应向系统发一次「临时转竖屏」（USER_ROTATION_PORTRAIT）。
   /// 退出全屏后据此等待窗口真正变成竖屏，再切非全屏布局。
   static bool get isTemporaryPortrait => current == .userPortrait;
@@ -214,6 +220,17 @@ abstract final class OrientationPolicy {
 
   /// 横屏适配模式变化：非播放页方向随模式变，重新下发一次策略。
   static void onHorizontalLayoutModeChanged() => _sync(force: true);
+
+  /// 回前台时重新对账全屏方向策略，覆盖后台窗口重建或系统重置方向的情况。
+  /// 横屏视频在旋转锁关闭时重新进入临时横屏，等设备下一次传感器方向变化再
+  /// 跟随，与官方客户端一致；不会因回前台时设备竖置而立即退出全屏。
+  static Future<void> onForeground() async {
+    if (!OS.isHarmony || !_initialized || !_fullScreen) return;
+    if (_autoRotateEnabled && !_videoVertical && _effectivePortraitPlayerForm) {
+      _keepUserLandscape = true;
+    }
+    await _sync(force: true);
+  }
 
   /// 进入全屏后窗口已真正变成横屏：按进入前的窗口方向收口策略。
   ///

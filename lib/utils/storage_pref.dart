@@ -870,6 +870,10 @@ abstract final class Pref {
   static bool get useBottomNavInLandscape =>
       _setting.get(SettingBoxKey.useBottomNavInLandscape, defaultValue: false);
 
+  /// 鸿蒙：横屏也使用底部导航栏（禁用侧边栏）
+  static bool get hdsLandscapeNavBar =>
+      _setting.get(SettingBoxKey.hdsLandscapeNavBar, defaultValue: false);
+
   /// 鸿蒙智感握姿：FAB 跟随握持手左右换边
   static bool get enableHoldingHandFab =>
       _setting.get(SettingBoxKey.enableHoldingHandFab, defaultValue: true);

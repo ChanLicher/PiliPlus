@@ -11,6 +11,7 @@ abstract final class SettingBoxKey {
       enableStatusBarTapToTop = 'enableStatusBarTapToTop',
       showActualVolume = 'showActualVolume',
       enableHdsBar = 'enableHdsBar',
+      hdsLandscapeNavBar = 'hdsLandscapeNavBar',
       enableHdsTopBar = 'enableHdsTopBar',
       useBottomNavInLandscape = 'useBottomNavInLandscape',
       hdsTabMaterialLevel = 'hdsTabMaterialLevel',

@@ -14,6 +14,7 @@ import { windowState } from "../window/WindowState";
 import { appRestart } from "../common/AppRestart";
 import { appRestartWatchdog } from "../common/AppRestartWatchdog";
 import { BackgroundTask } from "../common/BackgroundTask";
+import { prepareMpvCompat } from "../common/MpvCompat";
 
 /// 跨设备接续数据在 want.parameters 中的键
 const CONTINUATION_KEY = "pili_continuation";
@@ -109,15 +110,29 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam) {
+    // 必须在 super.onCreate() 之前：FlutterAbility.onCreate 内部就可能通过
+    // delegate.onWindowStageCreate() → doInitialFlutterViewRun() 启动 Dart 入口，
+    // 而 Dart 的 main() 第一件事就是 MediaKit.ensureInitialized()，那时 libmpv
+    // 已经需要被 dlopen 了。兜底层晚一步就来不及。
+    //
+    // 正常情况下这里是空操作：系统符号齐全时 compat 库停在 RTLD_LOCAL，
+    // 不参与 libmpv 的符号解析（见 ohos/entry/src/main/cpp/mpv_compat.cpp）。
+    prepareMpvCompat();
+
     AppStorage.setOrCreate('shellBarsHidden', false);
     AppStorage.setOrCreate('__scrollHidden', false);
+    // AppStorage 是进程级的：引擎重建 / 热重启后新 Dart 会话会重新下发，
+    // 先复位所有原生栏开关，避免残留的 true 让原生栏与 Flutter 栏同时出现
+    AppStorage.setOrCreate('useNativeTabs', false);
+    AppStorage.setOrCreate('useNativeTopBar', false);
+    AppStorage.setOrCreate('navTabs', [0, 1, 2]);
+    AppStorage.setOrCreate('navActiveIndex', 0);
 
     // 看门狗主动重启后的恢复：重启前把当前播放状态落盘，这里在新进程里取回并
     // 交给 PlaybackStateStore.pending；Dart 首帧后 getPendingContinuation 取走，
     // 按既有接续恢复流程回到原视频页并续播。没有播放内容时不会写盘。
     appRestart.consumePendingPlaybackState(this.context);
-    // 看门狗：仅手机生效。前台轮询显存，进入后台记录时间戳，
-    // 超阈值（显存 1.5GB / 后台时长）时由 AppRestart 走保留窗口重启。
+    // 看门狗：仅手机生效。前台轮询显存，超阈值时由 AppRestart 走保留窗口重启。
     appRestartWatchdog.attach(this.context);
 
     // 快捷方式拉起（冷启动）
@@ -148,11 +163,8 @@ export default class EntryAbility extends FlutterAbility {
 
   onForeground(): void {
     super.onForeground();
-    // 看门狗：后台时长超阈值时在回到前台后补触发重启（restartApp 需获焦）
+    // 看门狗：恢复前台标记，使显存检测只在应用获焦时生效
     appRestartWatchdog.onForeground();
-    // 回前台作废尚未触发的 60ms 后台重试，并释放「仅因进入后台」而兜底申请的
-    // 长时任务；Dart 下载流程仍在要求时任务保持不动，见 BackgroundTask.releaseOnForeground。
-    BackgroundTask.getInstance().releaseOnForeground();
     // 应用在后台折叠/展开时可能收不到 foldStatusChange：回前台补判一次设备
     // 形态，避免继续沿用旧的「竖屏形态 / 跟随系统」方向策略。
     deviceFormState.refreshNow();
@@ -160,17 +172,14 @@ export default class EntryAbility extends FlutterAbility {
 
   /**
    * 进入后台：
-   * - 记录时刻，供看门狗在回到前台时判定后台时长是否超阈值；
-   * - 申请 dataTransfer 长时任务：按 BackgroundTask 内的重试次数/间隔
-   *   （BACKGROUND_APPLY_ATTEMPTS / BACKGROUND_APPLY_INTERVAL_MS）连续幂等调用；
-   *   仅当 progressNotificationIds 有内容（确有下载进度在推进）时生效；任务已在
-   *   运行/上一次申请在途时幂等跳过；下载进度更新时也会幂等重新申请一次；
-   *   申请失败不阻断生命周期回调，回到前台由 releaseOnForeground 收尾。
+   * - 标记看门狗进入后台（后台期间不做显存检测）；
+   * - 与系统对账一次 dataTransfer 长时任务状态。这里不再连续幂等申请任务，
+   *   任务由 Dart 侧 setRunning 与下载进度更新驱动的幂等重申请负责。
    */
   onBackground(): void {
     super.onBackground();
     appRestartWatchdog.onBackground();
-    BackgroundTask.getInstance().requestOnBackground();
+    BackgroundTask.getInstance().onBackground();
   }
 
   /**
