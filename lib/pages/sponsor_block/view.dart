@@ -333,6 +333,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                     _blockServer = HttpString.sponsorBlockBaseUrl;
                     setting.put(SettingBoxKey.blockServer, _blockServer);
                     AccountManager.blockServer = _blockServer;
+                    _checkServerStatus();
+                    _getUserInfo();
                     (context as Element).markNeedsBuild();
                   },
                   child: const Text('重置'),
@@ -349,7 +351,12 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                 TextButton(
                   onPressed: () {
                     Get.back();
-                    _blockServer = _textController.text;
+                    final normalized = Pref.normalizeBlockServer(
+                      _textController.text,
+                    );
+                    _blockServer = normalized.isEmpty
+                        ? HttpString.sponsorBlockBaseUrl
+                        : normalized;
                     setting.put(SettingBoxKey.blockServer, _blockServer);
                     AccountManager.blockServer = _blockServer;
                     _checkServerStatus();
@@ -367,7 +374,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           style: titleStyle,
         ),
         subtitle: Text(
-          _blockServer,
+          '$_blockServer\n默认服务器由 BilibiliSponsorBlock 社区维护，与本分支无关；新视频标注较少，欢迎大家共同提交',
           style: subTitleStyle,
         ),
       );

@@ -97,6 +97,8 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
   @override
   void dispose() {
     stopClock();
+    _batteryStateSub?.cancel();
+    _batteryStateSub = null;
     super.dispose();
   }
 
@@ -129,15 +131,35 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
 
   late final _battery = Battery();
   late final RxnInt _batteryLevel = RxnInt();
+  late final RxBool _isBatteryCharging = false.obs;
+  StreamSubscription<BatteryState>? _batteryStateSub;
   late final _showBatteryLevel = Pref.showBatteryLevel;
+
+  void _ensureBatteryStateListener() {
+    if (_batteryStateSub != null) return;
+    try {
+      _batteryStateSub = _battery.onBatteryStateChanged.listen(
+        (BatteryState state) {
+          _isBatteryCharging.value = state == BatteryState.charging;
+        },
+        onError: (_) {},
+      );
+    } catch (_) {}
+  }
+
   void getBatteryLevelIfNeeded() {
     if (!_showCurrTime || !_showBatteryLevel) return;
+    _ensureBatteryStateListener();
     EasyThrottle.throttle(
       'getBatteryLevel$hashCode',
       const Duration(seconds: 30),
       () async {
         try {
           _batteryLevel.value = await _battery.batteryLevel;
+        } catch (_) {}
+        try {
+          _isBatteryCharging.value =
+              (await _battery.batteryState) == BatteryState.charging;
         } catch (_) {}
       },
     );
@@ -162,12 +184,16 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
           Obx(
             () {
               final batteryLevel = _batteryLevel.value;
+              final isCharging = _isBatteryCharging.value;
               if (batteryLevel == null) {
                 return const SizedBox.shrink();
               }
               return Padding(
                 padding: const EdgeInsets.only(left: 8),
-                child: _PlayerBatteryIcon(level: batteryLevel),
+                child: _PlayerBatteryIcon(
+                  level: batteryLevel,
+                  isCharging: isCharging,
+                ),
               );
             },
           ),
@@ -179,47 +205,73 @@ mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
 }
 
 class _PlayerBatteryIcon extends StatelessWidget {
-  const _PlayerBatteryIcon({required this.level});
+  const _PlayerBatteryIcon({
+    required this.level,
+    this.isCharging = false,
+  });
 
   final int level;
+  final bool isCharging;
 
   @override
   Widget build(BuildContext context) {
     final clamped = level.clamp(0, 100);
     final fillFraction = clamped / 100.0;
-    final fillColor = clamped <= 20
-        ? const Color(0xFFFF453A)
-        : Colors.white.withValues(alpha: 0.94);
+    final fillColor = isCharging
+        ? const Color(0xFF34C759)
+        : clamped <= 20
+            ? const Color(0xFFFF453A)
+            : Colors.white.withValues(alpha: 0.94);
 
     return Tooltip(
-      message: '$clamped%',
+      message: isCharging ? '$clamped% 充电中' : '$clamped%',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 22,
-            height: 11.5,
-            padding: const EdgeInsets.all(1.5),
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(3.5)),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.78),
-                width: 1.0,
-              ),
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: fillFraction,
-                heightFactor: 1.0,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: fillColor,
-                    borderRadius: const BorderRadius.all(Radius.circular(1.5)),
+          Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 22,
+                height: 11.5,
+                padding: const EdgeInsets.all(1.5),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(3.5)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.78),
+                    width: 1.0,
+                  ),
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: fillFraction,
+                    heightFactor: 1.0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: fillColor,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(1.5),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              if (isCharging)
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 11.5,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      color: Color(0x99000000),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+            ],
           ),
           const SizedBox(width: 1),
           Container(

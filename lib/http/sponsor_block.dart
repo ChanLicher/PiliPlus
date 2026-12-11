@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block_api.dart';
@@ -51,19 +52,80 @@ abstract final class SponsorBlock {
     return Error(statusMessage, code: res.statusCode);
   }
 
-  static String _api(String url) => '$blockServer/api/$url';
+  static bool _useFallbackDomain = false;
+
+  static bool _isCommunityServer(String server) {
+    final host = Uri.tryParse(server)?.host.toLowerCase();
+    return host == 'bsb.prts.cc';
+  }
+
+  static bool _shouldFallback(Response res) {
+    final code = res.statusCode;
+    return code == null || code == -1 || code == 502 || code == 503 || code == 504;
+  }
+
+  static String _api(String base, String url) =>
+      '${Pref.normalizeBlockServer(base)}/api/$url';
+
+  static Future<Response> _requestWithFallback(
+    Future<Response> Function(String url) send,
+    String path,
+  ) async {
+    final primary = Pref.normalizeBlockServer(blockServer);
+    if (!_isCommunityServer(primary)) {
+      return send(_api(primary, path));
+    }
+    const fallback = HttpString.sponsorBlockFallbackBaseUrl;
+    final firstBase = _useFallbackDomain ? fallback : primary;
+    final secondBase = _useFallbackDomain ? primary : fallback;
+    final firstRes = await send(_api(firstBase, path));
+    if (!_shouldFallback(firstRes)) {
+      return firstRes;
+    }
+    final secondRes = await send(_api(secondBase, path));
+    if (!_shouldFallback(secondRes)) {
+      _useFallbackDomain = !_useFallbackDomain;
+      return secondRes;
+    }
+    return firstRes;
+  }
+
+  static Future<Response> _get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) => _requestWithFallback(
+    (url) => Request().get(
+      url,
+      queryParameters: queryParameters,
+      options: options,
+    ),
+    path,
+  );
+
+  static Future<Response> _post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) => _requestWithFallback(
+    (url) => Request().post(
+      url,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    ),
+    path,
+  );
 
   static Future<LoadingState<List<SegmentItemModel>>> getSkipSegments({
     required String bvid,
     required int cid,
   }) async {
-    final res = await Request().get(
-      _api(SponsorBlockApi.skipSegments),
+    final res = await _get(
+      SponsorBlockApi.skipSegments,
       queryParameters: {
         'videoID': bvid,
         'cid': cid,
       },
-      options: options,
     );
 
     if (res.statusCode == 200) {
@@ -80,33 +142,28 @@ abstract final class SponsorBlock {
     SegmentType? category,
   }) async {
     assert((type == null) != (category == null));
-    final res = await Request().post(
-      _api(SponsorBlockApi.voteOnSponsorTime),
+    final res = await _post(
+      SponsorBlockApi.voteOnSponsorTime,
       queryParameters: {
         'UUID': uuid,
         'type': ?type,
         'category': ?category?.name,
         'userID': Pref.blockUserID,
       },
-      options: options,
     );
     return res.statusCode == 200 ? const Success(null) : getErrMsg(res);
   }
 
   static Future<LoadingState<void>> viewedVideoSponsorTime(String uuid) async {
-    final res = await Request().post(
-      _api(SponsorBlockApi.viewedVideoSponsorTime),
+    final res = await _post(
+      SponsorBlockApi.viewedVideoSponsorTime,
       data: {'UUID': uuid},
-      options: options,
     );
     return res.statusCode == 200 ? const Success(null) : getErrMsg(res);
   }
 
   static Future<LoadingState<void>> uptimeStatus() async {
-    final res = await Request().get(
-      _api(SponsorBlockApi.uptimeStatus),
-      options: options,
-    );
+    final res = await _get(SponsorBlockApi.uptimeStatus);
     if (res.statusCode == 200 &&
         res.data is String &&
         Utils.isStringNumeric(res.data)) {
@@ -119,13 +176,12 @@ abstract final class SponsorBlock {
     List<String> query, {
     String? userId,
   }) async {
-    final res = await Request().get(
-      _api(SponsorBlockApi.userInfo),
+    final res = await _get(
+      SponsorBlockApi.userInfo,
       queryParameters: {
         'userID': userId ?? Pref.blockUserID,
         'values': jsonEncode(query),
       },
-      options: options,
     );
     if (res.statusCode == 200) {
       return Success(UserInfo.fromJson(res.data));
@@ -139,8 +195,8 @@ abstract final class SponsorBlock {
     required double videoDuration,
     required List<PostSegmentModel> segments,
   }) async {
-    final res = await Request().post(
-      _api(SponsorBlockApi.skipSegments),
+    final res = await _post(
+      SponsorBlockApi.skipSegments,
       data: {
         'videoID': bvid,
         'cid': cid.toString(),
@@ -159,7 +215,6 @@ abstract final class SponsorBlock {
             )
             .toList(),
       },
-      options: options,
     );
 
     if (res.statusCode == 200) {
@@ -183,13 +238,12 @@ abstract final class SponsorBlock {
     required String bvid,
     required int cid,
   }) async {
-    final res = await Request().get(
-      _api(SponsorBlockApi.portVideo),
+    final res = await _get(
+      SponsorBlockApi.portVideo,
       queryParameters: {
         'videoID': bvid,
         'cid': cid.toString(),
       },
-      options: options,
     );
 
     if (res.statusCode == 200) {
@@ -208,8 +262,8 @@ abstract final class SponsorBlock {
     required String ytbId,
     required int videoDuration,
   }) async {
-    final res = await Request().post(
-      _api(SponsorBlockApi.portVideo),
+    final res = await _post(
+      SponsorBlockApi.portVideo,
       data: {
         'bvID': bvid,
         'cid': cid.toString(),
@@ -217,7 +271,6 @@ abstract final class SponsorBlock {
         'userID': Pref.blockUserID,
         'biliDuration': videoDuration,
       },
-      options: options,
     );
 
     if (res.statusCode == 200) {

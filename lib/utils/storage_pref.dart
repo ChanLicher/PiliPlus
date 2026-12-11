@@ -393,10 +393,31 @@ abstract final class Pref {
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
 
-  static String get blockServer => _setting.get(
-    SettingBoxKey.blockServer,
-    defaultValue: HttpString.sponsorBlockBaseUrl,
-  );
+  static String normalizeBlockServer(String raw) {
+    var trimmed = raw.trim();
+    while (trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  static bool _isLegacyBsbsbServer(String server) {
+    final host = Uri.tryParse(server)?.host.toLowerCase();
+    return host == 'bsbsb.top' || host == 'www.bsbsb.top';
+  }
+
+  static String get blockServer {
+    final saved = _setting.get(SettingBoxKey.blockServer) as String?;
+    if (saved == null || saved.trim().isEmpty) {
+      return HttpString.sponsorBlockBaseUrl;
+    }
+    final normalized = normalizeBlockServer(saved);
+    if (_isLegacyBsbsbServer(normalized)) {
+      _setting.put(SettingBoxKey.blockServer, HttpString.sponsorBlockBaseUrl);
+      return HttpString.sponsorBlockBaseUrl;
+    }
+    return normalized;
+  }
 
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
