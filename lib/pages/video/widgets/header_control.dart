@@ -1,5 +1,7 @@
 import 'package:PiliPlus/common/widgets/glass_menu_route.dart';
 import 'package:PiliPlus/common/widgets/glass_dialog.dart';
+import 'package:PiliPlus/services/thread_ripper/cdn_resolver.dart';
+import 'package:PiliPlus/services/thread_ripper/range_proxy.dart';
 import 'dart:ui' show FontFeature, ImageFilter, PointerDeviceKind;
 import 'dart:async' show StreamSubscription, Timer;
 import 'dart:convert' show utf8;
@@ -851,6 +853,30 @@ class HeaderControlState extends State<HeaderControl>
                         }
                       },
                     ),
+                  ),
+                if (!isFileSource && Pref.threadRipperEnabled)
+                  Builder(
+                    builder: (itemCtx) {
+                      final stats = plPlayerController.ripperStats;
+                      final statusSummary = stats == null
+                          ? '当前未接管（直连播放）'
+                          : '运行中 · ${stats.targetThreads} 线程 · ${stats.usableNodeCount}/${stats.nodes.length} 节点可用';
+                      return ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.speed_rounded, size: 20),
+                        title: const Text('线程撕裂者状态', style: titleStyle),
+                        subtitle: Text(statusSummary, style: subTitleStyle),
+                        onTap: () {
+                          Get.back();
+                          showDialog(
+                            context: context,
+                            builder: (_) => _RipperStatsDialog(
+                              plPlayerController: plPlayerController,
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -2721,6 +2747,247 @@ class HeaderControlState extends State<HeaderControl>
             ),
         ],
       ),
+    );
+  }
+}
+
+class _RipperStatsDialog extends StatefulWidget {
+  const _RipperStatsDialog({required this.plPlayerController});
+
+  final PlPlayerController plPlayerController;
+
+  @override
+  State<_RipperStatsDialog> createState() => _RipperStatsDialogState();
+}
+
+class _RipperStatsDialogState extends State<_RipperStatsDialog> {
+  Timer? _timer;
+  RipperStatsSnapshot? _stats;
+
+  @override
+  void initState() {
+    super.initState();
+    _stats = widget.plPlayerController.ripperStats;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _stats = widget.plPlayerController.ripperStats;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  static String _fmtSpeed(double bps) {
+    if (bps <= 0) return '-';
+    if (bps >= 1024 * 1024) {
+      return '${(bps / (1024 * 1024)).toStringAsFixed(2)} MB/s';
+    }
+    return '${(bps / 1024).toStringAsFixed(0)} KB/s';
+  }
+
+  static String _fmtBytes(int bytes) {
+    if (bytes <= 0) return '0 MB';
+    if (bytes >= 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    }
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  static String _routeLabel(RipperStatsSnapshot s) {
+    if (s.hasCustomHosts) return '自定义节点';
+    return s.overseas ? '海外节点' : '大陆节点';
+  }
+
+  static (Color, String) _nodeBadge(RipperNodeStats n) {
+    return switch (n.status) {
+      RipperNodeStatus.active => (
+        const Color(0xFF34C759),
+        _fmtSpeed(n.speedBps),
+      ),
+      RipperNodeStatus.idle => (const Color(0xFF8E8E93), '待测'),
+      RipperNodeStatus.cooldown => (
+        const Color(0xFFFF9F0A),
+        '冷却 ${n.cooldownSeconds}s',
+      ),
+      RipperNodeStatus.banned => (const Color(0xFFFF453A), '已拉黑'),
+    };
+  }
+
+  String _buildDiagnosticText(RipperStatsSnapshot s) {
+    final buf = StringBuffer()
+      ..writeln('线程撕裂者实时状态')
+      ..writeln(
+        '线路: ${_routeLabel(s)} | 线程: ${s.activeRequests}/${s.targetThreads} (${s.autoConcurrency ? "自动" : "固定"})',
+      )
+      ..writeln(
+        '实时总速: ${_fmtSpeed(s.totalBps)} | 单连均速: ${_fmtSpeed(s.connectionBps)} | 首包: ${s.headMs > 0 ? "${s.headMs.round()} ms" : "-"} | 已加速: ${_fmtBytes(s.totalBytes)}',
+      )
+      ..writeln('节点状态 (${s.usableNodeCount}/${s.nodes.length} 可用):');
+    for (final n in s.nodes) {
+      final (_, badge) = _nodeBadge(n);
+      final failPart = n.failures > 0 ? ' (失败${n.failures})' : '';
+      buf.writeln('- ${n.host}: $badge$failPart');
+    }
+    return buf.toString().trimRight();
+  }
+
+  Widget _metricPill(ThemeData theme, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: theme.colorScheme.outline,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final stats = _stats;
+    return GlassAlertDialog(
+      title: const Text('线程撕裂者状态'),
+      content: SizedBox(
+        width: 340,
+        child: stats == null
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  '当前视频未启用多线程代理（直连播放或本地缓存）。',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _metricPill(theme, '实时总速', _fmtSpeed(stats.totalBps)),
+                      _metricPill(
+                        theme,
+                        stats.autoConcurrency ? '并发 (自动)' : '并发 (固定)',
+                        '${stats.activeRequests} / ${stats.targetThreads}',
+                      ),
+                      _metricPill(theme, '单连均速', _fmtSpeed(stats.connectionBps)),
+                      _metricPill(
+                        theme,
+                        '首包延迟',
+                        stats.headMs > 0 ? '${stats.headMs.round()} ms' : '-',
+                      ),
+                      _metricPill(theme, '已加速流量', _fmtBytes(stats.totalBytes)),
+                      _metricPill(theme, '线路模式', _routeLabel(stats)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'CDN 节点（可用 ${stats.usableNodeCount} / 共 ${stats.nodes.length}）',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: stats.nodes.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        color: theme.colorScheme.outline.withValues(alpha: 0.12),
+                      ),
+                      itemBuilder: (_, index) {
+                        final node = stats.nodes[index];
+                        final (dotColor, badgeText) = _nodeBadge(node);
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: dotColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  node.host,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                node.failures > 0
+                                    ? '$badgeText · 错${node.failures}'
+                                    : badgeText,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: dotColor,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+      ),
+      actions: [
+        if (stats != null)
+          TextButton(
+            onPressed: () => Utils.copyText(_buildDiagnosticText(stats)),
+            child: const Text('复制诊断'),
+          ),
+        TextButton(
+          onPressed: Get.back,
+          child: const Text('关闭'),
+        ),
+      ],
     );
   }
 }

@@ -97,6 +97,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _ripperProxy = null;
   }
 
+  RipperStatsSnapshot? get ripperStats => _ripperProxy?.snapshot();
+
   /// 播放器控制器。用 Rx 承载而不是普通字段：它的创建/释放都发生在异步链路
   /// 里（换源、初始化失败、退后台清内存），与页面「可以开始播放」的时机并不同
   /// 步。页面侧靠 `videoController == null` 决定是否挂载 PLVideoPlayer，普通字

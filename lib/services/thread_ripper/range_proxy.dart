@@ -32,6 +32,61 @@ class RipperRangeProxy {
   double _pieceMs = 0;
   // How long a request on this route waits for its response head.
   double _headMs = 0;
+  int _totalBytes = 0;
+  final _throughputClock = Stopwatch()..start();
+  final _speedSamples = <({int at, int bytes})>[];
+
+  void _recordDelivered(int bytes) {
+    if (bytes <= 0) return;
+    _totalBytes += bytes;
+    final at = _throughputClock.elapsedMilliseconds;
+    _speedSamples.add((at: at, bytes: bytes));
+    _speedSamples.removeWhere((s) => at - s.at > 5000);
+  }
+
+  double _currentTotalBps() {
+    final at = _throughputClock.elapsedMilliseconds;
+    _speedSamples.removeWhere((s) => at - s.at > 5000);
+    if (_speedSamples.isEmpty) return 0;
+    final sum = _speedSamples.fold<int>(0, (acc, s) => acc + s.bytes);
+    final windowMs = max(1000, at - _speedSamples.first.at + 250);
+    return sum * 1000 / windowMs;
+  }
+
+  RipperStatsSnapshot snapshot() {
+    final merged = <String, RipperNodeStats>{};
+    for (final track in _tracks.values) {
+      for (final node in track.resolver.nodeStats()) {
+        final prev = merged[node.host];
+        if (prev == null ||
+            node.status.index < prev.status.index ||
+            (node.status == prev.status && node.speedBps > prev.speedBps)) {
+          merged[node.host] = node;
+        }
+      }
+    }
+    final nodes = merged.values.toList()
+      ..sort((a, b) {
+        final byRank = a.status.index.compareTo(b.status.index);
+        if (byRank != 0) return byRank;
+        final bySpeed = b.speedBps.compareTo(a.speedBps);
+        if (bySpeed != 0) return bySpeed;
+        return a.host.compareTo(b.host);
+      });
+    return RipperStatsSnapshot(
+      targetThreads: concurrency,
+      activeRequests: _active,
+      autoConcurrency: autoConcurrency != null,
+      overseas: overseas,
+      hasCustomHosts: customHosts.isNotEmpty,
+      totalBps: _currentTotalBps(),
+      connectionBps: _connectionBps,
+      headMs: _headMs,
+      pieceMs: _pieceMs,
+      totalBytes: _totalBytes,
+      nodes: nodes,
+    );
+  }
   int get _hedgeMs =>
       _pieceMs == 0 ? 900 : (_pieceMs * 1.5).round().clamp(250, 900);
 
@@ -524,6 +579,7 @@ class RipperRangeProxy {
             feed: feed,
           );
           job.check();
+          _recordDelivered(piece.bytes.length);
           autoConcurrency?.delivered(piece.bytes.length);
           return piece;
         } catch (e) {
@@ -823,6 +879,45 @@ class RipperRangeProxy {
     }
     return (start, end);
   }
+}
+
+class RipperStatsSnapshot {
+  const RipperStatsSnapshot({
+    required this.targetThreads,
+    required this.activeRequests,
+    required this.autoConcurrency,
+    required this.overseas,
+    required this.hasCustomHosts,
+    required this.totalBps,
+    required this.connectionBps,
+    required this.headMs,
+    required this.pieceMs,
+    required this.totalBytes,
+    required this.nodes,
+  });
+
+  final int targetThreads;
+  final int activeRequests;
+  final bool autoConcurrency;
+  final bool overseas;
+  final bool hasCustomHosts;
+  final double totalBps;
+  final double connectionBps;
+  final double headMs;
+  final double pieceMs;
+  final int totalBytes;
+  final List<RipperNodeStats> nodes;
+
+  int get activeNodeCount =>
+      nodes.where((n) => n.status == RipperNodeStatus.active).length;
+
+  int get usableNodeCount => nodes
+      .where(
+        (n) =>
+            n.status == RipperNodeStatus.active ||
+            n.status == RipperNodeStatus.idle,
+      )
+      .length;
 }
 
 class _Track {

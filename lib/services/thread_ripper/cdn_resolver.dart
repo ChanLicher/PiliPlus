@@ -237,6 +237,78 @@ class RipperCdnResolver {
       Duration(milliseconds: 3000 * (1 << old.failures.clamp(1, 4))),
     );
   }
+
+  List<RipperNodeStats> nodeStats() {
+    final currentTime = now();
+    final byHost = <String, RipperNodeStats>{};
+    for (final url in urls) {
+      final host = url.host;
+      final isBanned = !bans.allows(url);
+      final health = _health[url];
+      final cooldownMs = health == null
+          ? 0
+          : health.blockedUntil.difference(currentTime).inMilliseconds;
+      final inCooldown = !isBanned && cooldownMs > 0;
+      final measurement = _routes[_route(url)];
+      final recentSpeed = speed(url);
+      final measuredBps = recentSpeed > 0
+          ? recentSpeed
+          : (measurement?.bps ?? 0);
+      final RipperNodeStatus status;
+      if (isBanned) {
+        status = RipperNodeStatus.banned;
+      } else if (inCooldown) {
+        status = RipperNodeStatus.cooldown;
+      } else if (measurement?.succeeded == true || measuredBps > 0) {
+        status = RipperNodeStatus.active;
+      } else {
+        status = RipperNodeStatus.idle;
+      }
+      final candidate = RipperNodeStats(
+        host: host,
+        speedBps: measuredBps,
+        status: status,
+        failures: health?.failures ?? 0,
+        cooldownSeconds: inCooldown ? (cooldownMs / 1000).ceil() : 0,
+      );
+      final prev = byHost[host];
+      if (prev == null || _preferNodeStats(candidate, prev)) {
+        byHost[host] = candidate;
+      }
+    }
+    final list = byHost.values.toList();
+    list.sort((a, b) {
+      final byRank = a.status.index.compareTo(b.status.index);
+      if (byRank != 0) return byRank;
+      final bySpeed = b.speedBps.compareTo(a.speedBps);
+      if (bySpeed != 0) return bySpeed;
+      return a.host.compareTo(b.host);
+    });
+    return list;
+  }
+
+  static bool _preferNodeStats(RipperNodeStats a, RipperNodeStats b) {
+    if (a.status != b.status) return a.status.index < b.status.index;
+    return a.speedBps > b.speedBps;
+  }
+}
+
+enum RipperNodeStatus { active, idle, cooldown, banned }
+
+class RipperNodeStats {
+  const RipperNodeStats({
+    required this.host,
+    required this.speedBps,
+    required this.status,
+    required this.failures,
+    required this.cooldownSeconds,
+  });
+
+  final String host;
+  final double speedBps;
+  final RipperNodeStatus status;
+  final int failures;
+  final int cooldownSeconds;
 }
 
 class _Health {
