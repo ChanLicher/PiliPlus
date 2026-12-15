@@ -218,7 +218,7 @@ class AccountManager extends Interceptor {
 
   static bool _skipCookie(String path) {
     return path.startsWith(blockServer) ||
-        path.startsWith(HttpString.sponsorBlockFallbackBaseUrl) ||
+        HttpString.sponsorBlockOfficialUrls.any(path.startsWith) ||
         path.contains('hdslb.com') ||
         path.contains('biliimg.com');
   }

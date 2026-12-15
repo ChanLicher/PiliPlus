@@ -15,6 +15,17 @@ abstract final class HttpString {
   static const String mallBaseUrl = 'https://mall.bilibili.com';
 
   static const String sponsorBlockBaseUrl = 'https://bsb.prts.cc';
-  static const String sponsorBlockFallbackBaseUrl =
-      'https://bsb.mugendaimewtype.com';
+
+  /// 社区服务器的备用域名，和 [sponsorBlockBaseUrl] 是同一台服务器
+  static const String sponsorBlockBackupUrl = 'https://bsb.mugendaimewtype.com';
+
+  /// 互为备用的官方地址：用的是其中一个时，连不上就自动换另一个
+  static const List<String> sponsorBlockOfficialUrls = [
+    sponsorBlockBaseUrl,
+    sponsorBlockBackupUrl,
+  ];
+
+  /// 社区维护的服务器目录，官方地址都连不上时从里面挑镜像
+  static const String sponsorBlockServerListUrl =
+      'https://raw.githubusercontent.com/BilibiliSponsorBlock/server_list/main/data/servers.json';
 }

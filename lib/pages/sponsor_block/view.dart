@@ -42,6 +42,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   bool _blockToast = Pref.blockToast;
   String _blockServer = Pref.blockServer;
   bool _blockTrack = Pref.blockTrack;
+  bool _blockMirrorFallback = Pref.blockMirrorFallback;
   final _serverStatus = Rxn<bool>();
   final _userInfo = LoadingState<UserInfo>.loading().obs;
 
@@ -333,6 +334,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                     _blockServer = HttpString.sponsorBlockBaseUrl;
                     setting.put(SettingBoxKey.blockServer, _blockServer);
                     AccountManager.blockServer = _blockServer;
+                    SponsorBlock.resetState();
                     _checkServerStatus();
                     _getUserInfo();
                     (context as Element).markNeedsBuild();
@@ -359,6 +361,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                         : normalized;
                     setting.put(SettingBoxKey.blockServer, _blockServer);
                     AccountManager.blockServer = _blockServer;
+                    SponsorBlock.resetState();
                     _checkServerStatus();
                     _getUserInfo();
                     (context as Element).markNeedsBuild();
@@ -376,6 +379,41 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
         subtitle: Text(
           '$_blockServer\n默认服务器由 BilibiliSponsorBlock 社区维护，与本分支无关；新视频标注较少，欢迎大家共同提交',
           style: subTitleStyle,
+        ),
+      );
+    },
+  );
+
+  Widget _blockMirrorFallbackItem(
+    TextStyle titleStyle,
+    TextStyle subTitleStyle,
+  ) => Builder(
+    builder: (context) {
+      void update() {
+        _blockMirrorFallback = !_blockMirrorFallback;
+        setting.put(SettingBoxKey.blockMirrorFallback, _blockMirrorFallback);
+        SponsorBlock.resetState();
+        (context as Element).markNeedsBuild();
+      }
+
+      return ListTile(
+        dense: true,
+        onTap: update,
+        title: Text(
+          '自动回退社区镜像',
+          style: titleStyle,
+        ),
+        subtitle: Text(
+          '官方服务器双域名均连不上时，自动从社区镜像只读拉取片段（仅发送哈希前 4 位，提交/投票等仍只发给官方服；使用自定义服务器时不启用）',
+          style: subTitleStyle,
+        ),
+        trailing: Transform.scale(
+          alignment: Alignment.centerRight,
+          scale: 0.8,
+          child: Switch(
+            value: _blockMirrorFallback,
+            onChanged: (val) => update(),
+          ),
         ),
       );
     },
@@ -580,6 +618,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           buildGroup([
             _userIdItem(theme, titleStyle, subTitleStyle),
             _blockServerItem(theme, titleStyle, subTitleStyle),
+            _blockMirrorFallbackItem(titleStyle, subTitleStyle),
           ]),
           buildGroup([_aboutItem(titleStyle, subTitleStyle)]),
         ],
