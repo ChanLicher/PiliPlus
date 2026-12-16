@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block.dart';
+import 'package:PiliPlus/models/common/sponsor_block/default_skip_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/models_new/sponsor_block/user_info.dart';
@@ -62,7 +63,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   }
 
   Future<void> _checkServerStatus() async {
-    _serverStatus.value = (await SponsorBlock.uptimeStatus()).isSuccess;
+    _serverStatus.value = (await SponsorBlock.ready()).isSuccess;
   }
 
   Future<void> _getUserInfo() async {
@@ -384,6 +385,54 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     },
   );
 
+  Widget _resetBlockSettingsItem(
+    ThemeData theme,
+    TextStyle titleStyle,
+    TextStyle subTitleStyle,
+  ) => ListTile(
+    dense: true,
+    onTap: () {
+      showDialog(
+        context: context,
+        builder: (_) => GlassAlertDialog(
+          title: Text('恢复默认跳过方式', style: titleStyle),
+          content: Text(
+            '将各分类的跳过方式恢复为社区推荐默认值？服务器地址、用户 ID 和分段颜色不受影响。',
+            style: subTitleStyle,
+          ),
+          actions: [
+            TextButton(
+              onPressed: Get.back,
+              child: Text(
+                '取消',
+                style: TextStyle(color: theme.colorScheme.outline),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Get.back();
+                for (final item in _blockSettings) {
+                  item.second = item.first.defaultSkipType;
+                }
+                setting.delete(SettingBoxKey.blockSettings);
+                setState(() {});
+              },
+              child: const Text('恢复默认'),
+            ),
+          ],
+        ),
+      );
+    },
+    title: Text(
+      '恢复默认',
+      style: titleStyle.copyWith(color: theme.colorScheme.primary),
+    ),
+    subtitle: Text(
+      '将各分类的跳过方式恢复为社区插件默认值',
+      style: subTitleStyle,
+    ),
+  );
+
   Widget _blockMirrorFallbackItem(
     TextStyle titleStyle,
     TextStyle subTitleStyle,
@@ -614,6 +663,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           buildGroup([
             for (int index = 0; index < _blockSettings.length; index++)
               _buildItem(theme, index, _blockSettings[index]),
+            _resetBlockSettingsItem(theme, titleStyle, subTitleStyle),
           ]),
           buildGroup([
             _userIdItem(theme, titleStyle, subTitleStyle),

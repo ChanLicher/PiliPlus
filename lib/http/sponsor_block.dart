@@ -222,6 +222,19 @@ abstract final class SponsorBlock {
     return res.statusCode == 200 ? const Success(null) : getErrMsg(res);
   }
 
+  static Future<LoadingState<void>> ready() async {
+    final res = await _request(
+      (server) => Request().get(
+        _api(server, SponsorBlockApi.ready),
+        options: options,
+      ),
+    );
+    if (res.statusCode == 200) {
+      return const Success(null);
+    }
+    return getErrMsg(res);
+  }
+
   static Future<LoadingState<void>> uptimeStatus() async {
     final res = await _request(
       (server) => Request().get(
