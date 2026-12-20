@@ -1,4 +1,5 @@
 import { common } from "@kit.AbilityKit";
+import { audio } from "@kit.AudioKit";
 import { deviceInfo } from "@kit.BasicServicesKit";
 import { http } from "@kit.NetworkKit";
 import { util } from "@kit.ArkTS";
@@ -562,6 +563,21 @@ export default class HarmonyChannel implements FlutterPlugin, AbilityAware {
           MotionHand.setBottomBarMonitor(enable && useNativeTabs);
         }
         result.success(true);
+        break;
+      }
+      case "setSystemVolume": {
+        const volume: number = call.argument('volume') ?? 0;
+        try {
+          const vm = audio.getAudioManager().getVolumeManager();
+          const maxVol = vm.getMaxVolumeSync(audio.AudioVolumeType.MEDIA);
+          const clamped = Math.max(0, Math.min(1, volume));
+          const level = Math.round(clamped * maxVol);
+          AppStorage.setOrCreate('systemVolumeLevel', level);
+          result.success(maxVol > 0 ? level / maxVol : clamped);
+        } catch (e) {
+          console.error(`setSystemVolume failed: ${e}`);
+          result.success(null);
+        }
         break;
       }
       case "addUpToDesktop": {

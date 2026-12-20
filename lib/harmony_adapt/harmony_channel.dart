@@ -840,4 +840,10 @@ abstract class HarmonyChannel {
     _decorHidden = hide;
     setWindowDecorVisible(visible: !hide);
   }
+
+  /// 通过鸿蒙原生 AVVolumePanel 调节系统媒体音量并呼出系统音量条（返回归一化 0..1 实际音量）
+  static Future<double?> setSystemVolume(double volume) async {
+    final res = await _invoke<num>('setSystemVolume', {'volume': volume});
+    return res?.toDouble();
+  }
 }

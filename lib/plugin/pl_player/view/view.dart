@@ -332,6 +332,25 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             );
           }
         }
+        if (OS.isHarmony) {
+          // 鸿蒙无法在 App 内直接写系统全局亮度；监听系统亮度变化，
+          // 用户从控制中心调节系统亮度时自动重置窗口亮度并同步进度
+          _harmonySystemBrightnessSub ??=
+              pluginEventChannelSystemBrightnessChanged
+                  .receiveBroadcastStream()
+                  .cast<num>()
+                  .listen(
+                    (num value) {
+                      ScreenBrightnessPlatform.instance
+                          .resetApplicationScreenBrightness()
+                          .catchError((_) {});
+                      if (mounted) {
+                        _brightnessValue.value = value.toDouble();
+                      }
+                    },
+                    onError: _onBrightnessError,
+                  );
+        }
       });
     }
 
@@ -371,6 +390,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   Stream<num>? _harmonyBrightnessChanged;
   StreamSubscription<num>? _harmonyBrightnessSub;
+  StreamSubscription<num>? _harmonySystemBrightnessSub;
 
   StreamSubscription<bool>? _harmonyBackPlayingSub;
 
@@ -451,6 +471,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _brightnessListener?.cancel();
     _harmonyBrightnessSub?.cancel();
     _harmonyBrightnessSub = null;
+    _harmonySystemBrightnessSub?.cancel();
+    _harmonySystemBrightnessSub = null;
+    if (OS.isHarmony) {
+      ScreenBrightnessPlatform.instance
+          .resetApplicationScreenBrightness()
+          .catchError((_) {});
+    }
     _resetSubPaddingIfNeeded();
     _controlsListener?.cancel();
     _animationController.dispose();

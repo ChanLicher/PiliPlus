@@ -1,4 +1,5 @@
 import { curves, SymbolGlyphModifier, uiMaterial, uiObserver } from '@kit.ArkUI';
+import { AVVolumePanel } from '@kit.AudioKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { HdsAnimationMode, hdsMaterial, HdsNavigation, HdsTabs, HdsTabsController, ScrollEffectType } from '@kit.UIDesignKit';
 import common from '@ohos.app.ability.common';
@@ -118,6 +119,7 @@ struct Index {
   private context = getContext(this) as common.UIAbilityContext;
   @LocalStorageLink('viewId') viewId: string = "";
   @StorageLink('useNativeTabs') useNativeTabs: boolean = false;
+  @StorageLink('systemVolumeLevel') systemVolumeLevel: number = -1;
   @StorageLink('shellBarsHidden') shellBarsHidden: boolean = false;
   /// 弹层/弹窗/弹出菜单出现：底栏直接隐藏（与 shellBarsHidden 并列，互不干扰）
   @StorageLink('tabBarOverlayHidden') tabBarOverlayHidden: boolean = false;
@@ -1522,6 +1524,15 @@ struct Index {
       if (this.titleBarVisible) {
         WindowTitleBar()
           .align(Alignment.Top)
+      }
+      // 系统音量面板：仅在手势触发过音量调节后挂载，避免冷启动时主动改动系统音量
+      if (this.systemVolumeLevel >= 0) {
+        AVVolumePanel({
+          volumeLevel: this.systemVolumeLevel,
+        })
+          .width(0)
+          .height(0)
+          .hitTestBehavior(HitTestMode.None)
       }
       // 转屏遮罩
       if (this.rotationMask !== null) {

@@ -2303,6 +2303,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (PlatformUtils.isDesktop) {
         await _videoPlayerController!.setVolume(volume * 100);
         actualVolume.value = volume;
+      } else if (OS.isHarmony) {
+        final actual = await HarmonyChannel.setSystemVolume(volume);
+        if (actual != null) {
+          actualVolume.value = actual;
+        } else {
+          FlutterVolumeController.updateShowSystemUI(true);
+          await FlutterVolumeController.setVolume(volume);
+          actualVolume.value =
+              await FlutterVolumeController.getVolume() ?? actualVolume.value;
+        }
       } else {
         FlutterVolumeController.updateShowSystemUI(false);
         await FlutterVolumeController.setVolume(volume);
@@ -2314,7 +2324,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     } catch (err) {
       if (kDebugMode) debugPrint(err.toString());
     }
-    if (showIndicator) {
+    if (showIndicator && !OS.isHarmony) {
       volumeIndicator.value = true;
     }
     volumeInterceptEventStream = true;
