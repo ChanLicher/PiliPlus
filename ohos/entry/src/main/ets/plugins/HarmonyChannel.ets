@@ -569,7 +569,8 @@ export default class HarmonyChannel implements FlutterPlugin, AbilityAware {
         const volume: number = call.argument('volume') ?? 0;
         try {
           const vm = audio.getAudioManager().getVolumeManager();
-          const maxVol = vm.getMaxVolumeSync(audio.AudioVolumeType.MEDIA);
+          const vgm = vm.getVolumeGroupManagerSync(audio.DEFAULT_VOLUME_GROUP_ID);
+          const maxVol: number = vgm.getMaxVolumeSync(audio.AudioVolumeType.MEDIA);
           const clamped = Math.max(0, Math.min(1, volume));
           const level = Math.round(clamped * maxVol);
           AppStorage.setOrCreate('systemVolumeLevel', level);
